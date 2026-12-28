@@ -1,0 +1,65 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><title>Mikrofon-Test</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mikrofon-Test"><link rel="apple-touch-icon" href="../icon.png">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#42101a;color:#fff;font:18px/1.45 -apple-system,system-ui,sans-serif;padding:calc(env(safe-area-inset-top) + 20px) 16px calc(env(safe-area-inset-bottom) + 24px);max-width:560px;margin:auto}
+h1{font-size:30px;margin:0 0 8px}button{font:600 18px/1.2 inherit;font-family:inherit;width:100%;min-height:52px;border:0;border-radius:8px;background:#fff;color:#17130f;touch-action:manipulation}
+#mic{min-height:96px;font-size:22px;background:#ffe14a;margin:16px 0}#mic:disabled{opacity:.55}
+#lvl{height:10px;border-radius:5px;background:#ffffff26;overflow:hidden}#lvl i{display:block;height:100%;width:0;background:#ffe14a}
+#say{font-size:22px;min-height:66px;margin:16px 0}ol{padding-left:26px}li{margin:6px 0}textarea{width:100%;height:130px;margin:8px 0;font:14px/1.4 ui-monospace,monospace;background:#2a080f;color:#fff;border:0;border-radius:8px;padding:10px}
+</style></head><body>
+<h1>Mikrofon-Test</h1><p id="info">Tippe auf den gelben Knopf und sag die Zahl, die darauf steht.</p>
+<button id="mic" disabled>Sprachpaket lädt …</button><div id="lvl"><i></i></div><p id="say" role="status"></p><ol id="list"></ol>
+<h2 style="font-size:20px">Für den Chat</h2><textarea id="log" readonly aria-label="Protokoll"></textarea><button id="copy">Protokoll kopieren</button>
+<script src="vosk.js"></script><script>
+const $=i=>document.getElementById(i),t0=Date.now(),log=s=>{$('log').value+=((Date.now()-t0)/1000).toFixed(1)+'s '+s+'\n'};
+// Runde 1 bis 5 ohne Ansage, 6 bis 8 spricht das iPhone dazwischen
+const ASK=[113,60,45,100,26,85,41,140],VOICE=5;
+const ONE=['null','eins','zwei','drei','vier','fünf','sechs','sieben','acht','neun','zehn','elf','zwölf','dreizehn','vierzehn','fünfzehn','sechzehn','siebzehn','achtzehn','neunzehn'],TEN=['','','zwanzig','dreißig','vierzig','fünfzig','sechzig','siebzig','achtzig','neunzig'];
+const word=n=>n>=100?'hundert'+(n>100?word(n-100):''):n<20?ONE[n]:(n%10?(n%10===1?'ein':ONE[n%10])+'und':'')+TEN[n/10|0];
+const VAL={};for(let n=0;n<100;n++)VAL[word(n)]=n;VAL['dreissig']=30;
+const WORDS=[...Object.keys(VAL),'hundert','einhundert','ein','und','triple','doppel','bull','daneben','treffer','zurück','rest','punkte','[unk]'];
+function value(s){let sum=null;for(const w of s.replace(/\[unk\]/g,'').split(/\s+/)){if(w==='hundert'||w==='einhundert')sum=100;else if(w in VAL)sum=(sum===100?100:0)+VAL[w]}return sum}
+let model,k=0,busy=false,good=0,reuse=null;
+const nap=ms=>new Promise(r=>setTimeout(r,ms)),within=(p,ms)=>Promise.race([p,nap(ms).then(()=>{throw Error('antwortet nicht')})]);
+const next=()=>{$('mic').disabled=false;$('mic').textContent=k<ASK.length?'Runde '+(k+1)+' von '+ASK.length+': tippen und „'+ASK[k]+'“ sagen':'Fertig'; if(k>=ASK.length)$('mic').disabled=true};
+async function listen(ctx,fresh){ // liefert {text, peak}. Das Mikrofon ist nur waehrend der Aufnahme offen.
+  const stream=await within(navigator.mediaDevices.getUserMedia({audio:true}),20000),track=stream.getAudioTracks()[0];
+  if(ctx.state!=='running')await within(ctx.resume(),3000).catch(e=>log('Ton '+e.message));
+  log('Mikrofon offen, '+(fresh?'neuer':'alter')+' Tonkanal '+ctx.state+' '+ctx.sampleRate+', stumm '+track.muted);
+  const rec=new model.KaldiRecognizer(ctx.sampleRate,JSON.stringify(WORDS));let done='',part='',peak=0,last=0,frames=0;const t=Date.now();
+  let finish;const over=new Promise(r=>finish=r);
+  rec.on('partialresult',m=>{const p=m.result.partial;if(p&&p!==part){part=p;last=Date.now();$('say').textContent='Höre: '+(done+' '+p).trim()}});
+  rec.on('result',m=>{if(m.result.text){done=(done+' '+m.result.text).trim();last=Date.now()}part='';if(ending)finish()});
+  let ending=false;const src=ctx.createMediaStreamSource(stream),node=ctx.createScriptProcessor(4096,1,1);
+  node.onaudioprocess=e=>{if(ending)return;const d=e.inputBuffer.getChannelData(0);let m=0;for(const x of d)m=Math.max(m,Math.abs(x));frames++;peak=Math.max(peak,m);$('lvl').firstChild.style.width=Math.min(100,m*250)+'%';rec.acceptWaveformFloat(d.slice(),ctx.sampleRate)};
+  src.connect(node);node.connect(ctx.destination);$('mic').textContent='Sprich jetzt';
+  for(;;){await nap(100);const now=Date.now();if(last&&now-last>1200)break;if(now-t>8000)break;if(now-t>2500&&peak<1e-5)break}
+  ending=true;$('mic').textContent='Moment …';rec.retrieveFinalResult();await Promise.race([over,nap(2500)]);
+  src.disconnect();node.disconnect();node.onaudioprocess=null;track.stop();$('lvl').firstChild.style.width=0;try{rec.remove()}catch(e){}
+  log('Mikrofon zu, '+frames+' Pakete, Pegel '+peak.toFixed(5)+', gehört „'+(done||part)+'“');
+  return{text:done||part,peak};
+}
+$('mic').onclick=async()=>{
+  if(busy||!model)return;busy=true;$('mic').disabled=true;$('mic').textContent='Moment …';$('say').textContent='';
+  const AC=window.AudioContext||window.webkitAudioContext,want=ASK[k];let r={text:'',peak:0},why='',second=false;
+  log('--- Runde '+(k+1)+' ('+want+')'+(k>=VOICE?' mit Stimme':''));
+  try{
+    const old=reuse&&reuse.state!=='closed',ctx=old?reuse:reuse=new AC();r=await listen(ctx,!old);
+    if(r.peak<1e-5){second=true;log('nur Stille, neuer Versuch');try{await within(reuse.close(),1500)}catch(e){}reuse=new AC();r=await listen(reuse,true)}
+  }catch(e){why=(e.name||'')+' '+(e.message||e);log('Fehler '+why)}
+  const v=value(r.text),ok=v===want,li=document.createElement('li');
+  li.textContent=want+': '+(ok?'richtig verstanden':r.text?'gehört, aber als „'+r.text+'“':why?'Fehler: '+why:r.peak<1e-5?'nur Stille':'Ton kam an, aber nichts verstanden')+(second?' (zweiter Anlauf)':'');$('list').append(li);
+  log('Ergebnis: '+li.textContent);if(ok)good++;$('say').textContent=ok?'Richtig: '+v:li.textContent;k++;
+  if(k>=VOICE&&k<ASK.length&&window.speechSynthesis)await new Promise(done=>{const u=new SpeechSynthesisUtterance((v??'Keine')+' Punkte. Der Nächste ist dran.');u.lang='de-DE';u.onend=()=>{log('Stimme fertig');done()};u.onerror=e=>{log('Stimme Fehler '+e.error);done()};speechSynthesis.speak(u);setTimeout(()=>{done()},6000)});
+  if(k>=ASK.length)$('info').textContent='Fertig: '+good+' von '+ASK.length+' richtig. Kopiere bitte das Protokoll unten in den Chat.';
+  busy=false;next();
+};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('log').value)}catch(e){$('log').select();document.execCommand('copy')}$('copy').textContent='Kopiert'};
+(async()=>{
+  log((navigator.standalone?'Web-App':'Browser')+', '+navigator.userAgent.replace(/.*?\((.*?)\).*/,'$1'));
+  const wait=setInterval(()=>{$('mic').textContent='Sprachpaket lädt … '+Math.round((Date.now()-t0)/1000)+' s'},1000);
+  try{model=await within(Vosk.createModel(new URL('sprache.tar.gz',location.href).href,-1),240000);clearInterval(wait);log('Sprachpaket bereit');next()}
+  catch(e){clearInterval(wait);log('Laden fehlgeschlagen '+(e?.message||e));$('mic').textContent='Laden hat nicht geklappt';$('say').textContent='Prüfe dein WLAN und öffne die Seite neu.'}
+})();
+addEventListener('error',e=>log('Seitenfehler '+e.message));addEventListener('unhandledrejection',e=>log('Seitenfehler '+(e.reason?.message||e.reason)));
+</script></body></html>

@@ -1,0 +1,4 @@
+Mikrofon-Test mit Vosk (nur zum Ausprobieren, gehört nicht zur Dart-App).
+
+vosk.js: vosk-browser 0.0.8, Apache-2.0, https://github.com/ccoreilly/vosk-browser
+sprache.tar.gz: vosk-model-small-de-0.15, Lizenz in der Datei COPYING im Archiv
