@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Dart-Rechner</title>
-<meta name="build" content="1798474562">
+<meta name="build" content="1798474834">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-title" content="Dart-Rechner">
 <meta name="theme-color" content="#b01c2e">
@@ -1016,7 +1016,7 @@ function labUI(text,btn){$('labt').textContent=text;$('labgo').textContent=btn;$
 let labFail=null;
 function labNext(){lab.i++;lab.k=0;lab.again=lab.cold=lab.busy=false;labSave()}
 function labAsk(){HOW=HOWS[lab.i];labUI(lab.cold?'Das Mikrofon hängt noch vom letzten Versuch. Schließe '+(navigator.standalone?'die App':'Safari')+' bitte ganz und öffne sie neu. Danach geht es hier weiter.':
-  lab.k?'Gut, das habe ich gehört! Tippe noch einmal und sag wieder „hundert“.':'Tippe auf den gelben Knopf. Wenn „Sprich jetzt“ darauf steht, sag „hundert“.\nFragt das iPhone nach dem Mikrofon, erlaube es.','Tippen und „hundert“ sagen')}
+  lab.k?'Gut, das habe ich gehört! Tippe noch einmal und sag wieder „hundert“.':'Tippe auf den gelben Knopf. Wenn „Sprich jetzt“ darauf steht, sag „hundert“.\nFragt das iPhone nach dem Mikrofon, erlaube es.',lab.cold?'Trotzdem hier weitermachen':'Tippen und „hundert“ sagen')}
 function labEnd(how){
   labHear=onAwake=null;lab=null;labSave();HOW=how||'normal';
   try{how?localStorage.setItem('dart1m',how):localStorage.removeItem('dart1m')}catch(e){}
@@ -1096,7 +1096,8 @@ try{const h=sessionStorage.getItem('dartHeard');if(h){sessionStorage.removeItem(
 try{lab=JSON.parse(localStorage.getItem(LK))}catch(e){}
 if(lab&&SR){
   if(lab.busy){HOW=HOWS[lab.i];labNote('Runde '+(lab.k+1)+': App hing, weiter mit dem nächsten Weg');labNext()} // beim letzten Versuch stecken geblieben
-  labOpen();if(lab.i<HOWS.length)labAsk();else{labEnd('');labUI('Leider hat keiner der Wege geklappt. Kopiere unter Einstellungen die Liste „Zuletzt gehört“ für den Chat.','Fertig')}
+  const back=lab.cold;lab.cold=false;labSave(); // neu geoeffnet: der Hinweis ist erledigt
+  labOpen();if(lab.i<HOWS.length){labAsk();if(back)$('labt').textContent='Gut, die App ist neu geöffnet. '+$('labt').textContent}else{labEnd('');labUI('Leider hat keiner der Wege geklappt. Kopiere unter Einstellungen die Liste „Zuletzt gehört“ für den Chat.','Fertig')}
 }else lab=null;
 verText('');checkUpdate();
 voices();openStats();showStats();showHear();
