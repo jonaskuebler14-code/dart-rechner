@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Dart-Rechner</title>
-<meta name="build" content="1798472330">
+<meta name="build" content="1798472809">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-title" content="Dart-Rechner">
 <meta name="theme-color" content="#b01c2e">
@@ -842,10 +842,14 @@ async function stopMic(){
   try{if(micKind==='dict')await dict.stop();else rec?.stop()}catch(e){}
   micUI(false);
 }
+// Ablauf des Mikrofons mitschreiben, damit man Fehler auf fremden Geraeten findet
+let micLog=[],micT=0;
+const micNote=s=>micLog.push(((Date.now()-micT)/1000).toFixed(1)+'s '+s);
+function micSave(){if(!micLog.length)return;HEAR.push(['Mikrofon',navigator.standalone?'als Web-App geöffnet':'im Browser geöffnet',micLog.join(', ')]);HEAR=HEAR.slice(-30);micLog=[];try{localStorage.setItem('dart1h',JSON.stringify(HEAR))}catch(e){}showHear()}
 function micFail(code){
   micUI(false);accept=false;
-  if(code==='not_granted'||code==='not-allowed'||code==='service-not-allowed'||code==='audio-capture'){setMic('');$('heard').textContent='Direktes Einsprechen geht hier nicht. Tippe noch einmal auf den gelben Knopf und nutze dann das Mikrofon deiner Tastatur.'}
-  else if(code!=='aborted')$('heard').textContent=code==='no-speech'?'Nichts gehört. Versuch es noch einmal.':'Das Zuhören hat nicht geklappt. Versuch es noch einmal.';
+  if(code==='not_granted'||code==='not-allowed'||code==='service-not-allowed'||code==='audio-capture'){setMic('');$('heard').textContent='Direktes Einsprechen geht hier nicht (Grund: '+code+'). Tippe noch einmal auf den gelben Knopf und nutze dann das Mikrofon deiner Tastatur.'}
+  else if(code!=='aborted')$('heard').textContent=code==='no-speech'?'Nichts gehört. Versuch es noch einmal.':'Das Zuhören hat nicht geklappt (Grund: '+(code||'unbekannt')+'). Versuch es noch einmal.';
 }
 $('mic').onclick=()=>{
   if(!micKind){hush();$('heard').textContent='Jetzt auf das Mikrofon deiner Tastatur tippen und sprechen.';$('txt').blur();$('txt').focus();return} // z. B. iPhone
@@ -853,19 +857,22 @@ $('mic').onclick=()=>{
   clearTimeout(hold);hush();pend='';accept=true;$('heard').textContent='';
   if(micKind==='dict'){micUI(true);try{Promise.resolve(dict.start({language:'de'})).catch(e=>micFail(e?.code))}catch(e){micFail(e?.code)}return}
   // Safari meldet Ergebnisse oft nie als endgueltig: Darum zaehlt auch der letzte Zwischenstand, aber nur einmal je Zuhoeren.
-  const me=rec=new SR();let last='',used=false,wait=0;
+  const me=rec=new SR();let last='',used=false,wait=0,dog=0;micLog=[];micT=Date.now();
+  for(const k of ['start','audiostart','speechstart','speechend','audioend'])me['on'+k]=()=>micNote(k);
   const use=()=>{clearTimeout(wait);if(used||rec!==me||!last.trim())return;used=true;final(last)};
   me.lang='de-DE';me.interimResults=true;me.continuous=false;
   me.onresult=e=>{
     if(used||rec!==me)return;
-    last=[...e.results].map(x=>x[0].transcript).join(' ');live(last);clearTimeout(wait);
+    last=[...e.results].map(x=>x[0].transcript).join(' ');clearTimeout(dog);micNote('gehört „'+last+'“');live(last);clearTimeout(wait);
     if([...e.results].every(x=>x.isFinal)){use();return}
     const x=parse((pend+' '+last).trim()),ok=!x.err&&!x.pend&&(x.total!=null||x.darts.length>=3-play().turn.length||x.fill||x.undo);
     wait=setTimeout(()=>{use();try{me.stop()}catch(e){}},ok?1100:2500);
   };
-  me.onerror=e=>{if(rec!==me||used)return;if(last.trim()&&e.error!=='not-allowed')use();else micFail(e.error)};
-  me.onend=()=>{use();if(rec===me)micUI(false)};
-  try{rec.start();micUI(true)}catch(e){micFail('')}
+  me.onerror=e=>{micNote('Fehler '+e.error+(e.message?' '+e.message:''));if(rec!==me||used)return;if(last.trim()&&e.error!=='not-allowed')use();else micFail(e.error)};
+  me.onend=()=>{clearTimeout(dog);micNote('Ende');micSave();use();if(rec===me){micUI(false);if(!last.trim()&&!$('heard').textContent)$('heard').textContent='Nichts gehört. Versuch es noch einmal.'}};
+  dog=setTimeout(()=>{ // meldet sich das Mikrofon gar nicht, nicht ewig weiterlauschen
+    if(rec!==me||last)return;micNote('keine Antwort');micSave();rec=null;try{me.abort()}catch(e){}micUI(false);$('heard').textContent='Das Mikrofon hat nichts geliefert. Versuch es noch einmal.'},9000);
+  try{rec.start();micUI(true)}catch(e){clearTimeout(dog);micNote('Start abgelehnt '+(e?.name||''));micSave();micFail(e?.name||'')}
 };
 async function voices(){
   const use=n=>window.claude?.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
@@ -918,7 +925,9 @@ function start(d){
 }
 $('saf').hidden=!!SR||!/iPhone|iPad/.test(navigator.userAgent);
 // Das iPhone laesst Ansagen erst zu, wenn einmal beim Antippen gesprochen wurde
-addEventListener('click',()=>{try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;synth?.speak(u)}catch(e){}},{once:true,capture:true});
+// (nicht beim Mikrofonknopf: Ton und Mikrofon gleichzeitig vertragen sich dort nicht)
+const unlock=e=>{if(e.target.closest?.('#mic'))return;removeEventListener('click',unlock,true);try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;synth?.speak(u)}catch(x){}};
+addEventListener('click',unlock,true);
 try{navigator.storage?.persist?.()}catch(e){}
 /* ---------- Selbst aktualisieren ---------- */
 const BUILD=+document.querySelector('meta[name=build]').content,verText=s=>$('ver').textContent='Stand: '+new Date(BUILD*1000).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'})+' Uhr. '+s;
