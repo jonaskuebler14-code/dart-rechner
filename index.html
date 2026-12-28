@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Dart-Rechner</title>
-<meta name="build" content="1798474834">
+<meta name="build" content="1798475110">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-title" content="Dart-Rechner">
 <meta name="theme-color" content="#b01c2e">
@@ -863,7 +863,7 @@ const nap=ms=>new Promise(ok=>setTimeout(ok,ms));
    (labTap) probiert sie durch und merkt sich den ersten, der klappt:
    session: Tonsitzung vor jedem Wechsel ausdruecklich umstellen. stream: Mikrofon dauerhaft offen halten.
    open: eine einzige Erkennung laeuft durch. reload: Seite nach jeder Aufnahme neu laden. still: ohne Ansage. */
-const HOWS=['session','open','reload','still','stream'];
+const HOWS=['open','reload','still','stream','session'];
 const within=(p,ms,x)=>Promise.race([p,nap(ms).then(()=>x)]); // nie endlos auf das iPhone warten
 let HOW='normal';try{const h=localStorage.getItem('dart1m');if(HOWS.includes(h))HOW=h}catch(e){}
 let stream=null,everAwake=false,onAwake=null,lab=null,labHear=null;
@@ -1009,7 +1009,7 @@ $('hc').onclick=async()=>{let ok=false;
   try{await navigator.clipboard.writeText($('hl').value);ok=true}catch(e){$('hl').focus();$('hl').setSelectionRange(0,99999);try{ok=document.execCommand('copy')}catch(e){}}
   $('hs').textContent=ok?'Kopiert. Du kannst sie jetzt im Chat einfügen.':'Der Text ist markiert. Tippe darauf und wähle „Kopieren“.'};
 // Einrichtung: je Trick dreimal zuhoeren, dazwischen sprechen. Der Stand liegt im Speicher, weil die Seite dabei neu laedt.
-const LK='dart1lab2',labSave=()=>{try{lab?localStorage.setItem(LK,JSON.stringify(lab)):localStorage.removeItem(LK)}catch(e){}};
+const LK='dart1lab3',labSave=()=>{try{lab?localStorage.setItem(LK,JSON.stringify(lab)):localStorage.removeItem(LK)}catch(e){}};
 const labNote=s=>{HEAR.push(['Einrichtung',HOW,s]);HEAR=HEAR.slice(-30);try{localStorage.setItem('dart1h',JSON.stringify(HEAR))}catch(e){}showHear()};
 function labUI(text,btn){$('labt').textContent=text;$('labgo').textContent=btn;$('labgo').disabled=false;
   $('labn').textContent=lab&&lab.i<HOWS.length?'Weg '+(lab.i+1)+' von '+HOWS.length+', Runde '+(lab.k+1)+' von 3':'';$('labx').textContent=lab?'Abbrechen':'Schließen';$('labs').hidden=!lab}
@@ -1029,7 +1029,7 @@ function labTap(){
   const stop=()=>{over=true;clearTimeout(timer);labHear=onAwake=labFail=null;if(lab){lab.busy=false;labSave()}};
   const count=(s,text,why)=>{clearTimeout(timer);const go=()=>{if(over)return;$('labgo').textContent=text+' ('+s+')';if(s--<=0)fail(why);else timer=setTimeout(go,1000)};go()}; // sichtbar herunterzaehlen
   const fail=async(why,skip)=>{
-    if(over||!lab)return;stop();labNote('Runde '+(lab.k+1)+': '+why+(micLog.length?' ['+micLog.join(', ')+']':''));await within(freeMic(),2500);closeMics();if(!lab)return;
+    if(over||!lab)return;stop();askNo++;labNote('Runde '+(lab.k+1)+': '+why+(micLog.length?' ['+micLog.join(', ')+']':''));await within(freeMic(),2500);closeMics();if(!lab)return;
     if(!skip&&!lab.k&&!lab.again){lab.again=true;lab.cold=true;labSave();labAsk();return} // schon die erste Runde stumm: das iPhone haengt noch
     labNext();
     if(lab.i>=HOWS.length){labEnd('');labUI('Leider hat keiner der Wege geklappt. Schließe das Menü, öffne es wieder und kopiere unter Einstellungen die Liste „Zuletzt gehört“ für den Chat.','Fertig');return}
@@ -1044,8 +1044,8 @@ function labTap(){
     if(lab.k>2){const h=HOW;labEnd(h);labUI('Geschafft! Das Mikrofon ist eingerichtet.'+(h==='still'?' Dafür musste ich die Ansage ausschalten, sie stört auf deinem iPhone das Mikrofon.':h==='reload'?' Die Seite lädt dafür nach jeder Aufnahme kurz neu. Dabei kann die Ansage stumm bleiben.':''),'Fertig');return}
     labSave();if(HOW==='reload'){location.reload();return}
     labAsk()};
-  $('mic').onclick();
-  if(!listening)fail('Knopf ohne Wirkung');
+  if(listening)micUI(false); // Rest vom letzten Versuch, sonst wuerde der Knopf nur beenden
+  $('mic').onclick(); // darf erst auf Stimme oder Mikrofon warten, der Countdown faengt alles andere ab
 }
 function labOpen(){$('set').classList.remove('pop');$('nav').hidden=true;if(!$('set').open)$('set').showModal();pane('labp')}
 $('labb').onclick=()=>{
