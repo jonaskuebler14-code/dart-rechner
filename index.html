@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Dart-Rechner</title>
-<meta name="build" content="1798475110">
+<meta name="build" content="1798475613">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-title" content="Dart-Rechner">
 <meta name="theme-color" content="#b01c2e">
@@ -573,8 +573,12 @@ async function speakOut(g){
   const no=turnNo;await freeMic();if(no!==turnNo)return; // erst sprechen, wenn das Mikrofon wirklich zu ist
   if(!S.say&&!owned)return;
   if(owned&&!soundOn)return;
-  await speakText(announceText(g));
+  const mute=await speakText(announceText(g));
+  if(fromCut&&mute&&no+1===turnNo){ // frisch geoeffnete Seite: das iPhone spricht erst nach einem Tipp
+    fromCut=false;$('heard').textContent+='. Tippe irgendwohin, dann hörst du die Ansage.';
+    addEventListener('click',e=>{if(!e.target.closest('button,a,input,select,svg'))speakOut(play())},{once:true})}
 }
+let fromCut=false;
 // Auf dem iPhone und in Safari gehoert der Lautsprecher-Knopf der Plattform: Erst wenn er an ist, spricht Claude.
 let owned=false,soundOn=true;
 function soundUI(){$('snd').hidden=!owned;$('ans').hidden=owned;$('snh').hidden=!owned||soundOn;$('mic').style.gridColumn=owned?'1/-1':''}
@@ -1101,7 +1105,24 @@ if(lab&&SR){
 }else lab=null;
 verText('');checkUpdate();
 voices();openStats();showStats();showHear();
+/* ---------- Eingang fuer den Kurzbefehl: …/dart-rechner/#say=113 ---------- */
+function shortcut(){
+  const m=location.hash.match(/^#say=(.*)$/s);if(!m)return;
+  history.replaceState(null,'',location.pathname); // sonst wuerde Neuladen noch einmal eintragen
+  let v=m[1].replace(/\+/g,' ');try{v=decodeURIComponent(v)}catch(e){}
+  v=v.trim().slice(0,200);
+  if(!v){$('heard').textContent='Der Kurzbefehl hat nichts gehört. Versuch es noch einmal.';return}
+  if($('set').open)$('set').close();
+  fromCut=true;pend='';const over=play().win>=0,done=take(v);
+  if(pend){$('heard').textContent='Gehört: „'+v+'“. Es fehlt noch die Zahl.';pend=''}
+  noteHear(v);draw();if(over||!done)fromCut=false;
+}
+addEventListener('hashchange',()=>{if(/^#say=/.test(location.hash)){start({});stale=false;shortcut()}}); // erst den neuesten Stand holen, ein anderer Tab kann weiter sein
+// Der Kurzbefehl kann mehrere Tabs oeffnen: Ein aelterer uebernimmt beim Zurueckkehren den neuen Stand
+let stale=false;addEventListener('storage',e=>{if(e.key===KEY&&document.hidden)stale=true});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&stale)location.reload()});
 const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
 if(hot?.ready)hot.ready(start);else start(hot?.data??{});
+shortcut();
 }
 </script></body></html>
