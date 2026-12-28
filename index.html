@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Dart-Rechner</title>
-<meta name="build" content="1798473093">
+<meta name="build" content="1798473792">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-title" content="Dart-Rechner">
 <meta name="theme-color" content="#b01c2e">
@@ -131,6 +131,7 @@ label{display:grid;gap:4px}input,select{width:100%;background:#fff;color:#17130f
 <fieldset><legend>Wer spielt mit?</legend><div id="pls"><div class="pl" id="r0"><span>1</span><input id="n0" maxlength="16" aria-label="Name von Spieler 1" placeholder="Name" autocomplete="off"><button type="button" data-rm="0" aria-label="Spieler 1 entfernen">×</button></div><div class="pl" id="r1"><span>2</span><input id="n1" maxlength="16" aria-label="Name von Spieler 2" placeholder="Name" autocomplete="off"><button type="button" data-rm="1" aria-label="Spieler 2 entfernen">×</button></div><div class="pl" id="r2"><span>3</span><input id="n2" maxlength="16" aria-label="Name von Spieler 3" placeholder="Name" autocomplete="off"><button type="button" data-rm="2" aria-label="Spieler 3 entfernen">×</button></div><div class="pl" id="r3"><span>4</span><input id="n3" maxlength="16" aria-label="Name von Spieler 4" placeholder="Name" autocomplete="off"><button type="button" data-rm="3" aria-label="Spieler 4 entfernen">×</button></div></div><button type="button" id="addp">Spieler hinzufügen</button></fieldset>
 <button id="go">Spiel starten</button><p id="warn">Das laufende Spiel wird dabei beendet.</p></form>
 <section id="stats" class="pane" hidden><div id="sc"></div><ul id="games"></ul><p id="sn"></p></section>
+<section id="labp" class="pane" hidden><p id="labt" role="status" style="font-size:20px;margin:12px 0 20px;white-space:pre-line"></p><button id="labgo" style="width:100%;min-height:72px;font-size:20px;background:var(--aim);color:#17130f">Los geht es</button><p id="labn" style="margin:16px 0"></p><button id="labx" style="width:100%">Abbrechen</button></section>
 <section id="hlp" class="pane" hidden><div id="ki" hidden><h2>Frag die KI</h2><label>Spielmodus<select id="kim"><option value="x01">301, 501 und 701</option><option value="cricket">Cricket</option><option value="clock">Rund um die Uhr</option><option value="doubles">Doppeltraining</option></select></label>
 <div class="ask"><button data-q="Erkläre mir ganz knapp, wie dieser Spielmodus geht.">Erkläre mir die Regeln</button><button data-q="Gib mir drei sehr kurze Tipps für Anfänger in diesem Modus, je ein Satz.">Tipps für Anfänger</button><button data-q="Wie steht es gerade, und worauf soll ich jetzt werfen? Antworte in höchstens zwei Sätzen." id="know">Was soll ich jetzt tun?</button></div>
 <form id="kif"><input id="kiq" aria-label="Eigene Frage" placeholder="Eigene Frage" autocomplete="off" maxlength="400"><button>Fragen</button></form>
@@ -146,6 +147,7 @@ label{display:grid;gap:4px}input,select{width:100%;background:#fff;color:#17130f
 <label>Tempo<select id="rate"><option value="0.85">Langsam</option><option value="1">Normal</option><option value="1.2">Schnell</option></select></label>
 <button id="probe">Probehören</button><p id="voq"></p><p id="vos" role="status"></p><small id="von">Auf Deutsch können die Stimmen ähnlich klingen.</small></div>
 <h3>Zuletzt gehört</h3><p style="margin:0 0 8px">So kam deine Spracheingabe an. Die Liste bleibt auf diesem Gerät.</p><textarea id="hl" readonly rows="6" aria-label="Zuletzt gehört"></textarea><button id="hc">Liste kopieren</button><p id="hs" role="status"></p>
+<h3>Mikrofon</h3><p style="margin:0 0 8px">Hört das Mikrofon nur beim ersten Mal zu? Dann probiert die Einrichtung andere Wege aus.</p><button id="labb" style="width:100%;background:#fff;color:#17130f">Mikrofon einrichten</button>
 <h3>Version</h3><p id="ver" role="status" style="margin:0 0 8px"></p><button id="upd" style="width:100%;background:#fff;color:#17130f">Nach Updates suchen</button></section>
 </dialog>
 <script>
@@ -593,6 +595,7 @@ async function speakText(text){
     catch(e){return no!==turnNo||(e?.code==='stopped'&&(!owned||soundOn))?'':e?.code||'unbekannt'}
   }
   if(!synth)return why||'keine Stimme';
+  setSession('playback');
   try{
     if(synth.speaking||synth.pending){synth.cancel();await new Promise(ok=>setTimeout(ok,120));if(no!==turnNo)return''} // Safari verschluckt speak() direkt nach cancel()
     synth.resume();
@@ -834,11 +837,21 @@ let hold=0;
 const live=t=>{clearTimeout(hold);if(accept)$('heard').textContent='Höre: '+(pend+' '+t).trim()};
 const final=t=>{
   clearTimeout(hold);if(!accept||!t.trim())return;
+  if(labHear){accept=false;labHear(t);return}
   const full=(pend+' '+t).trim(),x=parse(full),go=()=>{pend='';const end=take(full);noteHear(full);if(end){accept=false;stopMic()}};
   if(!x.err&&x.total!=null&&field(x.total)){pend=full;$('heard').textContent='Gehört: „'+full+'“ …';hold=setTimeout(go,1500)}else go();
 };
+// Weg "reload": nach jedem Zuhoeren die Seite neu laden, sobald die Ansage fertig ist
+function fresh(){
+  if(HOW!=='reload'||lab)return;let calm=0;
+  const go=()=>{if(HOW!=='reload'||lab||listening)return;
+    calm=synth?.speaking||synth?.pending||$('set').open?0:calm+1;if(calm<3){setTimeout(go,400);return}
+    try{sessionStorage.setItem('dartHeard',$('heard').textContent)}catch(e){}location.reload()};
+  setTimeout(go,500);
+}
 async function stopMic(){
   askNo++;
+  if(HOW==='open'){keepWant=false;clearTimeout(keepWait);keepWait=0;micUI(false);return}
   if(!listening)return;
   try{if(micKind==='dict')await dict.stop();else rec?.stop()}catch(e){}
   micUI(false);
@@ -846,10 +859,40 @@ async function stopMic(){
 /* Mikrofon und Stimme muessen sich auf dem iPhone abwechseln: Startet eines, bevor das andere ganz fertig ist,
    bleibt das Mikrofon stumm. micOver wird erfuellt, wenn die Erkennung sich wirklich beendet hat. */
 const nap=ms=>new Promise(ok=>setTimeout(ok,ms));
+/* Manche iPhones liefern ab dem zweiten Zuhoeren nur Stille. Dagegen gibt es mehrere Tricks; die Einrichtung
+   (labTap) probiert sie durch und merkt sich den ersten, der klappt:
+   session: Tonsitzung vor jedem Wechsel ausdruecklich umstellen. stream: Mikrofon dauerhaft offen halten.
+   open: eine einzige Erkennung laeuft durch. reload: Seite nach jeder Aufnahme neu laden. still: ohne Ansage. */
+const HOWS=['session','stream','open','reload','still'];
+let HOW='normal';try{const h=localStorage.getItem('dart1m');if(HOWS.includes(h))HOW=h}catch(e){}
+let stream=null,everAwake=false,onAwake=null,lab=null,labHear=null;
+const setSession=x=>{if(HOW==='session')try{if(navigator.audioSession)navigator.audioSession.type=x}catch(e){}};
+function closeMics(){stream?.getTracks().forEach(x=>x.stop());stream=null;try{oneRec?.abort()}catch(e){}oneRec=null}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)closeMics()}); // im Hintergrund hoert nichts zu
+var oneRec=null,keepWords=[],keepSkip=0,keepWant=false,keepWait=0;
+function openMic(){
+  keepWant=true;keepSkip=keepWords.length;
+  if(oneRec){micNote('laeuft noch');everAwake=true;$('mict').textContent='Sprich jetzt, tippen zum Beenden';onAwake?.();return}
+  const me=oneRec=new SR();keepWords=[];keepSkip=0;let kept=[];me.lang='de-DE';me.interimResults=true;me.continuous=true;
+  for(const k of ['start','audiostart','speechstart','audioend'])me['on'+k]=()=>{micNote(k);if(k==='audiostart'){everAwake=true;if(keepWant)$('mict').textContent='Sprich jetzt, tippen zum Beenden';onAwake?.()}};
+  me.onresult=e=>{
+    if(oneRec!==me)return;
+    keepWords=[...e.results].map(x=>x[0].transcript).join(' ').trim().split(/\s+/).filter(Boolean);
+    if(!keepWant)return; // auch die eigene Ansage kommt hier an und wird uebersprungen
+    const s=keepWords.slice(keepSkip).join(' ');clearTimeout(keepWait);if(!s)return;
+    micNote('gehört „'+s+'“');live(s);
+    const x=parse((pend+' '+s).trim()),ok=!x.err&&!x.pend&&(x.total!=null||x.darts.length>=3-play().turn.length||x.fill||x.undo);
+    keepWait=setTimeout(()=>{if(!keepWant)return;keepWant=false;micSave();final(s);if(listening)micUI(false)},ok?1100:2500);
+  };
+  me.onerror=e=>{micNote('Fehler '+e.error);if(oneRec!==me)return;if(e.error==='not-allowed'||e.error==='service-not-allowed'){keepWant=false;oneRec=null;micSave();micFail(e.error)}};
+  me.onend=()=>{micNote('Ende');if(oneRec===me){oneRec=null;if(keepWant&&!keepWait){keepWant=false;micSave();micUI(false);$('heard').textContent='Nichts gehört. Versuch es noch einmal.'}}};
+  try{me.start()}catch(e){oneRec=null;keepWant=false;micNote('Start abgelehnt '+(e?.name||''));micSave();micFail(e?.name||'')}
+}
 let micOver=null,micGen=0;
 var askNo=0; // zaehlt mit jedem Tippen auf den Mikrofonknopf
 async function freeMic(){
   if(micKind==='dict')return stopMic();
+  if(HOW==='open'){keepWant=false;micUI(false);return}
   micGen++;micUI(false);if(!micOver)return;
   try{rec?.abort()}catch(e){}
   await Promise.race([micOver,nap(1500)]);micOver=null;await nap(250);
@@ -880,9 +923,15 @@ async function listen(talking){
     if(ask!==askNo)return;
     micUI(true);$('mict').textContent='Moment …';
   }
+  if(HOW==='open'){openMic();return}
+  if(HOW==='stream'&&!stream?.active){
+    try{stream=await navigator.mediaDevices.getUserMedia({audio:true});micNote('Mikrofon offen')}catch(e){micNote('Mikrofon verweigert '+e?.name)}
+    if(ask!==askNo)return;
+  }
   begin(1);
 }
 function begin(round){
+  setSession('play-and-record');const first=!everAwake; // beim ersten Mal steht noch die Frage nach der Erlaubnis im Weg
   const gen=micGen,ask=askNo,me=rec=new SR();let last='',used=false,awake=false,done=null,wait=0,dog=0,early=0;const t0=Date.now();
   micOver=new Promise(ok=>done=ok);
   const mine=()=>rec===me&&gen===micGen;
@@ -896,7 +945,7 @@ function begin(round){
   // Safari meldet Ergebnisse oft nie als endgueltig: Darum zaehlt auch der letzte Zwischenstand, aber nur einmal je Zuhoeren.
   const use=()=>{clearTimeout(wait);if(used||rec!==me||!last.trim())return;used=true;final(last)};
   const tip=()=>S.say?' Klappt es öfter nicht, schalte zum Testen die Ansage aus.':'';
-  for(const k of ['start','audiostart','speechstart','speechend','audioend'])me['on'+k]=()=>{micNote(k);if(k==='audiostart')ready()};
+  for(const k of ['start','audiostart','speechstart','speechend','audioend'])me['on'+k]=()=>{micNote(k);if(k==='audiostart'){everAwake=true;ready();onAwake?.()}};
   me.lang='de-DE';me.interimResults=true;me.continuous=false;
   me.onresult=e=>{
     if(used||!mine())return;
@@ -909,13 +958,13 @@ function begin(round){
     if(last.trim()&&e.error!=='not-allowed'){use();return}
     if(/^(aborted|audio-capture|network)$/.test(e.error)&&again(e.error))return;
     used=true;clear();micFail(e.error)};
-  me.onend=()=>{micNote('Ende');done();
+  me.onend=()=>{micNote('Ende');done();fresh();
     if(!used&&!last&&Date.now()-t0<1500&&again('sofort beendet'))return;
     clear();micSave();if(mine())use();
     if(rec===me){micOver=null;if(gen===micGen){micUI(false);if(!last.trim()&&!$('heard').textContent)$('heard').textContent='Nichts gehört. Versuch es noch einmal.'+tip()}}};
-  early=setTimeout(()=>{if(!awake&&!last)again('startet nicht')},2500);
+  early=setTimeout(()=>{if(!awake&&!last)again('startet nicht')},first?40000:2500);
   dog=setTimeout(()=>{ // meldet sich das Mikrofon gar nicht, nicht ewig weiterlauschen
-    if(!mine()||last||used)return;micNote('keine Antwort');micSave();freeMic();$('heard').textContent='Das Mikrofon hat nichts geliefert. Versuch es noch einmal.'+tip()},9000);
+    if(!mine()||last||used)return;micNote('keine Antwort');micSave();freeMic();$('heard').textContent='Das Mikrofon hat nichts geliefert. Versuch es noch einmal.'+tip()},first?40000:9000);
   try{me.start();setTimeout(()=>{if(mine()&&listening&&$('mict').textContent==='Moment …')micUI(true)},1200)}
   catch(e){micNote('Start abgelehnt '+(e?.name||''));done();if(again('Start abgelehnt'))return;used=true;clear();micSave();micFail(e?.name||'')}
 }
@@ -947,7 +996,7 @@ function fillForm(){
   [0,1,2,3].forEach(i=>$('n'+i).value=S.names[i]||'');rows=S.names.length;rowUI();
   const m=$('mo-'+(isX()?S.start:S.mode));if(m)m.checked=true;$('dset').value=S.dset;$('dbl').value=S.dbl?'1':'';modeUI();
 }
-const TITLE={f:'Neues Spiel',stats:'Statistik',hlp:'Spiel erklären',cfg:'Einstellungen'};
+const TITLE={f:'Neues Spiel',stats:'Statistik',hlp:'Spiel erklären',cfg:'Einstellungen',labp:'Mikrofon einrichten'};
 function endTalk(){kiStop?.abort();if($('kiv').textContent.startsWith('Liest')||$('vos').textContent.startsWith('Liest'))hush();$('kiv').textContent=$('vos').textContent=''}
 function pane(id){
   endTalk();for(const k in TITLE)$(k).hidden=k!==id;$('seth').textContent=TITLE[id];
@@ -957,6 +1006,49 @@ function pane(id){
 $('hc').onclick=async()=>{let ok=false;
   try{await navigator.clipboard.writeText($('hl').value);ok=true}catch(e){$('hl').focus();$('hl').setSelectionRange(0,99999);try{ok=document.execCommand('copy')}catch(e){}}
   $('hs').textContent=ok?'Kopiert. Du kannst sie jetzt im Chat einfügen.':'Der Text ist markiert. Tippe darauf und wähle „Kopieren“.'};
+// Einrichtung: je Trick dreimal zuhoeren, dazwischen sprechen. Der Stand liegt im Speicher, weil die Seite dabei neu laedt.
+const LK='dart1lab',labSave=()=>{try{lab?localStorage.setItem(LK,JSON.stringify(lab)):localStorage.removeItem(LK)}catch(e){}};
+const labNote=s=>{HEAR.push(['Einrichtung',HOW,s]);HEAR=HEAR.slice(-30);try{localStorage.setItem('dart1h',JSON.stringify(HEAR))}catch(e){}showHear()};
+function labUI(text,btn){$('labt').textContent=text;$('labgo').textContent=btn;$('labgo').disabled=false;
+  $('labn').textContent=lab&&lab.i<HOWS.length?'Weg '+(lab.i+1)+' von '+HOWS.length+', Runde '+(lab.k+1)+' von 3':'';$('labx').textContent=lab?'Abbrechen':'Schließen'}
+function labAsk(){HOW=HOWS[lab.i];labUI(lab.cold?'Das Mikrofon hängt noch vom letzten Versuch. Schließe Safari bitte ganz und öffne die App neu. Danach geht es hier weiter.':
+  lab.k?'Gut, das habe ich gehört! Tippe noch einmal und sag wieder „hundert“.':'Tippe auf den gelben Knopf. Wenn „Sprich jetzt“ darauf steht, sag „hundert“.\nFragt das iPhone nach dem Mikrofon, erlaube es.','Tippen und „hundert“ sagen')}
+function labEnd(how){
+  labHear=onAwake=null;lab=null;labSave();HOW=how||'normal';
+  try{how?localStorage.setItem('dart1m',how):localStorage.removeItem('dart1m')}catch(e){}
+  if(how==='still')S.say=false;draw();
+}
+function labTap(){
+  if(!lab)return;if(lab.cold){lab.cold=false;labSave()}
+  if(!micKind)setMic('sr');
+  $('labgo').disabled=true;$('labgo').textContent='Moment …';let over=false,timer=0;
+  const stop=()=>{over=true;clearTimeout(timer);labHear=onAwake=null};
+  const fail=async why=>{
+    if(over||!lab)return;stop();labNote('Runde '+(lab.k+1)+': '+why);await freeMic();closeMics();if(!lab)return;
+    if(!lab.k&&!lab.again){lab.again=true;lab.cold=true;labSave();labAsk();return} // schon die erste Runde stumm: das iPhone haengt noch
+    lab.i++;lab.k=0;lab.again=false;labSave();
+    if(lab.i>=HOWS.length){labEnd('');labUI('Leider hat keiner der Wege geklappt. Schließe das Menü, öffne es wieder und kopiere unter Einstellungen die Liste „Zuletzt gehört“ für den Chat.','Fertig');return}
+    location.reload()};
+  timer=setTimeout(()=>fail('startet nicht'),45000);
+  onAwake=()=>{if(over)return;$('labgo').textContent='Sprich jetzt: „hundert“';clearTimeout(timer);timer=setTimeout(()=>fail('Stille'),8000)};
+  labHear=async t=>{
+    if(over||!lab)return;stop();$('labgo').textContent='Gehört …';await freeMic();
+    const voice=HOW==='still'?'aus':await speakText(lab.k<2?'Gehört. Bitte noch einmal.':'Prima, das Mikrofon funktioniert.')||'gut';if(!lab)return;
+    labNote('Runde '+(lab.k+1)+': gehört „'+t.trim().slice(0,30)+'“, Stimme '+voice);
+    lab.k++;lab.again=false;
+    if(lab.k>2){const h=HOW;labEnd(h);labUI('Geschafft! Das Mikrofon ist eingerichtet.'+(h==='still'?' Dafür musste ich die Ansage ausschalten, sie stört auf deinem iPhone das Mikrofon.':h==='reload'?' Die Seite lädt dafür nach jeder Aufnahme kurz neu. Dabei kann die Ansage stumm bleiben.':''),'Fertig');return}
+    labSave();if(HOW==='reload'){location.reload();return}
+    labAsk()};
+  $('mic').onclick();
+  if(!listening)fail('Knopf ohne Wirkung');
+}
+function labOpen(){$('set').classList.remove('pop');$('nav').hidden=true;if(!$('set').open)$('set').showModal();pane('labp')}
+$('labb').onclick=()=>{
+  if(!SR){$('heard').textContent='';labOpen();labUI('Dieser Browser hat keine eigene Spracherkennung. Öffne die App in Safari.','Fertig');return}
+  closeMics();lab={i:0,k:0,again:false,cold:false};labSave();labOpen();labAsk()};
+$('labgo').onclick=()=>{if(lab)labTap();else{$('set').close();if(HOW==='reload')location.reload()}};
+$('labx').onclick=()=>$('set').close();
+$('set').addEventListener('close',()=>{if(lab){freeMic();closeMics();labEnd('')}});
 $('nav').onclick=e=>{if(e.target.dataset.pane)pane(e.target.dataset.pane)};
 function openSet(id){$('set').classList.toggle('pop',id==='f');$('nav').hidden=id==='f';$('set').showModal();pane(id)}
 $('newb').onclick=()=>{fillForm();openSet('f')};
@@ -993,6 +1085,9 @@ async function checkUpdate(byHand){
 $('upd').onclick=()=>checkUpdate(true);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastCheck>6e5)checkUpdate()});
 setInterval(()=>{if(Date.now()-lastCheck>432e5)checkUpdate()},6e5); // spaetestens alle 12 Stunden
+try{const h=sessionStorage.getItem('dartHeard');if(h){sessionStorage.removeItem('dartHeard');$('heard').textContent=h}}catch(e){}
+try{lab=JSON.parse(localStorage.getItem(LK))}catch(e){}
+if(lab&&SR){labOpen();labAsk()}else lab=null;
 verText('');checkUpdate();
 voices();openStats();showStats();showHear();
 const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
