@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Dart-Rechner</title>
-<meta name="build" content="1798472809">
+<meta name="build" content="1798473093">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-title" content="Dart-Rechner">
 <meta name="theme-color" content="#b01c2e">
@@ -568,7 +568,7 @@ async function announce(g){
   if(again&&S.darts.length===n)setTimeout(()=>{if(S.darts.length===n)$('txt').focus({preventScroll:true})},900);
 }
 async function speakOut(g){
-  await stopMic(); // waehrend des Zuhoerens darf nicht gesprochen werden
+  const no=turnNo;await freeMic();if(no!==turnNo)return; // erst sprechen, wenn das Mikrofon wirklich zu ist
   if(!S.say&&!owned)return;
   if(owned&&!soundOn)return;
   await speakText(announceText(g));
@@ -838,9 +838,21 @@ const final=t=>{
   if(!x.err&&x.total!=null&&field(x.total)){pend=full;$('heard').textContent='Gehört: „'+full+'“ …';hold=setTimeout(go,1500)}else go();
 };
 async function stopMic(){
+  askNo++;
   if(!listening)return;
   try{if(micKind==='dict')await dict.stop();else rec?.stop()}catch(e){}
   micUI(false);
+}
+/* Mikrofon und Stimme muessen sich auf dem iPhone abwechseln: Startet eines, bevor das andere ganz fertig ist,
+   bleibt das Mikrofon stumm. micOver wird erfuellt, wenn die Erkennung sich wirklich beendet hat. */
+const nap=ms=>new Promise(ok=>setTimeout(ok,ms));
+let micOver=null,micGen=0;
+var askNo=0; // zaehlt mit jedem Tippen auf den Mikrofonknopf
+async function freeMic(){
+  if(micKind==='dict')return stopMic();
+  micGen++;micUI(false);if(!micOver)return;
+  try{rec?.abort()}catch(e){}
+  await Promise.race([micOver,nap(1500)]);micOver=null;await nap(250);
 }
 // Ablauf des Mikrofons mitschreiben, damit man Fehler auf fremden Geraeten findet
 let micLog=[],micT=0;
@@ -854,26 +866,59 @@ function micFail(code){
 $('mic').onclick=()=>{
   if(!micKind){hush();$('heard').textContent='Jetzt auf das Mikrofon deiner Tastatur tippen und sprechen.';$('txt').blur();$('txt').focus();return} // z. B. iPhone
   if(listening){stopMic();return}
+  const talking=!!(synth?.speaking||synth?.pending);
   clearTimeout(hold);hush();pend='';accept=true;$('heard').textContent='';
   if(micKind==='dict'){micUI(true);try{Promise.resolve(dict.start({language:'de'})).catch(e=>micFail(e?.code))}catch(e){micFail(e?.code)}return}
+  listen(talking);
+};
+async function listen(talking){
+  const ask=++askNo;
+  micUI(true);$('mict').textContent='Moment …';micLog=[];micT=Date.now();
+  if(micOver||talking){ // Reste der letzten Ansage oder des letzten Zuhoerens abwarten
+    micNote('warte auf '+(talking?'Stimme':'Mikrofon'));
+    await freeMic();if(talking)await nap(400);
+    if(ask!==askNo)return;
+    micUI(true);$('mict').textContent='Moment …';
+  }
+  begin(1);
+}
+function begin(round){
+  const gen=micGen,ask=askNo,me=rec=new SR();let last='',used=false,awake=false,done=null,wait=0,dog=0,early=0;const t0=Date.now();
+  micOver=new Promise(ok=>done=ok);
+  const mine=()=>rec===me&&gen===micGen;
+  const ready=()=>{awake=true;if(mine()&&listening)$('mict').textContent='Sprich jetzt, tippen zum Beenden'};
+  const clear=()=>{clearTimeout(wait);clearTimeout(dog);clearTimeout(early)};
+  const again=why=>{ // einmal von selbst neu versuchen
+    if(round>1||used||last||!mine()||ask!==askNo)return false; // nicht, wenn jemand selbst beendet hat
+    clear();used=true;micNote('neuer Versuch: '+why);const a=askNo;
+    (async()=>{try{me.abort()}catch(e){}await Promise.race([micOver,nap(1000)]);await nap(400);if(a===askNo&&accept&&gen===micGen)begin(2)})();
+    return true};
   // Safari meldet Ergebnisse oft nie als endgueltig: Darum zaehlt auch der letzte Zwischenstand, aber nur einmal je Zuhoeren.
-  const me=rec=new SR();let last='',used=false,wait=0,dog=0;micLog=[];micT=Date.now();
-  for(const k of ['start','audiostart','speechstart','speechend','audioend'])me['on'+k]=()=>micNote(k);
   const use=()=>{clearTimeout(wait);if(used||rec!==me||!last.trim())return;used=true;final(last)};
+  const tip=()=>S.say?' Klappt es öfter nicht, schalte zum Testen die Ansage aus.':'';
+  for(const k of ['start','audiostart','speechstart','speechend','audioend'])me['on'+k]=()=>{micNote(k);if(k==='audiostart')ready()};
   me.lang='de-DE';me.interimResults=true;me.continuous=false;
   me.onresult=e=>{
-    if(used||rec!==me)return;
-    last=[...e.results].map(x=>x[0].transcript).join(' ');clearTimeout(dog);micNote('gehört „'+last+'“');live(last);clearTimeout(wait);
+    if(used||!mine())return;
+    last=[...e.results].map(x=>x[0].transcript).join(' ');clearTimeout(dog);clearTimeout(early);micNote('gehört „'+last+'“');live(last);clearTimeout(wait);
     if([...e.results].every(x=>x.isFinal)){use();return}
     const x=parse((pend+' '+last).trim()),ok=!x.err&&!x.pend&&(x.total!=null||x.darts.length>=3-play().turn.length||x.fill||x.undo);
     wait=setTimeout(()=>{use();try{me.stop()}catch(e){}},ok?1100:2500);
   };
-  me.onerror=e=>{micNote('Fehler '+e.error+(e.message?' '+e.message:''));if(rec!==me||used)return;if(last.trim()&&e.error!=='not-allowed')use();else micFail(e.error)};
-  me.onend=()=>{clearTimeout(dog);micNote('Ende');micSave();use();if(rec===me){micUI(false);if(!last.trim()&&!$('heard').textContent)$('heard').textContent='Nichts gehört. Versuch es noch einmal.'}};
+  me.onerror=e=>{micNote('Fehler '+e.error+(e.message?' '+e.message:''));if(!mine()||used)return;
+    if(last.trim()&&e.error!=='not-allowed'){use();return}
+    if(/^(aborted|audio-capture|network)$/.test(e.error)&&again(e.error))return;
+    used=true;clear();micFail(e.error)};
+  me.onend=()=>{micNote('Ende');done();
+    if(!used&&!last&&Date.now()-t0<1500&&again('sofort beendet'))return;
+    clear();micSave();if(mine())use();
+    if(rec===me){micOver=null;if(gen===micGen){micUI(false);if(!last.trim()&&!$('heard').textContent)$('heard').textContent='Nichts gehört. Versuch es noch einmal.'+tip()}}};
+  early=setTimeout(()=>{if(!awake&&!last)again('startet nicht')},2500);
   dog=setTimeout(()=>{ // meldet sich das Mikrofon gar nicht, nicht ewig weiterlauschen
-    if(rec!==me||last)return;micNote('keine Antwort');micSave();rec=null;try{me.abort()}catch(e){}micUI(false);$('heard').textContent='Das Mikrofon hat nichts geliefert. Versuch es noch einmal.'},9000);
-  try{rec.start();micUI(true)}catch(e){clearTimeout(dog);micNote('Start abgelehnt '+(e?.name||''));micSave();micFail(e?.name||'')}
-};
+    if(!mine()||last||used)return;micNote('keine Antwort');micSave();freeMic();$('heard').textContent='Das Mikrofon hat nichts geliefert. Versuch es noch einmal.'+tip()},9000);
+  try{me.start();setTimeout(()=>{if(mine()&&listening&&$('mict').textContent==='Moment …')micUI(true)},1200)}
+  catch(e){micNote('Start abgelehnt '+(e?.name||''));done();if(again('Start abgelehnt'))return;used=true;clear();micSave();micFail(e?.name||'')}
+}
 async function voices(){
   const use=n=>window.claude?.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
   use('tts').then(setupVoice);use('sample').then(s=>{sample=s;kiWait=false});
