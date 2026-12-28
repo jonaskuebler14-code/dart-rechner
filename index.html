@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Dart-Rechner</title>
+<meta name="build" content="1798471839">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-title" content="Dart-Rechner">
 <meta name="theme-color" content="#b01c2e">
@@ -144,7 +145,8 @@ label{display:grid;gap:4px}input,select{width:100%;background:#fff;color:#17130f
 <label id="voicel">Stimme<select id="vsel"><option value="">Standard</option><option value="buttery">Buttery</option><option value="airy">Airy</option><option value="glassy">Glassy</option><option value="rounded">Rounded</option></select></label>
 <label>Tempo<select id="rate"><option value="0.85">Langsam</option><option value="1">Normal</option><option value="1.2">Schnell</option></select></label>
 <button id="probe">Probehören</button><p id="voq"></p><p id="vos" role="status"></p><small id="von">Auf Deutsch können die Stimmen ähnlich klingen.</small></div>
-<h3>Zuletzt gehört</h3><p style="margin:0 0 8px">So kam deine Spracheingabe an. Die Liste bleibt auf diesem Gerät.</p><textarea id="hl" readonly rows="6" aria-label="Zuletzt gehört"></textarea><button id="hc">Liste kopieren</button><p id="hs" role="status"></p></section>
+<h3>Zuletzt gehört</h3><p style="margin:0 0 8px">So kam deine Spracheingabe an. Die Liste bleibt auf diesem Gerät.</p><textarea id="hl" readonly rows="6" aria-label="Zuletzt gehört"></textarea><button id="hc">Liste kopieren</button><p id="hs" role="status"></p>
+<h3>Version</h3><p id="ver" role="status" style="margin:0 0 8px"></p><button id="upd" style="width:100%;background:#fff;color:#17130f">Nach Updates suchen</button></section>
 </dialog>
 <script>
 {
@@ -918,6 +920,26 @@ $('saf').hidden=!!SR||!/iPhone|iPad/.test(navigator.userAgent);
 // Das iPhone laesst Ansagen erst zu, wenn einmal beim Antippen gesprochen wurde
 addEventListener('click',()=>{try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;synth?.speak(u)}catch(e){}},{once:true,capture:true});
 try{navigator.storage?.persist?.()}catch(e){}
+/* ---------- Selbst aktualisieren ---------- */
+const BUILD=+document.querySelector('meta[name=build]').content,verText=s=>$('ver').textContent='Stand: '+new Date(BUILD*1000).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'})+' Uhr. '+s;
+let lastCheck=0,updTimer=0;
+const busyNow=()=>listening||$('set').open||!!$('txt').value.trim()||document.activeElement===$('txt')||!!synth?.speaking;
+function swap(force){ // neu laden, sobald niemand mitten in etwas steckt. Spielstand liegt schon im Speicher.
+  clearTimeout(updTimer);if(!force&&busyNow()){updTimer=setTimeout(swap,20000);return}location.reload()}
+async function checkUpdate(byHand){
+  lastCheck=Date.now();if(byHand)verText('Suche …');
+  try{
+    const a=await fetch(location.pathname,{cache:'reload'});if(!a.ok)throw 0; // holt die Datei frisch und ersetzt die gemerkte
+    const n=+((await a.text()).match(/<meta name="build" content="(\d+)"/)||[])[1]||0;
+    let tried=0;try{tried=+sessionStorage.getItem('dartUpd')||0}catch(e){}
+    if(n>BUILD&&(byHand||tried!==n)){try{sessionStorage.setItem('dartUpd',n)}catch(e){}verText('Neue Version gefunden, sie wird geladen.');swap(byHand)}
+    else verText(byHand?'Du hast die neueste Version.':'');
+  }catch(e){if(byHand)verText('Das hat nicht geklappt. Hast du Internet?')}
+}
+$('upd').onclick=()=>checkUpdate(true);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastCheck>6e5)checkUpdate()});
+setInterval(()=>{if(Date.now()-lastCheck>432e5)checkUpdate()},6e5); // spaetestens alle 12 Stunden
+verText('');checkUpdate();
 voices();openStats();showStats();showHear();
 const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
 if(hot?.ready)hot.ready(start);else start(hot?.data??{});
