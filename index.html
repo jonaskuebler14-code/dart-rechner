@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Dart-Rechner</title>
-<meta name="build" content="1798506195">
+<meta name="build" content="1798506366">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-title" content="Dart-Rechner">
 <meta name="theme-color" content="#b01c2e">
@@ -51,8 +51,10 @@ svg text{font:700 27px "Avenir Next Condensed","Arial Narrow",sans-serif;fill:#f
 #voice{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:8px}
 #mic{min-height:56px;font-size:18px;background:var(--aim);color:#17130f;display:flex;align-items:center;justify-content:center;gap:10px}
 #mic svg{width:24px;margin:0}#mic[aria-pressed=true]{background:#fff;outline:4px solid var(--aim)}
-#say{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:0}#say label{grid-column:1/-1;font-size:14px}
+#say{margin-top:8px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:0}#say label{grid-column:1/-1;font-size:14px}
 #heard{margin:8px 0 0;font-size:15px;overflow-wrap:anywhere}#heard:empty{display:none}
+/* Auf dem Handy bleibt das Einsprechen unten am Rand stehen */
+@media(max-width:819px){body:not(.bigv) #dock{position:fixed;z-index:2;left:0;right:0;bottom:0;padding:0 16px calc(env(safe-area-inset-bottom) + 10px);background:var(--bg);box-shadow:0 -6px 16px #0000003d}body:not(.bigv){padding-bottom:calc(env(safe-area-inset-bottom) + 84px)}body:not(.bigv) #heard{max-height:38vh;overflow:auto}body:not(.bigv) #heard.old{display:none}}
 #marks{margin-bottom:14px;background:var(--deep);border-radius:10px;padding:6px 8px}#marks table{width:100%;border-collapse:collapse;table-layout:fixed;text-align:center}
 #marks th{font-weight:600;padding:3px 0}#marks th:first-child{width:24%;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-left:6px}#marks tr.on th{color:var(--aim)}#marks tr+tr>*{border-top:1px solid #ffffff30}
 #marks td{height:34px}#marks svg{width:24px;margin:auto;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round}#marks .full{stroke:var(--aim)}
@@ -116,11 +118,11 @@ label{display:grid;gap:4px}input,select{width:100%;background:#fff;color:#17130f
 </section>
 <section><div id="marks" hidden></div><div id="tip" aria-live="polite"></div><div id="slots"></div>
 <div id="quick" hidden><button id="yes" class="go">Treffer</button><button id="no">Daneben</button><button id="rest">Rest daneben</button></div>
-<div id="voice">
+<div id="dock"><p id="heard" aria-live="polite"></p><div id="voice">
 <button id="mic" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5V22"/></svg><span id="mict">Würfe einsprechen</span></button>
-<button id="ans" aria-pressed="true">Ansage an</button>
+<button id="ans" aria-pressed="true">Ansage an</button></div></div>
 <form id="say"><label for="txt">Oder hier eintippen</label><input id="txt" lang="de" autocorrect="off" autocapitalize="off" spellcheck="false" autocomplete="off" placeholder="20, Triple 19, daneben"><button>Eintragen</button></form>
-</div><p id="snh" hidden>Stimme einschalten: Tippe oben auf den Lautsprecher.</p><p id="heard" aria-live="polite"></p>
+<p id="snh" hidden>Stimme einschalten: Tippe oben auf den Lautsprecher.</p>
 <div id="opts"><button id="bigb">Große Anzeige</button></div>
 </section>
 </main>
@@ -838,6 +840,8 @@ $('txt').addEventListener('blur',()=>{clearInterval(poll);readText()});
 var listening=false,ear=null;
 let model=null,earState='load',earT=Date.now(),tone=null,warm=null;
 const nap=ms=>new Promise(ok=>setTimeout(ok,ms)),within=(p,ms,x)=>Promise.race([p,nap(ms).then(()=>x)]); // nie endlos auf das iPhone warten
+// Die Rueckmeldung deckt unten die Scheibe etwas ab, darum verschwindet sie auf dem Handy nach dem Lesen
+let gone=0;new MutationObserver(()=>{const h=$('heard');h.classList.remove('old');clearTimeout(gone);if(h.textContent)gone=setTimeout(()=>{if(!listening)h.classList.add('old')},5000+h.textContent.length*60)}).observe($('heard'),{childList:true,characterData:true,subtree:true});
 function micText(s){$('mict').textContent=s||(earState==='ready'?'Würfe einsprechen':earState==='fail'?'Einsprechen neu laden':'Einsprechen lädt … '+Math.round((Date.now()-earT)/1000)+' s')}
 function micUI(on,s){listening=on;$('mic').setAttribute('aria-pressed',on);micText(on?s||'Moment …':'')}
 async function loadEar(){
