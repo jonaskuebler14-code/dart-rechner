@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Dart-Rechner</title>
-<meta name="build" content="1798545431">
+<meta name="build" content="1798556326">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-title" content="Dart-Rechner">
 <meta name="theme-color" content="#b01c2e">
@@ -67,6 +67,7 @@ svg text{font:700 27px "Avenir Next Condensed","Arial Narrow",sans-serif;fill:#f
 #snh{margin:8px 0 0;font-size:15px;color:var(--aim)}
 #vo{display:grid;gap:10px}#vo p{margin:0}#vo p:empty{display:none}#vo h2{margin:0}
 #tabs{margin-top:8px}#opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}#opts button{flex:1 1 calc(50% - 8px);font-size:14px;line-height:1.2;padding:4px 8px}
+#syoff>button,#syf button{background:#fff;color:#17130f}#syoff>button{width:100%}#syf{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:0}#syo{display:block;font:600 19px/1.5 ui-monospace,Menlo,monospace;text-align:center;background:var(--deep);border-radius:10px;padding:12px 8px;user-select:all;-webkit-user-select:all}.syb{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}#sys:empty{display:none}
 #sc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px}
 .sp{background:var(--deep);border-radius:10px;padding:14px 16px}.sp h2{font-size:28px;overflow-wrap:anywhere}.sp h3{font-size:16px;margin:14px 0 2px}
 .bar{height:10px;border-radius:5px;background:#ffffff30;margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--aim)}
@@ -157,7 +158,10 @@ label{display:grid;gap:4px}input,select{width:100%;background:#fff;color:#17130f
 <label id="ldb">Letzter Wurf<select id="dbl"><option value="1">muss ein Doppel sein</option><option value="">beliebiges Feld (leichter)</option></select></label>
 <fieldset><legend>Wer spielt mit?</legend><div id="pls"><div class="pl" id="r0"><span>1</span><input id="n0" maxlength="16" aria-label="Name von Spieler 1" placeholder="Name" autocomplete="off"><button type="button" data-rm="0" aria-label="Spieler 1 entfernen">×</button></div><div class="pl" id="r1"><span>2</span><input id="n1" maxlength="16" aria-label="Name von Spieler 2" placeholder="Name" autocomplete="off"><button type="button" data-rm="1" aria-label="Spieler 2 entfernen">×</button></div><div class="pl" id="r2"><span>3</span><input id="n2" maxlength="16" aria-label="Name von Spieler 3" placeholder="Name" autocomplete="off"><button type="button" data-rm="2" aria-label="Spieler 3 entfernen">×</button></div><div class="pl" id="r3"><span>4</span><input id="n3" maxlength="16" aria-label="Name von Spieler 4" placeholder="Name" autocomplete="off"><button type="button" data-rm="3" aria-label="Spieler 4 entfernen">×</button></div></div><button type="button" id="addp">Spieler hinzufügen</button></fieldset>
 <button id="go">Spiel starten</button><p id="warn">Das laufende Spiel wird dabei beendet.</p></form>
-<section id="stats" class="pane" hidden><div id="sc"></div><ul id="games"></ul><p id="sn"></p></section>
+<section id="stats" class="pane" hidden><div id="sc"></div><ul id="games"></ul><p id="sn"></p>
+<h3>Geräte verbinden</h3><div id="syoff"><p>So seht ihr dieselbe Statistik auf Handy und Tablet. Namen und Ergebnisse liegen dann zusätzlich online bei Google Firebase.</p>
+<button id="synew">Code erstellen</button><p>Hast du schon einen Code vom anderen Gerät?</p><form id="syf"><input id="syc" aria-label="Code vom anderen Gerät" placeholder="Code einfügen" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false"><button>Verbinden</button></form></div>
+<div id="syon" hidden><p>Gib diesen Code auf dem anderen Gerät ein. Wer ihn hat, sieht eure Statistik und kann sie ändern.</p><output id="syo"></output><div class="syb"><button id="sycp">Code kopieren</button><button id="syx">Trennen</button></div></div><p id="sys" role="status"></p></section>
 <section id="hlp" class="pane" hidden><div id="ki" hidden><h2>Frag die KI</h2><label>Spielmodus<select id="kim"><option value="x01">301, 501 und 701</option><option value="cricket">Cricket</option><option value="clock">Rund um die Uhr</option><option value="doubles">Doppeltraining</option></select></label>
 <div class="ask"><button data-q="Erkläre mir ganz knapp, wie dieser Spielmodus geht.">Erkläre mir die Regeln</button><button data-q="Gib mir drei sehr kurze Tipps für Anfänger in diesem Modus, je ein Satz.">Tipps für Anfänger</button><button data-q="Wie steht es gerade, und worauf soll ich jetzt werfen? Antworte in höchstens zwei Sätzen." id="know">Was soll ich jetzt tun?</button></div>
 <form id="kif"><input id="kiq" aria-label="Eigene Frage" placeholder="Eigene Frage" autocomplete="off" maxlength="400"><button>Fragen</button></form>
@@ -257,16 +261,19 @@ function policy(){
   }
   return POL[k]=best;
 }
+// Hoechster Wurf zuerst. Nur ein Doppel, das zum Ausmachen noetig ist, bleibt am Schluss
+function down(d){
+  const v=([s,m])=>s*m,keep=S.dbl&&d.at(-1)?.[1]===2,x=(keep?d.slice(0,-1):[...d]).sort((a,b)=>v(b)-v(a));return keep?[...x,d.at(-1)]:x}
 function easyPlan(r,n){
   const best=policy(),d=[];
   while(n-->0&&r>0&&best[r]){const x=best[r],q=r-x[0]*x[1];if(q<0||(S.dbl&&q===1)){if(!d.length)d.push(x);break}d.push(x);r=q}
-  return{d,rest:r};
+  return{d:down(d),rest:r};
 }
 // Weg auf 0 mit hoechstens n Darts, passend zur gewaehlten Zielhilfe
-const route=(r,n)=>{if(!S.easy)return finish(r,n);const e=easyPlan(r,n);return e.rest===0?e:null};
+const route=(r,n)=>{if(!S.easy){const f=finish(r,n);return f&&{...f,d:down(f.d)}}const e=easyPlan(r,n);return e.rest===0?e:null};
 
 function adviseX01(g){ // plan = naechste Wuerfe, text = Hinweis darunter
-  const score=g.P[g.cur].score,f=finish(score,3-g.turn.length),plan=(f||setup(score,3-g.turn.length)).d;
+  const score=g.P[g.cur].score,f=finish(score,3-g.turn.length),plan=down((f||setup(score,3-g.turn.length)).d);
   if(S.easy){
     const e=easyPlan(score,3-g.turn.length),[s,m]=e.d[0];
     return{plan:e.d,whole:m===1,text:e.rest===0?(e.d.length===1?'Triffst du, hast du gewonnen.':'So kannst du jetzt ausmachen: '+e.d.map(short).join(', ')+'.')
@@ -277,34 +284,45 @@ function adviseX01(g){ // plan = naechste Wuerfe, text = Hinweis darunter
     :finish(rest,3)&&score<=350?'Ausmachen geht noch nicht. Der Plan lässt dir '+rest+' für die nächste Aufnahme.':'Erst mal viele Punkte sammeln.'};
 }
 // Ansagen: gesprochene Saetze. pick wechselt die Formulierung, damit es nicht immer gleich klingt.
-const LAST={};
-const pick=(...a)=>{ // zufaellig, aber die zuletzt gehoerte Haelfte ist gesperrt
-  const old=LAST[a[0].slice(0,30)]??=[],free=a.map((_,i)=>i).filter(i=>!old.includes(i)),i=free[Math.floor(Math.random()*free.length)];
-  old.push(i);if(old.length>Math.floor(a.length/2))old.shift();return a[i]};
+let LAST={};try{LAST=JSON.parse(localStorage.getItem('dart1s'))||{}}catch(e){}
+const pick=(...a)=>{ // zufaellig, aber zuletzt gehoerte Saetze sind gesperrt, auch nach einem Neustart
+  const k=a[0].slice(0,30),cap=Math.floor(a.length*(a.length>9?.8:.5)),old=(LAST[k]||[]).filter(i=>i<a.length).slice(-cap||a.length),free=a.map((_,i)=>i).filter(i=>!old.includes(i)),i=free[Math.floor(Math.random()*free.length)];
+  LAST[k]=[...old,i].slice(-Math.max(1,cap));if(a.length>9)try{localStorage.setItem('dart1s',JSON.stringify(Object.fromEntries(Object.entries(LAST).filter(([,v])=>v.length>4))))}catch(e){}
+  return a[i]};
 const plain=()=>!SAY[S.who];
 /* Sprueche der Ansager. {n} = wer geworfen hat, {v} = Ergebnis der Aufnahme.
    Neuer Ansager = neuer Eintrag hier und eine Zeile in der Auswahl "who". */
 const SAY={
   dry:{
-    max:['Hundertachtzig. Mehr geht nicht. Ich bin fast ein bisschen gerührt.','Hundertachtzig. Gut, dann kann ich ja jetzt nach Hause gehen.','Hundertachtzig. Das glaubt {n} morgen keiner.','Hundertachtzig. Ich hätte gern einen Zeugen.'],
-    top:['{v}. Das war tatsächlich gut. Ich notiere mir das Datum.','{v} für {n}. Ich hatte mit weniger gerechnet.','{v}. War das Absicht?','{v}. Moment, ich muss kurz meine Erwartungen anpassen.','{v}. Beeindruckend. Jetzt bloß nicht daran gewöhnen.','{v}. {n} kann das also doch.','{v}. Das nennt man wohl einen Lauf. Oder Zufall.','{v}. Ich nehme alles zurück. Vorerst.'],
-    good:['{v}. Solide. Man will ja nicht übertreiben.','{v}. Das kann man so machen.','{v}. Ich habe schon Schlechteres gesehen. Vorhin zum Beispiel.','{v}. Fast hätte ich geklatscht.','{v}. Da hat jemand gezielt.','{v}. Ordentlich. Weitere Gefühle habe ich dazu nicht.','{v}. Das darf {n} gern wiederholen.','{v}. Ich nicke anerkennend. Innerlich.'],
-    ok:['{v}. Hat stattgefunden.','{v}. Kein Grund, die Nachbarn zu wecken.','{v}. Ja. Gut.','{v}. Durchschnitt ist auch ein Schnitt.','{v}. Darüber wird man keine Lieder schreiben.','{v}. Das trage ich mal kommentarlos ein.','{v}. Weder Fisch noch Fleisch.','{v}. Es hätte schlimmer kommen können. Besser auch.','{v}. Ich bin wach geblieben.','{v}. Das Protokoll nimmt es zur Kenntnis.'],
-    low:['{v}. Nun ja. Die Richtung hat gestimmt.','{v}. Die Scheibe ist übrigens das runde Ding.','{v}. Auch das ist eine Zahl.','{v}. Sparsam. Sehr sparsam.','{v}. Ich sage dazu lieber nichts.','{v}. Dabei sein ist alles.','{v}. {n} hebt sich das Beste offenbar auf.','{v}. Das war bestimmt der Wind.','{v}. Man muss auch mal klein anfangen. Immer wieder.','{v}. Vielleicht liegt es an den Darts. Bestimmt sogar.','{v}. Die gute Nachricht: Es kann nur besser werden.','{v}. Bescheidenheit ist eine Tugend.'],
-    zero:['Nichts. Immerhin konsequent.','Null. Die Wand bedankt sich.','Kein Treffer. Der Scheibe geht es gut.','Nichts. Das muss man auch erst mal schaffen.','Null. Ich habe trotzdem mitgezählt.','Kein Treffer. Hatte {n} die Augen offen?','Nichts. Kegeln soll auch ein schönes Hobby sein.','Null. Eine runde Sache.','Kein Treffer. Wir tun einfach so, als wäre das nie passiert.','Nichts. Die Spannung war trotzdem kaum auszuhalten.'],
-    bust:['Überworfen. Zu viel ist eben auch nicht genug.','Überworfen. Rechnen war wohl heute nicht dran.','Überworfen. Gierig.','Überworfen. Einmal gut getroffen, und dann das.','Überworfen. Alles umsonst. Wie so vieles.','Überworfen. Das war zu gut, um zu zählen.','Überworfen. Zurück auf Anfang, {n}.'],
-    win:['{n} gewinnt. Es war ein Abend, und jetzt ist er vorbei.','{n} hat gewonnen. Bitte jetzt nicht ausflippen.','{n} gewinnt. Irgendwer musste ja.','Sieg für {n}. Der Pokal ist leider gerade aus.','{n} gewinnt. Ich gratuliere, so begeistert ich eben kann.','Das war es. {n} gewinnt, der Rest hat auch teilgenommen.'],
-    solo:['Geschafft, {n}. Gegner waren allerdings auch keine da.','Fertig, {n}. Erster und Letzter zugleich.','Geschafft, {n}. Ein ungefährdeter Sieg.'],
-    tie:['Unentschieden. Alle Mühe umsonst.','Unentschieden. Gleich gut oder gleich schlecht, das lasse ich offen.']},
+    max:['Hundertachtzig. Mehr geht nicht. Ich bin fast ein bisschen gerührt.','Hundertachtzig. Gut, dann kann ich ja jetzt nach Hause gehen.','Hundertachtzig. Das glaubt {n} morgen keiner.','Hundertachtzig. Ich hätte gern einen Zeugen.','Hundertachtzig. Ich setze mich kurz hin.','Hundertachtzig. Bitte nicht zur Gewohnheit machen, ich habe nur begrenzt Lob dabei.','Hundertachtzig. Der Nachbar hat bestimmt geklatscht.','Hundertachtzig. Ab jetzt geht es nur noch bergab, {n}.','Hundertachtzig. Das war dann wohl der Höhepunkt des Abends.','Hundertachtzig. Ich lasse das einrahmen.','Hundertachtzig. {n}, wer bist du, und was hast du mit {n} gemacht?','Hundertachtzig. Dreimal dasselbe Feld. Etwas einfallslos, aber gut.'],
+    top:['{v}. Das war tatsächlich gut. Ich notiere mir das Datum.','{v} für {n}. Ich hatte mit weniger gerechnet.','{v}. War das Absicht?','{v}. Moment, ich muss kurz meine Erwartungen anpassen.','{v}. Beeindruckend. Jetzt bloß nicht daran gewöhnen.','{v}. {n} kann das also doch.','{v}. Das nennt man wohl einen Lauf. Oder Zufall.','{v}. Ich nehme alles zurück. Vorerst.','{v}. Ich habe kurz die Augenbraue gehoben.','{v}. Das hätte ich gern in Zeitlupe gesehen.','{v}. {n} meint es heute offenbar ernst.','{v}. Schön. Und jetzt bitte noch einmal, zum Beweis.','{v}. Da war Können dabei. Oder ein Magnet.','{v}. Das erzählst du bestimmt noch wochenlang, {n}.','{v}. Die anderen schauen schon ganz blass.','{v}. Ich bin beeindruckt. Man hört es nur nicht.','{v}. Gut, das zählt als Aufwärmen.','{v}. Heimlich geübt, {n}?','{v}. So sieht es aus, wenn es klappt.','{v}. Das war fast schon Sport.','{v}. Ich korrigiere meine Prognose für {n} leicht nach oben.','{v}. Jemand sollte die Zeitung anrufen. Die kleine.','{v}. Hervorragend. Mehr Begeisterung ist in meinem Vertrag nicht vorgesehen.','{v}. Da könnte man fast Eintritt verlangen.'],
+    good:['{v}. Solide. Man will ja nicht übertreiben.','{v}. Das kann man so machen.','{v}. Ich habe schon Schlechteres gesehen. Vorhin zum Beispiel.','{v}. Fast hätte ich geklatscht.','{v}. Da hat jemand gezielt.','{v}. Ordentlich. Weitere Gefühle habe ich dazu nicht.','{v}. Das darf {n} gern wiederholen.','{v}. Ich nicke anerkennend. Innerlich.','{v}. Ganz passabel, wenn man ein Auge zudrückt.','{v}. Das geht als Leistung durch.','{v}. Bodenständig.','{v}. Nicht schlecht. Das ist bei mir ein großes Lob.','{v}. {n} hat also doch zugehört.','{v}. Damit kann man sich sehen lassen. Kurz.','{v}. Handwerklich in Ordnung.','{v}. Das war keine Kunst, aber sauber.','{v}. Ich hätte es nicht besser gekonnt. Ich habe aber auch keine Arme.','{v}. Erfreulich. Weiter im Text.','{v}. Das nehmen wir.','{v}. Da ist Luft nach oben, aber auch nach unten.','{v}. Ein Wurf wie ein Butterbrot. Verlässlich.','{v}. Ich streiche einen meiner Zweifel.','{v}. Das gibt ein Bienchen ins Heft, {n}.','{v}. Genau so. Nur eben mehr.','{v}. Man merkt, dass {n} schon einmal eine Scheibe gesehen hat.','{v}. Angenehm unaufgeregt.'],
+    ok:['{v}. Hat stattgefunden.','{v}. Kein Grund, die Nachbarn zu wecken.','{v}. Ja. Gut.','{v}. Durchschnitt ist auch ein Schnitt.','{v}. Darüber wird man keine Lieder schreiben.','{v}. Das trage ich mal kommentarlos ein.','{v}. Weder Fisch noch Fleisch.','{v}. Es hätte schlimmer kommen können. Besser auch.','{v}. Ich bin wach geblieben.','{v}. Das Protokoll nimmt es zur Kenntnis.','{v}. Das ist die Raufaser unter den Würfen.','{v}. Geht so.','{v}. Ich habe es gesehen. Mehr will ich dazu nicht sagen.','{v}. Die Scheibe zuckt mit den Schultern.','{v}. Statistisch gesehen war das ein Wurf.','{v}. Niemand wurde verletzt. Das ist doch was.','{v}. Lauwarm.','{v}. Das war das Knäckebrot der Aufnahmen.','{v}. Es ist angekommen. Irgendwo.','{v}. Mittelmaß muss auch jemand machen, {n}.','{v}. Ich blättere mal weiter.','{v}. Das fällt unter ferner liefen.','{v}. Solide Kreisliga. Zweite Mannschaft.','{v}. Man kann nicht immer glänzen. Manche nie.','{v}. Schön, dass wir darüber gesprochen haben.','{v}. Das reißt keinen vom Hocker, aber es sitzt ja auch keiner.','{v}. Ich habe schon spannendere Kochrezepte gehört.','{v}. {n} bleibt sich treu.','{v}. Wie ein Montag, nur mit Darts.','{v}. Nehme ich zu den Akten.','{v}. Das war nichts Halbes, aber auch nichts Ganzes.','{v}. Ein klares Vielleicht.'],
+    low:['{v}. Nun ja. Die Richtung hat gestimmt.','{v}. Die Scheibe ist übrigens das runde Ding.','{v}. Auch das ist eine Zahl.','{v}. Sparsam. Sehr sparsam.','{v}. Ich sage dazu lieber nichts.','{v}. Dabei sein ist alles.','{v}. {n} hebt sich das Beste offenbar auf.','{v}. Das war bestimmt der Wind.','{v}. Man muss auch mal klein anfangen. Immer wieder.','{v}. Vielleicht liegt es an den Darts. Bestimmt sogar.','{v}. Die gute Nachricht: Es kann nur besser werden.','{v}. Bescheidenheit ist eine Tugend.','{v}. Ich runde das innerlich auf.','{v}. Das war eher ein Vorschlag.','{v}. Hat jemand das Licht ausgemacht?','{v}. Kleinvieh macht auch Mist.','{v}. Der Wille war erkennbar. Fast.','{v}. {n} spielt offenbar auf Zeit.','{v}. Das war Taktik. Hoffe ich.','{v}. Vielleicht hilft es, die Augen aufzumachen.','{v}. Andere sammeln Briefmarken.','{v}. Ich habe extra nicht gelacht.','{v}. Das unterbiete mal einer.','{v}. Man könnte es auch mit der anderen Hand versuchen, {n}.','{v}. Der Anlauf war gut.','{v}. Die Gegner bedanken sich herzlich.','{v}. Für den Anfang. Wir sind aber nicht mehr am Anfang.','{v}. Das steht so nicht im Lehrbuch.','{v}. Mehr war wohl gerade nicht da.','{v}. Ich schaue kurz weg, dann ist es nicht passiert.','{v}. Mut zur Lücke.','{v}. Auch ein blindes Huhn hätte da mehr gefunden.','{v}. Ein Wurf für Liebhaber.','{v}. Schwamm drüber.'],
+    zero:['Nichts. Immerhin konsequent.','Null. Die Wand bedankt sich.','Kein Treffer. Der Scheibe geht es gut.','Nichts. Das muss man auch erst mal schaffen.','Null. Ich habe trotzdem mitgezählt.','Kein Treffer. Hatte {n} die Augen offen?','Nichts. Kegeln soll auch ein schönes Hobby sein.','Null. Eine runde Sache.','Kein Treffer. Wir tun einfach so, als wäre das nie passiert.','Nichts. Die Spannung war trotzdem kaum auszuhalten.','Null. Das spart immerhin das Rechnen.','Nichts. Ein sehr leiser Beitrag von {n}.','Kein Treffer. Die Scheibe hängt übrigens weiter links. Oder rechts.','Null. Minimalismus ist ja gerade modern.','Nichts. Der Putz hatte es sowieso hinter sich.','Kein Treffer. Drei Darts, null Probleme. Für die anderen.','Null. Ich habe zweimal nachgesehen.','Nichts. Das war sehr großzügig, {n}.','Kein Treffer. Aber schön geworfen. Ach nein, auch nicht.','Null. Weniger geht nicht, wir haben es geprüft.','Nichts. Vielleicht erst einmal etwas trinken. Wasser.','Kein Treffer. Die Darts wollten offenbar nicht.','Null. Das nenne ich Zurückhaltung.','Nichts. Dafür war die Haltung ganz ordentlich.','Kein Treffer. Ich sage der Versicherung Bescheid.','Null. Wir reden einfach nicht mehr darüber.'],
+    bust:['Überworfen. Zu viel ist eben auch nicht genug.','Überworfen. Rechnen war wohl heute nicht dran.','Überworfen. Gierig.','Überworfen. Einmal gut getroffen, und dann das.','Überworfen. Alles umsonst. Wie so vieles.','Überworfen. Das war zu gut, um zu zählen.','Überworfen. Zurück auf Anfang, {n}.','Überworfen. Weniger wäre mehr gewesen. Wörtlich.','Überworfen. Knapp daneben ist auch zu viel.','Überworfen. Ein klassischer Fall von übermotiviert.','Überworfen. Das Ziel war näher, als {n} dachte.','Überworfen. Schade um die schönen Darts.','Überworfen. Kopfrechnen, sechste Klasse. Lange her.','Überworfen. Wir drehen die Zeit kurz zurück.','Überworfen. Der Sieg läuft ja nicht weg. {n} offenbar auch nicht hin.','Überworfen. Das war großzügig bemessen.','Überworfen. Ich tue so, als hätte ich es nicht kommen sehen.','Überworfen. Gut für die Spannung, schlecht für {n}.','Überworfen. Alles auf Anfang, wie bei meiner Laune.'],
+    win:['{n} gewinnt. Es war ein Abend, und jetzt ist er vorbei.','{n} hat gewonnen. Bitte jetzt nicht ausflippen.','{n} gewinnt. Irgendwer musste ja.','Sieg für {n}. Der Pokal ist leider gerade aus.','{n} gewinnt. Ich gratuliere, so begeistert ich eben kann.','Das war es. {n} gewinnt, der Rest hat auch teilgenommen.','{n} gewinnt. Ich habe es natürlich die ganze Zeit gewusst.','{n} gewinnt. Der Applaus ist bitte selbst zu organisieren.','Aus, vorbei. {n} gewinnt. Man darf jetzt wieder atmen.','{n} hat gewonnen. Das wird jetzt den ganzen Abend Thema sein.','Sieg für {n}. Ich hatte auf jemand anderen gesetzt.','{n} gewinnt. Bitte Autogramme erst nach dem Aufräumen.','Das Spiel ist aus. {n} gewinnt, und die Scheibe hat Pause.','{n} gewinnt. Verdient. Oder jedenfalls gewonnen.','Sieg für {n}. Bescheidenheit wäre jetzt angebracht, aber damit rechne ich nicht.','{n} macht den Deckel drauf. Endlich.'],
+    solo:['Geschafft, {n}. Gegner waren allerdings auch keine da.','Fertig, {n}. Erster und Letzter zugleich.','Geschafft, {n}. Ein ungefährdeter Sieg.','Geschafft, {n}. Der zweite Platz bleibt heute leer.','Fertig, {n}. Gegen dich selbst gewonnen, und auch verloren.','Geschafft, {n}. Die Konkurrenz war überschaubar.'],
+    tie:['Unentschieden. Alle Mühe umsonst.','Unentschieden. Gleich gut oder gleich schlecht, das lasse ich offen.','Unentschieden. Das hätten wir uns auch sparen können.','Unentschieden. Beide gewinnen, also keiner.','Unentschieden. Ich bin so aufgeregt wie immer.']},
 };
 const line=(k,n,v='')=>pick(...SAY[S.who][k]).replaceAll('{n}',n).replaceAll('{v}',v);
 function announceText(g){
   if(g.win>=0){const solo=S.names.length===1,n=S.names[g.win];
     return plain()?solo?'Geschafft, '+n+'! Gut gemacht.':g.tie?'Unentschieden! Da müsst ihr wohl nochmal ran.':'Und das war es: '+n+' gewinnt! Glückwunsch.'
       :line(solo?'solo':g.tie?'tie':'win',n)}
+  if(isX()&&g.turn.length)return sayStep(g);
   return(!plain()&&g.ev&&!g.turn.length?line(g.ev.k,g.ev.n,g.ev.v)+' ':'')+mode().say(g);
 }
 const spoken=([s,m])=>s===25?(m===2?'genau in die Mitte':'der Ring um die Mitte'):['','die ','Doppel ','Triple '][m]+s;
+// Ab 170 Rest zaehlt jede Zahl, die es als Feld gibt, als einzelner Wurf, und nach jedem Wurf kommt eine kurze Ansage
+const FINISH=170,inFinish=g=>isX()&&g.win<0&&g.P[g.cur].score<=FINISH;
+function sayStep(g){
+  const r=g.P[g.cur].score,n=3-g.turn.length,f=route(r,n),d=(f?f.d:adviseX01(g).plan).map(spoken).map(x=>x.replace('der Ring','den Ring'));
+  if(!d.length)return'Noch '+r+'.';
+  if(f)return d.length===1?pick('Noch '+r+'. Wirf '+d[0]+', dann hast du gewonnen.',r+' Rest. Triff '+d[0]+', und das war es.','Es fehlen '+r+'. Triff jetzt '+d[0]+', und du hast es.')
+    :pick('Noch '+r+'. Wirf '+d[0]+', dann '+d[1]+'.',r+' Rest. Triff erst '+d[0]+', danach '+d[1]+'.');
+  return pick('Noch '+r+'. Das reicht jetzt nicht mehr zum Ausmachen. Wirf '+d[0]+'.',r+' Rest. Diese Runde wird es nichts mehr. Triff am besten '+d[0]+'.');
+}
 function sayX01(g){
   const n=S.names[g.cur],r=g.P[g.cur].score,f=route(r,3),w=f?.d.map(spoken);
   const rest=r===S.start?pick(n+', du fängst an mit '+r+'.',n+', du startest bei '+r+'.'):pick(n+', du hast noch '+r+'.',n+' ist dran, noch '+r+' Punkte.','Jetzt '+n+'. Es sind noch '+r+'.');
@@ -525,7 +543,7 @@ function drawFix(){
 $('fix').addEventListener('click',e=>{
   const f=+e.target.dataset.f,d=S.darts.at(-1);if(!f||!d||d[1]===f)return;
   hush();S.darts[S.darts.length-1]=[d[0],f];draw();
-  const g=play();if(g.win>=0||!g.turn.length)announce(g);
+  const g=play();if(g.win>=0||!g.turn.length||inFinish(g))announce(g);
 });
 function hit(e){
   const x=e.target.closest('[data-x]'),b=e.target.closest('[data-s]');
@@ -536,11 +554,12 @@ function hit(e){
 $('yes').onclick=()=>{const g=play();$('heard').textContent='';if(g.win<0)throwDart(...mode().target(g))};
 $('rest').onclick=()=>{$('heard').textContent='';while(!throwDart(0,1));};
 $('no').onclick=()=>{$('heard').textContent='';throwDart(0,1)};
-function throwDart(s,m){ // true, wenn die Aufnahme damit vorbei ist
+function throwDart(s,m,more){ // more: es folgen gleich noch Wuerfe
+  // true, wenn die Aufnahme damit vorbei ist
   if(play().win>=0)return true;
   S.darts.push([s,m]);draw();
   const g=play(),end=g.win>=0||!g.turn.length;
-  if(end)announce(g);
+  if(end||!more&&inFinish(g))announce(g);
   return end;
 }
 
@@ -555,7 +574,7 @@ const PKEY='dart1p';
 let PEND={},SAVED=new Map(),db=null,dbState='wait',busy=false,ask='';
 try{PEND=JSON.parse(localStorage.getItem(PKEY))||{}}catch(e){}
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-function put(id,g){PEND[id]=g;keep();showStats();flush()}
+function put(id,g){PEND[id]=g;keep();showStats();flush();syncSoon()}
 function keep(){try{localStorage.setItem(PKEY,JSON.stringify(PEND))}catch(e){}}
 function syncGame(g){
   if(!S.gid)S.gid=newId();
@@ -564,6 +583,54 @@ function syncGame(g){
     put(S.gid,{at:Date.now(),mode:S.mode,start:S.start,dbl:!!S.dbl,names:[...S.names],win:g.tie?-1:g.win,p:g.P.map(p=>({cnt:p.cnt,mk:p.tot??0,h:p.h??0,d:p.d??{},pts:p.pts??0,hi:p.hi??0,fin:p.fin??0,t:p.t??0}))});
   }else if(g.win<0&&S.saved===S.gid){S.saved='';put(S.gid,null)} // Sieg zurueckgenommen
 }
+/* Abgleich zwischen Geraeten ueber Firebase (Firestore). Der Code ist der Schluessel: runden/<Code>/spiele/<id>
+   mit d = Spiel als Text ('' = geloescht) und t = Zeit des Hochladens. Die Angaben hier sind oeffentlich, geschuetzt
+   wird ueber den langen Code und die Regeln in Firebase. */
+const FB='https://firestore.googleapis.com/v1/projects/dart-rechner/databases/(default)/documents/runden/',FK='?key=AIzaSyDBlE2XolRQld4WnVPd1CkLITc_L7qlM2s';
+let SY={code:'',since:0,sent:{}},syT=0,syBusy=false,syAgain=false;try{SY={...SY,...JSON.parse(localStorage.getItem('dart1y'))}}catch(e){}
+const hash=s=>{let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))|0;return s.length+'_'+h},pack=id=>PEND[id]?JSON.stringify(PEND[id]):'';
+const keepSy=()=>{try{localStorage.setItem('dart1y',JSON.stringify(SY))}catch(e){}},nice=c=>c.replace(/(.{4})(?=.)/g,'$1-');
+function syncUI(s){$('syoff').hidden=!!SY.code;$('syon').hidden=!SY.code;$('syo').textContent=nice(SY.code);if(s!=null)$('sys').textContent=s}
+function syncSoon(ms=1200){if(!SY.code)return;clearTimeout(syT);syT=setTimeout(syncNow,ms)}
+async function syncNow(){
+  if(!SY.code)return;if(syBusy){syAgain=true;return}
+  syBusy=true;const code=SY.code,call=async(url,o)=>{const a=new AbortController(),k=setTimeout(()=>a.abort(),15000);try{const x=await fetch(FB+code+url+FK,{...o,signal:a.signal,headers:{'content-type':'application/json'}});if(!x.ok)throw Error(x.status);return await x.json()}finally{clearTimeout(k)}};
+  try{
+    syncUI('Wird abgeglichen …');
+    // Holen: alles seit dem letzten Mal, mit zwei Tagen Reserve fuer falsch gehende Uhren
+    let from=Math.max(0,SY.since-1728e5),top=SY.since,last='';
+    for(let k=0;k<20;k++){
+      const L=(await call(':runQuery',{method:'POST',body:JSON.stringify({structuredQuery:{from:[{collectionId:'spiele'}],where:{fieldFilter:{field:{fieldPath:'t'},op:'GREATER_THAN_OR_EQUAL',value:{integerValue:String(from)}}},orderBy:[{field:{fieldPath:'t'}}],limit:300}})})).filter(x=>x.document);
+      if(SY.code!==code)return;
+      for(const {document:x} of L){
+        const id=x.name.split('/').pop(),d=x.fields?.d?.stringValue??'',h=hash(d);from=Math.max(from,+x.fields?.t?.integerValue||0);
+        if(SY.sent[id]===h||(id in PEND&&hash(pack(id))!==SY.sent[id]&&SY.sent[id]))continue; // schon da, oder hier neuer geaendert
+        let g=null;if(d)try{g=JSON.parse(d);if(!Array.isArray(g?.names)||!Array.isArray(g.p))continue}catch(e){continue}
+        if(id in PEND&&!SY.sent[id]&&PEND[id]===null)continue; // hier geloescht, das wird gleich hochgeladen
+        PEND[id]=g;SY.sent[id]=h;
+      }
+      top=Math.max(top,from);const end=L.at(-1)?.document.name;if(L.length<300||end===last)break;last=end;
+    }
+    SY.since=Math.min(top,Date.now());keep();keepSy();showStats();
+    // Senden: alles, was drueben noch fehlt oder sich geaendert hat, in kleinen Gruppen
+    const todo=Object.keys(PEND).filter(id=>/^[a-z0-9]{6,40}$/.test(id)&&SY.sent[id]!==hash(pack(id))&&pack(id).length<4000);
+    for(let i=0;i<todo.length;i+=8){
+      await Promise.all(todo.slice(i,i+8).map(async id=>{const d=pack(id);await call('/spiele/'+id,{method:'PATCH',body:JSON.stringify({fields:{d:{stringValue:d},t:{integerValue:String(Date.now())}}})});if(SY.code===code)SY.sent[id]=hash(d)}));
+      if(SY.code!==code)return;keepSy();
+    }
+    syncUI('Verbunden. Zuletzt abgeglichen um '+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr.');
+  }catch(e){if(SY.code===code){syncUI('Gerade keine Verbindung zum Online-Speicher. Deine Spiele sind auf diesem Gerät gespeichert, der Abgleich wird nachgeholt.');syncSoon(60000)}}
+  finally{syBusy=false;if(syAgain||SY.code!==code){syAgain=false;syncSoon(500)}}
+}
+function connect(code){SY={code,since:0,sent:{}};keepSy();syncUI('');syncNow()}
+$('synew').onclick=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',b=crypto.getRandomValues(new Uint8Array(20));connect([...b].map(x=>A[x%32]).join(''))};
+$('syf').addEventListener('submit',e=>{e.preventDefault();const c=$('syc').value.toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(!/^[A-HJ-NP-Z2-9]{20}$/.test(c)){$('sys').textContent='Der Code stimmt nicht ganz. Er hat 20 Zeichen, am einfachsten kopierst du ihn.';return}
+  $('syc').value='';$('syc').blur();connect(c)});
+$('sycp').onclick=async()=>{try{await navigator.clipboard.writeText(nice(SY.code));$('sys').textContent='Code kopiert.'}catch(e){$('sys').textContent='Tippe lange auf den Code, um ihn zu kopieren.'}};
+let syAsk=0;$('syx').onclick=()=>{if(Date.now()-syAsk>5000){syAsk=Date.now();$('syx').textContent='Wirklich trennen?';setTimeout(()=>$('syx').textContent='Trennen',5000);return}
+  syAsk=0;$('syx').textContent='Trennen';SY={code:'',since:0,sent:{}};keepSy();syncUI('Getrennt. Die bisherigen Spiele bleiben auf diesem Gerät.')};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncSoon(500)});addEventListener('online',()=>syncSoon(500));
 async function flush(){
   if(!db||busy)return;busy=true;
   try{for(let id;(id=Object.keys(PEND)[0]);){
@@ -613,7 +680,7 @@ function showStats(){
     const w=g.names[g.win]??g.names[0],o=g.names.filter((_,i)=>i!==Math.max(0,num(g.win)));
     return`<li><span>${new Date(num(g.at)).toLocaleDateString('de-DE',{day:'numeric',month:'numeric',year:'2-digit'})}, ${{clock:'Rund um die Uhr',cricket:'Cricket',doubles:'Doppeltraining'}[g.mode]||num(g.start)}: ${esc(w)} ${o.length?(num(g.win)<0?'unentschieden gegen ':'gewinnt gegen ')+esc(o.join(', ')):'allein'}</span><button data-del="${esc(id)}">${ask===id?'Wirklich löschen?':'Löschen'}</button></li>`}).join('');
   $('sn').textContent=(G.length?(G.length>10?'Die Liste zeigt die letzten 10 Runden, gerechnet wird mit allen. ':''):'Noch keine Runde beendet. Sobald jemand gewinnt, erscheint hier eure Statistik. ')+
-    (dbState==='none'?'Hier wird nur auf diesem Gerät gespeichert.':dbState==='error'?'Der Speicher ist gerade nicht erreichbar, neue Runden werden auf diesem Gerät gemerkt und beim nächsten Öffnen nachgetragen.':dbState==='wait'?'Gespeicherte Runden werden geladen …':'');
+    (dbState==='none'?(SY.code?'':'Hier wird nur auf diesem Gerät gespeichert.'):dbState==='error'?'Der Speicher ist gerade nicht erreichbar, neue Runden werden auf diesem Gerät gemerkt und beim nächsten Öffnen nachgetragen.':dbState==='wait'?'Gespeicherte Runden werden geladen …':'');
 }
 $('games').addEventListener('click',e=>{const id=e.target.dataset.del;if(!id)return;
   if(ask===id){ask='';put(id,null)}else{ask=id;showStats()}});
@@ -621,7 +688,7 @@ $('games').addEventListener('click',e=>{const id=e.target.dataset.del;if(!id)ret
 /* ---------- Ansage ---------- */
 let tts=null;
 const synth=window.speechSynthesis;
-let talking=0; // laufende Ansagen
+let micUsed=false,talking=0; // laufende Ansagen
 let turnNo=0; // jede neue Ansage oder ein Stopp macht aeltere ungueltig
 function hush(){turnNo++;if(tts&&tts.active?.()!==false)Promise.resolve(tts.stop()).catch(()=>{});try{if(synth?.speaking||synth?.pending)synth.cancel()}catch(e){}}
 async function announce(g){
@@ -634,7 +701,7 @@ async function speakOut(g){
   const no=turnNo;await freeMic();if(no!==turnNo)return; // erst sprechen, wenn das Mikrofon wirklich zu ist
   if(!S.say&&!owned)return;
   if(owned&&!soundOn)return;
-  talking++;let mute='';try{mute=await speakText(announceText(g))}finally{talking--}
+  talking++;let mute='';try{if(micUsed&&sound('playback'))await nap(250);if(no!==turnNo)return;mute=await speakText(announceText(g))}finally{talking--}
   if(fromCut&&mute&&no+1===turnNo){ // frisch geoeffnete Seite: das iPhone spricht erst nach einem Tipp
     fromCut=false;$('heard').textContent+='. Tippe irgendwohin, dann hörst du die Ansage.';
     addEventListener('click',e=>{if(!e.target.closest('button,a,input,select,svg'))speakOut(play())},{once:true})}
@@ -823,13 +890,16 @@ function parse(text){
       const parts=w.length>2&&/^\d+$/.test(w)?split(w):null;
       if(parts)parts.forEach(add);else add(n)}
   }
+  const whole=/zusammen|insgesamt|gesamt/.test(t);
   if(isX()&&!other){ // nur eine Zahl: Summe der ganzen Aufnahme
     if(nums.length===2&&nums[0]===100&&nums[1]<=80)nums=[100+nums[1]];
     if(/(^|\s)(überworfen|bust)(?![a-z])/.test(t)&&!nums.length)nums=[0];
     const all=S.darts;S.darts=all.slice(0,Math.max(0,all.length-undo));const g=play();S.darts=all;
     if(nums.length===1&&nums[0]<=180){
       const n=nums[0],rest=g.P[g.cur].score;
-      if(!g.turn.length){
+      if(!whole&&!g.turn.length&&rest<=FINISH&&(field(n)||!n&&!/überworfen|bust/.test(t))); // Finish-Bereich: ein einzelner Wurf
+      else if(whole&&g.turn.length)err='Die Aufnahme ist schon angefangen. Nenne die restlichen Würfe einzeln.';
+      else if(!g.turn.length){
         total=n;darts.length=0;m=0;if(!err.includes('kenne ich nicht'))err='';
         if(NOSUM.includes(n))err=n+' Punkte sind mit drei Darts nicht möglich.';
         else if(n===rest&&!finish(n,3))err=n+' kann man mit drei Darts nicht ausmachen'+(S.dbl?', weil der letzte ein Doppel sein muss.':'.');
@@ -864,7 +934,7 @@ function take(text){ // true, wenn die Aufnahme vorbei ist
   if(clock()){let t=g.P[g.cur].t;x.darts=x.darts.map(d=>{if(d==='H')d=GOALS[t]||[0,1];if(isHit(t,d))t++;return d})} // "Treffer" = aktuelles Ziel
   else if(doubles())x.darts=x.darts.map(d=>d==='H'?mode().target(g):d);
   msg((x.undo?'Zurückgenommen. ':'')+(x.darts.length?'Eingetragen für '+S.names[g.cur]+': '+x.darts.map(d=>!d[0]?'daneben':short(d)+(cricket()&&d[1]>1&&CF.includes(d[0])?' (zählt '+d[1]+')':'')).join(', '):''));
-  for(const d of x.darts)if(throwDart(...d)){pend='';return true}
+  for(const [i,d] of x.darts.entries())if(throwDart(...d,i<x.darts.length-1)){pend='';return true}
   return false;
 }
 let timer=0,quiet=0,seen='',poll=0,byText=false;
@@ -921,7 +991,7 @@ function order(text){ // null: kein Startwort. Sonst der Befehl dahinter, bis zu
 function words(open){
   const ones=['ein','zwei','drei','vier','fünf','sechs','sieben','acht','neun'],tens=Object.keys(TENS).filter(w=>w!=='dreissig'),
     w=['[unk]','triple','trippel','doppel','bull','daneben','vorbei','rest','zurück',...Object.keys(NUM).filter(x=>x!=='zwo'&&(isX()||x!=='null')),...tens,'einfach','und'];
-  if(isX())w.push('hundert','einhundert','punkte','überworfen',...tens.flatMap(t=>ones.map(o=>o+'und'+t)));
+  if(isX())w.push('hundert','einhundert','punkte','zusammen','insgesamt','überworfen',...tens.flatMap(t=>ones.map(o=>o+'und'+t)));
   else w.push('eye','ei','ai','auge','mitte','ring','um','die');
   if(clock()||doubles())w.push('treffer','getroffen','keiner','kein','nicht','ein','alle');
   if(open)w.push('wurf','weiter',...TALK);
@@ -939,6 +1009,10 @@ async function freeMic(){const me=ear;if(!me)return;me.drop=true;await within(me
 let micLog=[],micT=Date.now();
 const micNote=s=>micLog.push(((Date.now()-micT)/1000).toFixed(1)+'s '+s);
 function micSave(){if(!micLog.length)return;HEAR.push(['Mikrofon',navigator.standalone?'als Web-App geöffnet':'im Browser geöffnet',micLog.join(', ')]);HEAR=HEAR.slice(-30);micLog=[];try{localStorage.setItem('dart1h',JSON.stringify(HEAR))}catch(e){}showHear()}
+/* Bei offenem Mikrofon schaltet das iPhone auf "Telefonieren" und spricht leiser. Vor jeder Ansage darum
+   zurueck auf "Wiedergabe", vor dem Zuhoeren wieder auf "auto" (sonst bliebe das Mikrofon stumm). */
+let sess=true;
+function sound(type){if(!sess||!navigator.audioSession)return false;try{if(navigator.audioSession.type===type)return false;navigator.audioSession.type=type;return true}catch(e){sess=false;return false}}
 function openTone(){const AC=window.AudioContext||window.webkitAudioContext;tone=new AC();tone.resume?.().catch(()=>{});return tone}
 $('mic').onclick=()=>{
   if(free){setFree(false,'Freihändig ist aus.');return}
@@ -983,9 +1057,9 @@ async function listen(open){
   try{
     if(warm)await within(warm,900);else if(synth?.speaking||synth?.pending){hush();await nap(200)}
     turnNo++; // eine wartende Ansage soll nicht mehr losreden
-    r=await hear(me);
+    r=await hear(me);if(r.peak<1e-5&&!me.drop){sound('auto');sess=false} // im Zweifel ist das Mikrofon wichtiger als die Lautstaerke
     if(!me.open&&r.peak<1e-5&&!me.drop&&!me.enough){micNote('nur Stille, neuer Versuch');try{await within(tone.close(),1500)}catch(e){}openTone();r=await hear(me)}
-  }catch(e){why=(e?.name||'')+' '+(e?.message||e);micNote('Fehler '+why)}
+  }catch(e){sound('auto');sess=false;why=(e?.name||'')+' '+(e?.message||e);micNote('Fehler '+why)}
   ear=null;micUI(false);shut();
   if(me.drop)return'drop';
   if(me.open&&r.idle)return'idle';
@@ -1006,6 +1080,7 @@ async function listen(open){
   return'no';
 }
 async function hear(me){
+  micUsed=true;sound('auto');
   const ask=navigator.mediaDevices.getUserMedia({audio:true}),stream=await within(ask,me.open&&freeT<Date.now()-60000?8000:40000,null);
   if(!stream){ask.then(s=>s.getTracks().forEach(x=>x.stop())).catch(()=>{});throw Error('keine Antwort')}
   let rec=null,src=null,node=null;
@@ -1029,12 +1104,12 @@ async function hear(me){
         if(c===null){last=0;said='';if(peak<1e-5&&now-t>20000)return{text:'',peak,still:true};continue}
         if(!last||c!==said){said=c;last=now;$('heard').textContent='Höre: Wurf '+c.replace(/\[unk\]/g,'…')}
         const x=clean(c)?parse(clean(c)):null,full=x&&!x.err&&!x.pend&&((x.total!=null&&!field(x.total))||x.fill||x.undo||x.darts.length>=3-play().turn.length)||/(^| )weiter( |$)/.test(c);
-        if(now-last>(full?1200:c?2300:4000))break;
+        if(now-last>(full?1200:c?(x?.darts.length&&!x.pend&&!x.err&&inFinish(play())?1500:2300):4000))break;
         continue;
       }
       if(last){ // vollstaendig: gleich eintragen, sonst laenger auf den naechsten Wurf warten
         const s=clean(all()),x=s?parse(s):null,full=x&&!x.err&&!x.pend&&((x.total!=null&&!field(x.total))||x.fill||x.undo||x.darts.length>=3-play().turn.length);
-        if(now-last>(full?1200:2300))break;
+        if(now-last>(full?1200:x?.darts.length&&!x.pend&&!x.err&&inFinish(play())?1500:2300))break;
       }
       if(now-t>(last?15000:8000)||(peak<1e-5&&now-t>2500))break;
     }
@@ -1092,7 +1167,7 @@ $('rsb').onclick=()=>{
 $('rsn').onclick=()=>rstUI();
 $('rsy').onclick=()=>{freeMic();hush();clearTimeout(timer);pend='';S.darts=[];S.draft=seen=$('txt').value='';draw();$('set').close();$('heard').textContent='Zurückgesetzt. '+S.names[play().cur]+' fängt an.'};
 $('newb').onclick=()=>{fillForm();openSet('f')};
-$('gear').onclick=()=>openSet('stats');
+$('gear').onclick=()=>{openSet('stats');syncSoon(0)};
 $('shut').onclick=()=>$('set').close();
 $('set').addEventListener('click',e=>{const b=$('set').getBoundingClientRect();if(e.target===$('set')&&e.detail&&(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom))$('set').close()});
 $('set').addEventListener('close',endTalk);
@@ -1126,7 +1201,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now(
 setInterval(()=>{if(Date.now()-lastCheck>432e5)checkUpdate()},6e5); // spaetestens alle 12 Stunden
 for(const k of ['dart1m','dart1lab','dart1lab2','dart1lab3'])try{localStorage.removeItem(k)}catch(e){} // Reste der alten Mikrofon-Einrichtung
 verText('');checkUpdate();
-voices();loadEar();openStats();showStats();showHear();
+syncUI();syncSoon(300);voices();loadEar();openStats();showStats();showHear();
 /* ---------- Eingang fuer den Kurzbefehl: …/dart-rechner/#say=113 ---------- */
 function shortcut(){
   const m=location.hash.match(/^#say=(.*)$/s);if(!m)return;
