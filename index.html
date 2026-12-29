@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Dart-Rechner</title>
-<meta name="build" content="1798508672">
+<meta name="build" content="1798509675">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-title" content="Dart-Rechner">
 <meta name="theme-color" content="#b01c2e">
@@ -73,7 +73,7 @@ svg text{font:700 27px "Avenir Next Condensed","Arial Narrow",sans-serif;fill:#f
 dl{margin:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}dd{margin:0;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
 #games{list-style:none;padding:0;margin:12px 0}#games li{display:flex;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid #ffffff30;padding:6px 0}#games button{font-size:14px;flex:none}
 /* Grosse Anzeige: gleiche Elemente, nur gross */
-.bigv header,.bigv #board,.bigv #tabs,.bigv details,.bigv .hint,.bigv #ki,.bigv .p small,.bigv #say label,.bigv #opts button:not(#bigb){display:none}
+.bigv header,.bigv #board,.bigv #tabs,.bigv details,.bigv .hint,.bigv #ki,.bigv .p small,.bigv #say label,.bigv #opts button:not(#bigb):not(#freeb){display:none}
 .bigv main{min-height:100vh;min-height:100dvh;grid-template-rows:1fr auto;max-width:none;gap:14px 28px}
 /* Grosse Anzeige: alle Felder gleich gross, das gelbe Dreieck zeigt, wer dran ist. Die Zahl richtet sich nach dem Feld (cqw, cqh) */
 .bigv #players{gap:10px;grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(84px,1fr)}
@@ -138,12 +138,12 @@ label{display:grid;gap:4px}input,select{width:100%;background:#fff;color:#17130f
 <button id="ans" aria-pressed="true">Ansage an</button></div></div>
 <form id="say"><label for="txt">Oder hier eintippen</label><input id="txt" lang="de" autocorrect="off" autocapitalize="off" spellcheck="false" autocomplete="off" placeholder="20, Triple 19, daneben"><button>Eintragen</button></form>
 <p id="snh" hidden>Stimme einschalten: Tippe oben auf den Lautsprecher.</p>
-<div id="opts"><button id="bigb">Große Anzeige</button></div>
+<div id="opts"><button id="bigb">Große Anzeige</button><button id="freeb" aria-pressed="false">Freihändig aus</button></div>
 <div id="tabs"><button id="t0">Scheibe</button><button id="t1">Tasten</button></div>
 </section>
 </main>
 
-<dialog id="win" aria-labelledby="winh"><h2 id="winh"></h2><p id="wind"></p><ul id="wins" aria-label="Siege"></ul><div id="winb"><button id="winn">Nächste Runde</button><button id="winu">Letzten Wurf zurücknehmen</button><button id="winx">Spielstand ansehen</button></div></dialog>
+<dialog id="win" aria-labelledby="winh"><h2 id="winh"></h2><p id="wind"></p><p id="winf" hidden>Freihändig: Sag „Wurf weiter“.</p><ul id="wins" aria-label="Siege"></ul><div id="winb"><button id="winn">Nächste Runde</button><button id="winu">Letzten Wurf zurücknehmen</button><button id="winx">Spielstand ansehen</button></div></dialog>
 <div id="max" aria-hidden="true" hidden><b>180!</b></div>
 <dialog id="set" aria-labelledby="seth">
 <div id="top"><h2 id="seth">Neues Spiel</h2><button id="rsb" hidden aria-label="Spiel zurücksetzen">Zurücksetzen</button><button id="shut" aria-label="Schließen">×</button><nav id="nav" aria-label="Menü"><button data-pane="stats">Statistik</button><button data-pane="hlp">Erklären</button><button data-pane="cfg">Einstellungen</button></nav></div>
@@ -617,6 +617,7 @@ $('games').addEventListener('click',e=>{const id=e.target.dataset.del;if(!id)ret
 /* ---------- Ansage ---------- */
 let tts=null;
 const synth=window.speechSynthesis;
+let talking=0; // laufende Ansagen
 let turnNo=0; // jede neue Ansage oder ein Stopp macht aeltere ungueltig
 function hush(){turnNo++;if(tts&&tts.active?.()!==false)Promise.resolve(tts.stop()).catch(()=>{});try{if(synth?.speaking||synth?.pending)synth.cancel()}catch(e){}}
 async function announce(g){
@@ -629,7 +630,7 @@ async function speakOut(g){
   const no=turnNo;await freeMic();if(no!==turnNo)return; // erst sprechen, wenn das Mikrofon wirklich zu ist
   if(!S.say&&!owned)return;
   if(owned&&!soundOn)return;
-  const mute=await speakText(announceText(g));
+  talking++;let mute='';try{mute=await speakText(announceText(g))}finally{talking--}
   if(fromCut&&mute&&no+1===turnNo){ // frisch geoeffnete Seite: das iPhone spricht erst nach einem Tipp
     fromCut=false;$('heard').textContent+='. Tippe irgendwohin, dann hörst du die Ansage.';
     addEventListener('click',e=>{if(!e.target.closest('button,a,input,select,svg'))speakOut(play())},{once:true})}
@@ -890,12 +891,12 @@ $('txt').addEventListener('blur',()=>{clearInterval(poll);readText()});
 /* ---------- Mikrofon ----------
    Apples eigene Erkennung hoert auf iPhones nach dem ersten Mal nur noch Stille. Darum laeuft hier Vosk
    (Ordner sprache/) direkt auf dem Geraet. Das Mikrofon ist nur zwischen Antippen und Sprechpause offen. */
-var listening=false,ear=null;
+var listening=false,ear=null,free=false;
 let model=null,earState='load',earT=Date.now(),tone=null,warm=null;
 const nap=ms=>new Promise(ok=>setTimeout(ok,ms)),within=(p,ms,x)=>Promise.race([p,nap(ms).then(()=>x)]); // nie endlos auf das iPhone warten
 // Die Rueckmeldung deckt unten die Scheibe etwas ab, darum verschwindet sie auf dem Handy nach dem Lesen
-let gone=0;new MutationObserver(()=>{const h=$('heard');h.classList.remove('old');clearTimeout(gone);if(h.textContent)gone=setTimeout(()=>{if(!listening)h.classList.add('old')},5000+h.textContent.length*60)}).observe($('heard'),{childList:true,characterData:true,subtree:true});
-function micText(s){$('mict').textContent=s||(earState==='ready'?'Würfe einsprechen':earState==='fail'?'Einsprechen neu laden':'Einsprechen lädt … '+Math.round((Date.now()-earT)/1000)+' s')}
+let gone=0;new MutationObserver(()=>{const h=$('heard');h.classList.remove('old');clearTimeout(gone);if(h.textContent)gone=setTimeout(()=>{if(!listening||free)h.classList.add('old')},5000+h.textContent.length*60)}).observe($('heard'),{childList:true,characterData:true,subtree:true});
+function micText(s){$('mict').textContent=s||(free?'Freihändig …':earState==='ready'?'Würfe einsprechen':earState==='fail'?'Einsprechen neu laden':'Einsprechen lädt … '+Math.round((Date.now()-earT)/1000)+' s')}
 function micUI(on,s){listening=on;$('mic').setAttribute('aria-pressed',on);micText(on?s||'Moment …':'')}
 async function loadEar(){
   earState='load';earT=Date.now();const tick=setInterval(()=>{if(!listening)micText()},1000);micText();
@@ -906,13 +907,20 @@ async function loadEar(){
   }catch(e){earState='fail';micNote('Laden fehlgeschlagen '+(e?.message||e||''));micSave()}
   clearInterval(tick);micText();
 }
+// Freihaendig: Nur was direkt nach "Wurf" kommt, zaehlt. Die Alltagswoerter fangen Gespraeche ab, damit daraus keine Zahlen werden.
+const TALK='wir wird warum war was wo wer wie wort durch dort darf auf auch ich du er sie es der das den dem eine noch nur ja nein so mal jetzt dann hier da mit für von im in ist sind hat habe haben kann gut oder aber schon wenn uns hast bist sag okay kommt gleich immer hoch dorf dürfen durfte ruhig'.split(' ');
+function order(text){ // null: kein Startwort. Sonst der Befehl dahinter, bis zum ersten Alltagswort
+  const w=text.split(/\s+/),i=w.lastIndexOf('wurf');if(i<0)return null;
+  const c=w.slice(i+1),j=c.findIndex(x=>TALK.includes(x));return(j<0?c:c.slice(0,j)).join(' ');
+}
 // Nur Woerter, die beim Dart vorkommen: So verhoert sich die Erkennung seltener
-function words(){
+function words(open){
   const ones=['ein','zwei','drei','vier','fünf','sechs','sieben','acht','neun'],tens=Object.keys(TENS).filter(w=>w!=='dreissig'),
     w=['[unk]','triple','trippel','doppel','bull','daneben','vorbei','rest','zurück',...Object.keys(NUM).filter(x=>x!=='zwo'&&(isX()||x!=='null')),...tens,'einfach','und'];
   if(isX())w.push('hundert','einhundert','punkte','überworfen',...tens.flatMap(t=>ones.map(o=>o+'und'+t)));
   else w.push('eye','ei','ai','auge','mitte','ring','um','die');
   if(clock()||doubles())w.push('treffer','getroffen','keiner','kein','nicht','ein','alle');
+  if(open)w.push('wurf','weiter',...TALK);
   return JSON.stringify([...new Set(w)]);
 }
 const clean=t=>t.replace(/bulls?( \[unk\])? (eye|ei|ai|auge)(?![a-zäöü])/g,'bulls eye').replace(/\[unk\](?=\s+\S)/g,(_,i,s)=>/^\s+\[unk\]/.test(s.slice(i+5))?'':'unklar').replace(/\[unk\]/g,'').replace(/\s+/g,' ').trim();
@@ -929,46 +937,97 @@ const micNote=s=>micLog.push(((Date.now()-micT)/1000).toFixed(1)+'s '+s);
 function micSave(){if(!micLog.length)return;HEAR.push(['Mikrofon',navigator.standalone?'als Web-App geöffnet':'im Browser geöffnet',micLog.join(', ')]);HEAR=HEAR.slice(-30);micLog=[];try{localStorage.setItem('dart1h',JSON.stringify(HEAR))}catch(e){}showHear()}
 function openTone(){const AC=window.AudioContext||window.webkitAudioContext;tone=new AC();tone.resume?.().catch(()=>{});return tone}
 $('mic').onclick=()=>{
+  if(free){setFree(false,'Freihändig ist aus.');return}
   if(ear){ear.enough=true;return} // zweites Tippen: fertig gesprochen
   if(earState==='fail'){$('heard').textContent='';loadEar();return}
   if(earState!=='ready'){$('heard').textContent='Das Sprachpaket lädt noch. Beim ersten Mal sind das rund 50 MB, am besten im WLAN. Antippen kannst du die Würfe schon.';return}
   if(!tone||tone.state==='closed')openTone();else if(tone.state!=='running')tone.resume?.().catch(()=>{}); // muss direkt beim Antippen passieren
   listen();
 };
-async function listen(){
-  let shut;const me=ear={drop:false,enough:false,closed:new Promise(ok=>shut=ok)};
-  micLog=[];micT=Date.now();clearTimeout(timer);$('heard').textContent='';micUI(true);
+/* Freihaendig: einmal antippen, dann hoert die App nach jeder Ansage von selbst wieder zu.
+   Waehrend sie spricht, ist das Mikrofon zu. Nach 15 Minuten ohne Befehl geht es aus. */
+let freeRun=0,freeT=0;
+const sample1=()=>isX()?'Wurf 113':cricket()?'Wurf Triple 20':'Wurf zwei Treffer';
+function setFree(on,note){
+  free=on;freeRun++;freeT=Date.now();$('freeb').textContent=on?'Freihändig an':'Freihändig aus';$('freeb').setAttribute('aria-pressed',on);$('winf').hidden=!on;
+  if(note!=null)$('heard').textContent=note;if(!ear)micUI(false);else ear.drop=true;
+  if(on)freeLoop();
+}
+$('freeb').onclick=()=>{
+  if(free)return setFree(false,'Freihändig ist aus.');
+  if(earState!=='ready'){$('mic').onclick();return}
+  if(!tone||tone.state==='closed')openTone();else if(tone.state!=='running')tone.resume?.().catch(()=>{}); // muss direkt beim Antippen passieren
+  setFree(true,'Freihändig ist an. Sag zum Beispiel „'+sample1()+'“ oder „Wurf zurück“.');
+};
+async function freeLoop(){
+  const run=freeRun,on=()=>free&&run===freeRun,calm=()=>!talking&&!reading&&!synth?.speaking&&!synth?.pending&&!$('set').open&&!document.hidden&&!ear&&!warm;
+  let bad=0;
+  while(on()){
+    if(!calm()){await nap(150);continue}
+    await nap(300);if(!on()||!calm())continue; // kurz warten, falls gleich eine Ansage kommt
+    const x=await listen(true);if(!on())return;
+    if(x==='ok')bad=0;
+    else if(x==='idle')setFree(false,'Freihändig ist aus, weil 15 Minuten nichts kam.');
+    else if(x==='no'||x!=='drop'&&(bad+=x==='still'?.4:1)>=3){const h=x==='no'?null:'Das Mikrofon ist stehen geblieben. Tippe noch einmal auf „Freihändig“, oder sprich über den gelben Knopf.';setFree(false,h)}
+    else if(x!=='drop')await nap(700);
+  }
+}
+async function listen(open){
+  let shut;const me=ear={open:open===true,drop:false,enough:false,closed:new Promise(ok=>shut=ok)};
+  micLog=[];micT=Date.now();if(!me.open){clearTimeout(timer);$('heard').textContent=''}micUI(true,me.open?'Freihändig …':'');
   let r={text:'',peak:0},why='';
   try{
     if(warm)await within(warm,900);else if(synth?.speaking||synth?.pending){hush();await nap(200)}
     turnNo++; // eine wartende Ansage soll nicht mehr losreden
     r=await hear(me);
-    if(r.peak<1e-5&&!me.drop&&!me.enough){micNote('nur Stille, neuer Versuch');try{await within(tone.close(),1500)}catch(e){}openTone();r=await hear(me)}
+    if(!me.open&&r.peak<1e-5&&!me.drop&&!me.enough){micNote('nur Stille, neuer Versuch');try{await within(tone.close(),1500)}catch(e){}openTone();r=await hear(me)}
   }catch(e){why=(e?.name||'')+' '+(e?.message||e);micNote('Fehler '+why)}
   ear=null;micUI(false);shut();
-  if(me.drop)return;
+  if(me.drop)return'drop';
+  if(me.open&&r.idle)return'idle';
+  if(me.open&&r.text!=null&&!why){
+    if(r.still){micSave();return'still'}
+    freeT=Date.now();awake();
+    if(/(^| )weiter( |$)/.test(r.text)&&play().win>=0)$('winn').click();
+    else if(!clean(r.text))$('heard').textContent='„Wurf“ gehört, aber den Rest nicht. Sag zum Beispiel „'+sample1()+'“.';
+    else book(r.text);
+    return'ok';
+  }
   if(r.text){book(r.text);return}
   micSave();
+  if(me.open&&!/NotAllowed/.test(why))return'bad';
   $('heard').textContent=/NotAllowed/.test(why)?'Das Mikrofon ist nicht erlaubt. Schließ die App ganz, öffne sie neu und tippe bei der Frage auf „Erlauben“.':
     why?'Das Mikrofon ging nicht an (Grund: '+why.trim()+'). Versuch es noch einmal.':
     r.peak<1e-5?'Das Mikrofon liefert keinen Ton. Schließ die App ganz und öffne sie neu.':'Nichts verstanden. Sprich erst, wenn „Sprich jetzt“ auf dem Knopf steht.';
+  return'no';
 }
 async function hear(me){
-  const ask=navigator.mediaDevices.getUserMedia({audio:true}),stream=await within(ask,40000,null);
+  const ask=navigator.mediaDevices.getUserMedia({audio:true}),stream=await within(ask,me.open&&freeT<Date.now()-60000?8000:40000,null);
   if(!stream){ask.then(s=>s.getTracks().forEach(x=>x.stop())).catch(()=>{});throw Error('keine Antwort')}
   let rec=null,src=null,node=null;
   try{
     if(tone.state!=='running')await within(tone.resume(),3000);
     micNote('offen '+tone.state+' '+tone.sampleRate);
-    rec=new model.KaldiRecognizer(tone.sampleRate,words());
-    let done='',part='',peak=0,last=0,packs=0,ending=false,finish;const over=new Promise(ok=>finish=ok),t=Date.now(),all=()=>(done+' '+part).trim();
-    rec.on('partialresult',m=>{const p=m.result.partial;if(!ending&&p&&p!==part){part=p;last=Date.now();if(!me.drop)$('heard').textContent='Höre: '+all().replace(/\[unk\]/g,'…')}});
-    rec.on('result',m=>{if(m.result.text){done=(done+' '+m.result.text).trim();part='';if(!ending)last=Date.now()}if(ending)finish()});
+    rec=new model.KaldiRecognizer(tone.sampleRate,words(me.open));
+    let done='',part='',peak=0,last=0,packs=0,packT=Date.now(),said='',ending=false,finish;const over=new Promise(ok=>finish=ok),t=Date.now(),all=()=>(done+' '+part).trim();
+    rec.on('partialresult',m=>{const p=m.result.partial;if(!ending&&p&&p!==part){part=p;if(me.open)return;last=Date.now();if(!me.drop)$('heard').textContent='Höre: '+all().replace(/\[unk\]/g,'…')}});
+    rec.on('result',m=>{if(m.result.text){done=(done+' '+m.result.text).trim();part='';if(me.open){if(order(done)===null)done=''}else if(!ending)last=Date.now()}if(ending)finish()}); // Gespraeche ohne Startwort gleich wieder vergessen
     src=tone.createMediaStreamSource(stream);node=tone.createScriptProcessor(4096,1,1);
-    node.onaudioprocess=e=>{if(ending)return;if(!packs++)micText('Sprich jetzt');const d=e.inputBuffer.getChannelData(0);for(const x of d)peak=Math.max(peak,Math.abs(x));rec.acceptWaveformFloat(d.slice(),tone.sampleRate)};
+    node.onaudioprocess=e=>{if(ending)return;packT=Date.now();if(!packs++)micText(me.open?'Sag „'+sample1()+'“':'Sprich jetzt');const d=e.inputBuffer.getChannelData(0);for(const x of d)peak=Math.max(peak,Math.abs(x));rec.acceptWaveformFloat(d.slice(),tone.sampleRate)};
     src.connect(node);node.connect(tone.destination);
     while(!me.drop&&!me.enough){
       await nap(80);const now=Date.now();
+      if(me.open){
+        if($('set').open){me.drop=true;break}
+        if(now-freeT>9e5)return{text:'',peak,idle:true};
+        if(now-packT>4000)throw Error('kein Ton mehr');
+        const c=order(all());
+        if(c===null){last=0;said='';if(peak<1e-5&&now-t>20000)return{text:'',peak,still:true};continue}
+        if(!last||c!==said){said=c;last=now;$('heard').textContent='Höre: Wurf '+c.replace(/\[unk\]/g,'…')}
+        const x=clean(c)?parse(clean(c)):null,full=x&&!x.err&&!x.pend&&((x.total!=null&&!field(x.total))||x.fill||x.undo||x.darts.length>=3-play().turn.length)||/(^| )weiter( |$)/.test(c);
+        if(now-last>(full?1200:c?2300:4000))break;
+        continue;
+      }
       if(last){ // vollstaendig: gleich eintragen, sonst laenger auf den naechsten Wurf warten
         const s=clean(all()),x=s?parse(s):null,full=x&&!x.err&&!x.pend&&((x.total!=null&&!field(x.total))||x.fill||x.undo||x.darts.length>=3-play().turn.length);
         if(now-last>(full?1200:2300))break;
@@ -976,7 +1035,7 @@ async function hear(me){
       if(now-t>(last?15000:8000)||(peak<1e-5&&now-t>2500))break;
     }
     ending=true;if(!me.drop){micText('Moment …');rec.retrieveFinalResult();await within(over,2500)}
-    const text=all();micNote('zu, Pegel '+peak.toFixed(4)+', gehört „'+text+'“');return{text,peak};
+    const text=me.open?order(all())??said:all();micNote('zu, Pegel '+peak.toFixed(4)+', gehört „'+text+'“');return{text,peak};
   }finally{
     if(node){node.onaudioprocess=null;node.disconnect()}src?.disconnect();stream.getTracks().forEach(x=>x.stop());try{rec?.remove()}catch(e){}
   }
@@ -1045,7 +1104,7 @@ try{navigator.storage?.persist?.()}catch(e){}
 /* ---------- Selbst aktualisieren ---------- */
 const BUILD=+document.querySelector('meta[name=build]').content,verText=s=>$('ver').textContent='Stand: '+new Date(BUILD*1000).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'})+' Uhr. '+s;
 let lastCheck=0,updTimer=0;
-const busyNow=()=>listening||$('set').open||!!$('txt').value.trim()||document.activeElement===$('txt')||!!synth?.speaking;
+const busyNow=()=>listening||free||$('set').open||!!$('txt').value.trim()||document.activeElement===$('txt')||!!synth?.speaking;
 function swap(force){ // neu laden, sobald niemand mitten in etwas steckt. Spielstand liegt schon im Speicher.
   clearTimeout(updTimer);if(!force&&busyNow()){updTimer=setTimeout(swap,20000);return}location.reload()}
 async function checkUpdate(byHand){
