@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Dart-Rechner</title>
-<meta name="build" content="1798503442">
+<meta name="build" content="1798504854">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-title" content="Dart-Rechner">
 <meta name="theme-color" content="#b01c2e">
@@ -94,7 +94,8 @@ dialog::backdrop{background:#0009}dialog[open]{animation:in .2s ease-out}@keyfra
 #addp{width:100%;margin-top:8px;background:none;border:2px dashed #ffffff80}
 #go{min-height:60px;font-size:20px;background:var(--aim);color:#17130f}#warn{margin:-10px 0 0;text-align:center;font-size:15px}
 .pane{padding:4px 16px 32px}#hl{width:100%;font:15px/1.4 system-ui,sans-serif;padding:10px 14px;border:0;border-radius:8px;background:var(--deep);color:#fff}#hc{width:100%;margin-top:8px;background:#fff;color:#17130f}#hs:empty{display:none}#hlp h2{font-size:26px;margin:0 0 8px}#hlp #ki{margin:0 0 24px}#stats #sc:empty{display:none}
-#rst{margin:16px 16px 0}#rst[hidden],#rsq[hidden]{display:none}#rsb{width:100%;background:#fff;color:#17130f}#rsq{display:grid;grid-template-columns:1fr 1fr;gap:8px}#rsq p{grid-column:1/-1;margin:0}#rsy{background:var(--aim);color:#17130f}
+#rsb{margin-left:auto;margin-right:8px;padding:0 14px;font-size:15px;background:#fff;color:#17130f}#rsb[hidden],#rsq[hidden]{display:none}#rsq{margin:16px 16px 0;display:grid;grid-template-columns:1fr 1fr;gap:8px}#rsq p{grid-column:1/-1;margin:0}#rsy{background:var(--aim);color:#17130f}
+#hr{position:relative;margin-top:28px;font-size:14px}#hr details{margin:0;padding:0;border:0;background:none}#hr summary{padding:0}#hr summary{min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer;opacity:.85;list-style:none}#hr summary::-webkit-details-marker{display:none}#hr summary::before{content:"";width:7px;height:7px;border:solid;border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .15s}#hr details[open] summary::before{transform:rotate(45deg)}#hr #hc{position:absolute;top:4px;right:0;width:auto;min-height:36px;padding:0 12px;margin:0;font-size:14px;background:#0000002e;color:#fff}#hr textarea{font-size:13px;margin:4px 0 0}
 #nav{display:flex;width:100%;border-bottom:2px solid #ffffff40}#nav button{flex:1 1 auto;padding:0 4px;font-size:15px;background:none;color:#fff;border-radius:0;margin-bottom:-2px;border-bottom:4px solid transparent}#nav button[aria-current]{border-color:var(--aim);color:var(--aim)}
 #cfg h3{font-size:16px;margin:20px 0 8px}
 #easy{display:flex;width:100%;justify-content:space-between;align-items:center;gap:16px;text-align:left;padding:10px 0;margin-top:6px;background:none;color:#fff;border-radius:4px}#easy b{display:block;font:600 16px system-ui,sans-serif}#easy small{font-weight:400;font-size:14px}
@@ -125,8 +126,8 @@ label{display:grid;gap:4px}input,select{width:100%;background:#fff;color:#17130f
 </main>
 
 <dialog id="set" aria-labelledby="seth">
-<div id="top"><h2 id="seth">Neues Spiel</h2><button id="shut" aria-label="Schließen">×</button><nav id="nav" aria-label="Menü"><button data-pane="stats">Statistik</button><button data-pane="hlp">Erklären</button><button data-pane="cfg">Einstellungen</button></nav></div>
-<div id="rst" hidden><button id="rsb">Spiel zurücksetzen</button><div id="rsq" hidden><p>Alle Würfe dieser Runde löschen? Modus, Spieler und Siege bleiben.</p><button id="rsy">Ja, zurücksetzen</button><button id="rsn">Abbrechen</button></div></div>
+<div id="top"><h2 id="seth">Neues Spiel</h2><button id="rsb" hidden aria-label="Spiel zurücksetzen">Zurücksetzen</button><button id="shut" aria-label="Schließen">×</button><nav id="nav" aria-label="Menü"><button data-pane="stats">Statistik</button><button data-pane="hlp">Erklären</button><button data-pane="cfg">Einstellungen</button></nav></div>
+<div id="rsq" hidden><p>Alle Würfe dieser Runde löschen? Modus, Spieler und Siege bleiben.</p><button id="rsy">Ja, zurücksetzen</button><button id="rsn">Abbrechen</button></div>
 <form id="f"><fieldset><legend>Was spielt ihr?</legend><div id="modes"><label class="m"><input type="radio" name="mo" id="mo-301" value="301"><span><b>301</b><small>kurz</small></span></label><label class="m"><input type="radio" name="mo" id="mo-501" value="501"><span><b>501</b><small>klassisch</small></span></label><label class="m"><input type="radio" name="mo" id="mo-701" value="701"><span><b>701</b><small>lang</small></span></label><label class="m w"><input type="radio" name="mo" id="mo-cricket" value="cricket"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M8 16L16 8M8 8L16 16"/></svg><b>Cricket</b><small>15 bis 20 und Bull zumachen</small></span></label><label class="m w"><input type="radio" name="mo" id="mo-clock" value="clock"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 6.5V12l3.8 2.4"/></svg><b>Rund um die Uhr</b><small>von 1 bis 20, dann Bull und Eye</small></span></label><label class="m w"><input type="radio" name="mo" id="mo-doubles" value="doubles"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1"/></svg><b>Doppeltraining</b><small>Trefferquote auf die Doppel</small></span></label></div></fieldset>
 <label id="lds">Umfang<select id="dset"><option value="short">Kurz: 7 wichtige Doppel, 21 Würfe</option><option value="all">Alle Doppel und Eye, 63 Würfe</option></select></label>
 <label id="ldb">Letzter Wurf<select id="dbl"><option value="1">muss ein Doppel sein</option><option value="">beliebiges Feld (leichter)</option></select></label>
@@ -147,8 +148,8 @@ label{display:grid;gap:4px}input,select{width:100%;background:#fff;color:#17130f
 <label id="voicel">Stimme<select id="vsel"><option value="">Standard</option><option value="buttery">Buttery</option><option value="airy">Airy</option><option value="glassy">Glassy</option><option value="rounded">Rounded</option></select></label>
 <label>Tempo<select id="rate"><option value="0.85">Langsam</option><option value="1">Normal</option><option value="1.2">Schnell</option></select></label>
 <button id="probe">Probehören</button><p id="voq"></p><p id="vos" role="status"></p><small id="von">Auf Deutsch können die Stimmen ähnlich klingen.</small></div>
-<h3>Zuletzt gehört</h3><p style="margin:0 0 8px">So kam deine Spracheingabe an. Die Liste bleibt auf diesem Gerät.</p><textarea id="hl" readonly rows="6" aria-label="Zuletzt gehört"></textarea><button id="hc">Liste kopieren</button><p id="hs" role="status"></p>
-<h3>Version</h3><p id="ver" role="status" style="margin:0 0 8px"></p><button id="upd" style="width:100%;background:#fff;color:#17130f">Nach Updates suchen</button></section>
+<h3>Version</h3><p id="ver" role="status" style="margin:0 0 8px"></p><button id="upd" style="width:100%;background:#fff;color:#17130f">Nach Updates suchen</button>
+<div id="hr"><details id="hd"><summary>Zuletzt gehört</summary><textarea id="hl" readonly rows="6" aria-label="Zuletzt gehört"></textarea></details><button id="hc">Kopieren</button></div><p id="hs" role="status"></p></section>
 </dialog>
 <script>
 {
@@ -952,18 +953,18 @@ function fillForm(){
 const TITLE={f:'Neues Spiel',stats:'Statistik',hlp:'Spiel erklären',cfg:'Einstellungen'};
 function endTalk(){kiStop?.abort();if($('kiv').textContent.startsWith('Liest')||$('vos').textContent.startsWith('Liest'))hush();$('kiv').textContent=$('vos').textContent=''}
 function pane(id){
-  endTalk();for(const k in TITLE)$(k).hidden=k!==id;$('seth').textContent=TITLE[id];
+  endTalk();for(const k in TITLE)$(k).hidden=k!==id;$('seth').textContent=id==='f'?TITLE.f:'Menü';
   document.querySelectorAll('[data-pane]').forEach(b=>b.dataset.pane===id?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'));
   if(id==='hlp')openKi();$('set').scrollTop=0;
 }
 $('hc').onclick=async()=>{let ok=false;
-  try{await navigator.clipboard.writeText($('hl').value);ok=true}catch(e){$('hl').focus();$('hl').setSelectionRange(0,99999);try{ok=document.execCommand('copy')}catch(e){}}
+  try{await navigator.clipboard.writeText($('hl').value);ok=true}catch(e){$('hd').open=true;$('hl').focus();$('hl').setSelectionRange(0,99999);try{ok=document.execCommand('copy')}catch(e){}}
   $('hs').textContent=ok?'Kopiert. Du kannst sie jetzt im Chat einfügen.':'Der Text ist markiert. Tippe darauf und wähle „Kopieren“.'};
 $('nav').onclick=e=>{if(e.target.dataset.pane)pane(e.target.dataset.pane)};
 function openSet(id){$('set').classList.toggle('pop',id==='f');$('nav').hidden=id==='f';$('set').showModal();pane(id);rstUI()}
 // Zuruecksetzen: gleiche Spieler, gleicher Modus, gleicher Anfaenger. Die Kennung des Spiels bleibt,
 // dadurch nimmt draw() ein schon gewonnenes Spiel auch wieder aus der Statistik.
-function rstUI(sure){$('rst').hidden=!S.darts.length||$('set').classList.contains('pop');$('rsb').hidden=!!sure;$('rsq').hidden=!sure}
+function rstUI(sure){$('rsb').hidden=!S.darts.length||$('set').classList.contains('pop')||!!sure;$('rsq').hidden=!sure;if(sure)$('set').scrollTop=0}
 $('rsb').onclick=()=>{rstUI(true);$('rsn').focus()};
 $('rsn').onclick=()=>rstUI();
 $('rsy').onclick=()=>{freeMic();hush();clearTimeout(timer);pend='';S.darts=[];S.draft=seen=$('txt').value='';draw();$('set').close();$('heard').textContent='Zurückgesetzt. '+S.names[play().cur]+' fängt an.'};
