@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Dart-Rechner</title>
-<meta name="build" content="1798506640">
+<meta name="build" content="1798507256">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-title" content="Dart-Rechner">
 <meta name="theme-color" content="#b01c2e">
@@ -58,7 +58,7 @@ svg text{font:700 27px "Avenir Next Condensed","Arial Narrow",sans-serif;fill:#f
 #marks{margin-bottom:14px;background:var(--deep);border-radius:10px;padding:6px 8px}#marks table{width:100%;border-collapse:collapse;table-layout:fixed;text-align:center}
 #marks th{font-weight:600;padding:3px 0}#marks th:first-child{width:24%;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-left:6px}#marks tr.on th{color:var(--aim)}#marks tr+tr>*{border-top:1px solid #ffffff30}
 #marks td{height:34px}#marks svg{width:24px;margin:auto;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round}#marks .full{stroke:var(--aim)}
-.bigv.cricket .p.on .big{font-size:min(38vw,21vh)}
+
 #fix{min-height:80px;margin-bottom:8px}#fix p{margin:0 0 6px;font-size:15px}#fix div{display:flex;gap:8px}#fix button{flex:1;padding:0 6px}
 #ki{background:var(--deep);border-radius:10px;padding:14px 16px;margin-top:10px}#ki h2,#vo h2{font-size:26px;margin-bottom:8px}#ki button,#vo button{background:#fff;color:#17130f}
 #ki .ask{display:grid;gap:8px;margin-top:8px}#ki .ask button{text-align:left;min-height:44px;padding:6px 14px}#ki form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:8px}
@@ -73,13 +73,19 @@ dl{margin:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}d
 #games{list-style:none;padding:0;margin:12px 0}#games li{display:flex;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid #ffffff30;padding:6px 0}#games button{font-size:14px;flex:none}
 /* Grosse Anzeige: gleiche Elemente, nur gross */
 .bigv header,.bigv #board,.bigv #tabs,.bigv details,.bigv .hint,.bigv #ki,.bigv .p small,.bigv #say label,.bigv #opts button:not(#bigb){display:none}
-.bigv main{min-height:100vh;min-height:100dvh;align-content:space-between;max-width:none;gap:8px 28px}
-.bigv #players{gap:6px}.bigv .p{display:flex;justify-content:space-between;align-items:center;padding:4px 14px;font-size:20px}.bigv .p .big{font-size:34px}
-.bigv .p:first-child:nth-last-child(2),.bigv .p:nth-child(2):last-child{grid-column:1/-1}
-.bigv .p.on{order:-1;grid-column:1/-1;display:block;text-align:center;padding:10px}.bigv .p.on .nm{font-size:26px}
-.bigv .p.on .big{font-size:min(calc(145vw / max(3,var(--n))),32vh);line-height:.95}
+.bigv main{min-height:100vh;min-height:100dvh;grid-template-rows:1fr auto;max-width:none;gap:14px 28px}
+/* Grosse Anzeige: alle Felder gleich gross, das gelbe Dreieck zeigt, wer dran ist. Die Zahl richtet sich nach dem Feld (cqw, cqh) */
+.bigv #players{gap:10px;grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(84px,1fr)}
+.bigv .p{container-type:size;position:relative;display:grid;border-radius:16px;background:var(--deep);color:#fff}
+.bigv .pi{align-self:center;display:grid;justify-items:center;gap:2px;width:100%}
+.bigv .nm{font-size:24px;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bigv .p .big{font-size:min(calc((100cqw - 72px) / var(--n) * 1.65),calc(100cqh - 72px),260px);line-height:.95}
+.bigv .p small:first-of-type{display:block;font-size:16px;opacity:.85}
+.bigv .p:not(.on) .big,.bigv .p:not(.on) .nm{opacity:.62}
+.bigv .p.on::before{content:"";position:absolute;left:16px;top:50%;width:22px;height:34px;margin-top:-17px;background:var(--aim);clip-path:polygon(0 0,100% 50%,0 100%)}
+@container (max-height:159px){.bigv .pi{grid-template-columns:minmax(0,1fr) auto;align-items:center;padding-left:36px}.bigv .nm{justify-self:start}.bigv .p .big{font-size:min(calc(55cqw / var(--n) * 1.65),calc(100cqh - 4px),120px)}.bigv .p small:first-of-type{display:none}}
 .bigv #tip{text-align:center}.bigv #tip p{font-size:20px}.bigv #tip h2{font-size:min(14vw,13vh)}
-@media(orientation:landscape){.bigv main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:none;align-content:center}.bigv .p.on .big{font-size:min(calc(72vw / max(3,var(--n))),50vh)}.bigv #tip h2{font-size:min(7vw,16vh)}}
+@media(orientation:landscape){.bigv main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}.bigv main>section:last-child{align-self:center}.bigv #tip h2{font-size:min(7vw,16vh)}}
 [hidden]{display:none!important}
 summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
 dialog{border:0;padding:0;color:#fff;background:var(--bg);width:min(100%,480px);max-width:none;max-height:none;height:100%;margin:0 0 0 auto;overflow-y:auto;overscroll-behavior:contain}
@@ -427,7 +433,8 @@ const endText=g=>S.names.length===1?'Geschafft, '+S.names[0]+'!':g.tie?'Unentsch
 function draw(){
   const g=play(),me=g.P[g.cur];
   $('mode').textContent=mode().label();
-  $('players').innerHTML=S.names.map((n,i)=>{const p=g.P[i],[big,info]=mode().card(p);return`<div class="p${i===g.cur?' on':''}"><span class="nm">${esc(n)}</span><span class="big" style="--n:${String(big).length}">${big}</span><small>${p.last?'Zuletzt: '+p.last:'Erste Runde'}</small><small>${info}, Siege ${S.wins[i]+(g.win===i&&!g.tie?1:0)}</small></div>`}).join('');
+  const wide=Math.max(3,...g.P.map(p=>String(mode().card(p)[0]).length)); // gleiche Schriftgroesse fuer alle
+  $('players').innerHTML=S.names.map((n,i)=>{const p=g.P[i],[big,info]=mode().card(p);return`<div class="p${i===g.cur?' on':''}"${i===g.cur?' aria-current="true"':''}><div class="pi"><span class="nm">${esc(n)}</span><span class="big" style="--n:${wide}">${big}</span><small>${p.last?'Zuletzt: '+p.last:'Erste Runde'}</small><small>${info}, Siege ${S.wins[i]+(g.win===i&&!g.tie?1:0)}</small></div></div>`}).join('');
   $('marks').hidden=!cricket();document.body.classList.toggle('cricket',cricket());
   let plan=[],h,whole=false;
   if(g.win>=0){
