@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Dart-Rechner</title>
-<meta name="build" content="1798506366">
+<meta name="build" content="1798506640">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-title" content="Dart-Rechner">
 <meta name="theme-color" content="#b01c2e">
@@ -65,14 +65,14 @@ svg text{font:700 27px "Avenir Next Condensed","Arial Narrow",sans-serif;fill:#f
 #kia{white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0 0}#kia:empty{display:none}#kio{display:flex;gap:8px;margin-top:10px}#ki small,#vo small{display:block;font-size:14px;margin-top:10px}
 #snh{margin:8px 0 0;font-size:15px;color:var(--aim)}
 #vo{display:grid;gap:10px}#vo p{margin:0}#vo p:empty{display:none}#vo h2{margin:0}
-#opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}#opts button{flex:1 1 calc(50% - 8px);font-size:14px;line-height:1.2;padding:4px 8px}
+#tabs{margin-top:8px}#opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}#opts button{flex:1 1 calc(50% - 8px);font-size:14px;line-height:1.2;padding:4px 8px}
 #sc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px}
 .sp{background:var(--deep);border-radius:10px;padding:14px 16px}.sp h2{font-size:28px;overflow-wrap:anywhere}.sp h3{font-size:16px;margin:14px 0 2px}
 .bar{height:10px;border-radius:5px;background:#ffffff30;margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--aim)}
 dl{margin:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}dd{margin:0;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
 #games{list-style:none;padding:0;margin:12px 0}#games li{display:flex;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid #ffffff30;padding:6px 0}#games button{font-size:14px;flex:none}
 /* Grosse Anzeige: gleiche Elemente, nur gross */
-.bigv header,.bigv #board,.bigv details,.bigv .hint,.bigv #ki,.bigv .p small,.bigv #say label,.bigv #opts button:not(#bigb){display:none}
+.bigv header,.bigv #board,.bigv #tabs,.bigv details,.bigv .hint,.bigv #ki,.bigv .p small,.bigv #say label,.bigv #opts button:not(#bigb){display:none}
 .bigv main{min-height:100vh;min-height:100dvh;align-content:space-between;max-width:none;gap:8px 28px}
 .bigv #players{gap:6px}.bigv .p{display:flex;justify-content:space-between;align-items:center;padding:4px 14px;font-size:20px}.bigv .p .big{font-size:34px}
 .bigv .p:first-child:nth-last-child(2),.bigv .p:nth-child(2):last-child{grid-column:1/-1}
@@ -111,7 +111,6 @@ label{display:grid;gap:4px}input,select{width:100%;background:#fff;color:#17130f
 <main>
 <section id="players" aria-label="Spielstand"></section>
 <section id="board">
-<div id="tabs"><button id="t0">Scheibe</button><button id="t1">Tasten</button></div>
 <div id="fix" aria-live="polite"></div>
 <svg id="svg" viewBox="-252 -252 504 504" role="img" aria-label="Dartscheibe: Feld antippen, um den Wurf einzutragen. Per Tastatur bitte die Ansicht Tasten nutzen."></svg>
 <div id="keys" hidden></div>
@@ -124,6 +123,7 @@ label{display:grid;gap:4px}input,select{width:100%;background:#fff;color:#17130f
 <form id="say"><label for="txt">Oder hier eintippen</label><input id="txt" lang="de" autocorrect="off" autocapitalize="off" spellcheck="false" autocomplete="off" placeholder="20, Triple 19, daneben"><button>Eintragen</button></form>
 <p id="snh" hidden>Stimme einschalten: Tippe oben auf den Lautsprecher.</p>
 <div id="opts"><button id="bigb">Große Anzeige</button></div>
+<div id="tabs"><button id="t0">Scheibe</button><button id="t1">Tasten</button></div>
 </section>
 </main>
 
@@ -937,7 +937,8 @@ $('svg').addEventListener('click',hit);$('keys').addEventListener('click',hit);
 $('slots').addEventListener('click',e=>{if(e.target.id==='undo'){tapped=0;S.darts.pop();draw()}});
 $('tip').addEventListener('click',e=>{if(e.target.id!=='again')return;
   $('heard').textContent='';const w=play();if(!w.tie)S.wins[w.win]++;S.first=(S.first+1)%S.names.length;S.darts=[];S.gid=newId();draw()});
-$('t0').onclick=()=>{S.view=0;draw()};$('t1').onclick=()=>{S.view=1;draw()};
+// Die Knoepfe stehen ganz unten, Scheibe und Tasten oben: nach dem Umschalten dorthin springen
+$('t0').onclick=()=>{S.view=0;draw();scrollTo(0,0)};$('t1').onclick=()=>{S.view=1;draw();scrollTo(0,0)};
 const getMo=()=>document.querySelector('[name=mo]:checked')?.value||'501';
 $('f').addEventListener('submit',e=>{e.preventDefault();
   const names=[0,1,2,3].map(i=>$('n'+i).value.trim()).filter(Boolean),v=getMo();if(!names.length)names.push('Spieler 1');
