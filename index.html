@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Dart-Rechner</title>
-<meta name="build" content="1798564833">
+<meta name="build" content="1798567854">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-title" content="Dart-Rechner">
 <meta name="theme-color" content="#b01c2e">
@@ -148,7 +148,7 @@ label{display:grid;gap:4px}input,select{width:100%;background:#fff;color:#17130f
 </section>
 </main>
 
-<dialog id="win" aria-labelledby="winh"><h2 id="winh"></h2><p id="wind"></p><p id="winf" hidden>Freihändig: Sag „Wurf weiter“.</p><ul id="wins" aria-label="Siege"></ul><div id="winb"><button id="winn">Nächste Runde</button><button id="winu">Letzten Wurf zurücknehmen</button><button id="winx">Spielstand ansehen</button></div></dialog>
+<dialog id="win" aria-labelledby="winh"><h2 id="winh"></h2><p id="wind"></p><p id="winf" hidden>Freihändig: Sag „Eintragen weiter“.</p><ul id="wins" aria-label="Siege"></ul><div id="winb"><button id="winn">Nächste Runde</button><button id="winu">Letzten Wurf zurücknehmen</button><button id="winx">Spielstand ansehen</button></div></dialog>
 <div id="max" aria-hidden="true" hidden><b>180!</b></div>
 <dialog id="set" aria-labelledby="seth">
 <div id="top"><h2 id="seth">Neues Spiel</h2><button id="rsb" hidden aria-label="Spiel zurücksetzen">Zurücksetzen</button><button id="shut" aria-label="Schließen">×</button><nav id="nav" aria-label="Menü"><button data-pane="stats">Statistik</button><button data-pane="hlp">Erklären</button><button data-pane="cfg">Einstellungen</button></nav></div>
@@ -1057,8 +1057,10 @@ async function loadEar(){
 }
 // Freihaendig: Nur was direkt nach "Wurf" kommt, zaehlt. Die Alltagswoerter fangen Gespraeche ab, damit daraus keine Zahlen werden.
 const TALK='wir wird warum war was wo wer wie wort durch dort darf auf auch ich du er sie es der das den dem eine noch nur ja nein so mal jetzt dann hier da mit für von im in ist sind hat habe haben kann gut oder aber schon wenn uns hast bist sag okay kommt gleich immer hoch dorf dürfen durfte ruhig'.split(' ');
+// "Eintragen" wird deutlich besser erkannt als das kurze "Wurf", das alte Wort gilt aber weiter
+const START=['eintragen','wurf'];
 function order(text){ // null: kein Startwort. Sonst der Befehl dahinter, bis zum ersten Alltagswort
-  const w=text.split(/\s+/),i=w.lastIndexOf('wurf');if(i<0)return null;
+  const w=text.split(/\s+/),i=Math.max(...START.map(x=>w.lastIndexOf(x)));if(i<0)return null;
   const c=w.slice(i+1),j=c.findIndex(x=>TALK.includes(x));return(j<0?c:c.slice(0,j)).join(' ');
 }
 // Nur Woerter, die beim Dart vorkommen: So verhoert sich die Erkennung seltener
@@ -1068,10 +1070,11 @@ function words(open){
   if(isX())w.push('hundert','einhundert','punkte','zusammen','insgesamt','überworfen',...tens.flatMap(t=>ones.map(o=>o+'und'+t)));
   else w.push('eye','ei','ai','auge','mitte','ring','um','die');
   if(clock()||doubles())w.push('treffer','getroffen','keiner','kein','nicht','ein','alle');
-  if(open)w.push('wurf','weiter',...TALK);
+  w.push('eintragen'); // auch beim Antippen erlaubt, falls es jemand aus Gewohnheit sagt
+  if(open)w.push(...START,'weiter',...TALK);
   return JSON.stringify([...new Set(w)]);
 }
-const clean=t=>t.replace(/bulls?( \[unk\])? (eye|ei|ai|auge)(?![a-zäöü])/g,'bulls eye').replace(/\[unk\](?=\s+\S)/g,(_,i,s)=>/^\s+\[unk\]/.test(s.slice(i+5))?'':'unklar').replace(/\[unk\]/g,'').replace(/\s+/g,' ').trim();
+const clean=t=>t.replace(/(^| )eintragen(?= |$)/g,' ').replace(/bulls?( \[unk\])? (eye|ei|ai|auge)(?![a-zäöü])/g,'bulls eye').replace(/\[unk\](?=\s+\S)/g,(_,i,s)=>/^\s+\[unk\]/.test(s.slice(i+5))?'':'unklar').replace(/\[unk\]/g,'').replace(/\s+/g,' ').trim();
 function book(text){
   pend='';const x=clean(text);if(!x){$('heard').textContent='Das habe ich nicht verstanden. Versuch es noch einmal.';return}
   take(x);if(pend){$('heard').textContent='Gehört: „'+x+'“. Es fehlt noch die Zahl.';pend=''}
@@ -1099,7 +1102,7 @@ $('mic').onclick=()=>{
 /* Freihaendig: einmal antippen, dann hoert die App nach jeder Ansage von selbst wieder zu.
    Waehrend sie spricht, ist das Mikrofon zu. Nach 15 Minuten ohne Befehl geht es aus. */
 let freeRun=0,freeT=0;
-const sample1=()=>isX()?'Wurf 113':cricket()?'Wurf Triple 20':'Wurf zwei Treffer';
+const sample1=()=>isX()?'Eintragen 113':cricket()?'Eintragen Triple 20':'Eintragen 2 Treffer';
 function setFree(on,note){
   free=on;freeRun++;freeT=Date.now();$('freeb').textContent=on?'Freihändig an':'Freihändig aus';$('freeb').setAttribute('aria-pressed',on);$('winf').hidden=!on;
   if(note!=null)$('heard').textContent=note;if(!ear)micUI(false);else ear.drop=true;
@@ -1109,7 +1112,7 @@ $('freeb').onclick=()=>{
   if(free)return setFree(false,'Freihändig ist aus.');
   if(earState!=='ready'){$('mic').onclick();return}
   if(!tone||tone.state==='closed')openTone();else if(tone.state!=='running')tone.resume?.().catch(()=>{}); // muss direkt beim Antippen passieren
-  setFree(true,'Freihändig ist an. Sag zum Beispiel „'+sample1()+'“ oder „Wurf zurück“.');
+  setFree(true,'Freihändig ist an. Sag zum Beispiel „'+sample1()+'“ oder „Eintragen zurück“.');
 };
 async function freeLoop(){
   const run=freeRun,on=()=>free&&run===freeRun,calm=()=>!talking&&!reading&&!synth?.speaking&&!synth?.pending&&!$('set').open&&!document.hidden&&!ear&&!warm;
@@ -1142,7 +1145,7 @@ async function listen(open){
     if(r.still){micSave();return'still'}
     freeT=Date.now();awake();
     if(/(^| )weiter( |$)/.test(r.text)&&play().win>=0)$('winn').click();
-    else if(!clean(r.text))$('heard').textContent='„Wurf“ gehört, aber den Rest nicht. Sag zum Beispiel „'+sample1()+'“.';
+    else if(!clean(r.text))$('heard').textContent='Startwort gehört, aber den Rest nicht. Sag zum Beispiel „'+sample1()+'“.';
     else book(r.text);
     return'ok';
   }
@@ -1177,7 +1180,7 @@ async function hear(me){
         if(now-packT>4000)throw Error('kein Ton mehr');
         const c=order(all());
         if(c===null){last=0;said='';if(peak<1e-5&&now-t>20000)return{text:'',peak,still:true};continue}
-        if(!last||c!==said){said=c;last=now;$('heard').textContent='Höre: Wurf '+c.replace(/\[unk\]/g,'…')}
+        if(!last||c!==said){said=c;last=now;$('heard').textContent='Höre: '+c.replace(/\[unk\]/g,'…')}
         const x=clean(c)?parse(clean(c)):null,full=x&&!x.err&&!x.pend&&((x.total!=null&&!field(x.total))||x.fill||x.undo||x.darts.length>=3-play().turn.length)||/(^| )weiter( |$)/.test(c);
         if(now-last>(full?1200:c?(x?.darts.length&&!x.pend&&!x.err&&inFinish(play())?1500:2300):4000))break;
         continue;
