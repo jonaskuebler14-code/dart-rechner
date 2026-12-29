@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Dart-Rechner</title>
-<meta name="build" content="1798556326">
+<meta name="build" content="1798558119">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-title" content="Dart-Rechner">
 <meta name="theme-color" content="#b01c2e">
@@ -173,6 +173,7 @@ label{display:grid;gap:4px}input,select{width:100%;background:#fff;color:#17130f
 <section id="cfg" class="pane" hidden>
 <button id="easy" role="switch" aria-checked="false"><span><b>Anfänger-Ziele</b><small>Leichtere Felder bei 301, 501, 701 und Cricket</small></span><i></i></button>
 <h3>Ansager</h3><div id="vo"><label>Stil<select id="who"><option value="normal">Normal</option><option value="dry">Trockener Kommentator</option></select></label>
+<label id="ksl">Stimme<select id="ks"><option value="">Apple-Stimme</option><option value="karlsson">Karlsson</option></select></label><p id="kst" role="status"></p>
 <label id="voicel">Stimme<select id="vsel"><option value="">Standard</option><option value="buttery">Buttery</option><option value="airy">Airy</option><option value="glassy">Glassy</option><option value="rounded">Rounded</option></select></label>
 <label>Tempo<select id="rate"><option value="0.85">Langsam</option><option value="1">Normal</option><option value="1.2">Schnell</option></select></label>
 <button id="probe">Probehören</button><p id="voq"></p><p id="vos" role="status"></p><small id="von">Auf Deutsch können die Stimmen ähnlich klingen.</small></div>
@@ -491,7 +492,7 @@ function draw(){
   $('ans').textContent=S.say?'Ansage an':'Ansage aus';$('ans').setAttribute('aria-pressed',!!S.say);
   document.body.classList.toggle('bigv',!!S.big);$('bigb').textContent=S.big?'Normale Anzeige':'Große Anzeige';
   $('easy').setAttribute('aria-checked',!!S.easy);$('warn').hidden=!S.darts.length||g.win>=0;
-  $('voicel').hidden=$('von').hidden=!tts;
+  $('voicel').hidden=$('von').hidden=!tts;$('ksl').hidden=!!tts;
   syncGame(g);party(g);
   $('txt').placeholder=isX()?'113':cricket()?'Triple 20, 19, daneben':'2 Treffer';
   $('say').hidden=!S.view;
@@ -690,7 +691,7 @@ let tts=null;
 const synth=window.speechSynthesis;
 let micUsed=false,talking=0; // laufende Ansagen
 let turnNo=0; // jede neue Ansage oder ein Stopp macht aeltere ungueltig
-function hush(){turnNo++;if(tts&&tts.active?.()!==false)Promise.resolve(tts.stop()).catch(()=>{});try{if(synth?.speaking||synth?.pending)synth.cancel()}catch(e){}}
+function hush(){turnNo++;kStop();if(tts&&tts.active?.()!==false)Promise.resolve(tts.stop()).catch(()=>{});try{if(synth?.speaking||synth?.pending)synth.cancel()}catch(e){}}
 async function announce(g){
   const again=byText&&g.again,n=S.darts.length;
   await speakOut(g);
@@ -726,6 +727,7 @@ async function speakText(text){
     try{await tts.speak(text,{language:'de',rate:S.rate||1,...(S.voice?{voice:S.voice}:{})});return''}
     catch(e){return no!==turnNo||(e?.code==='stopped'&&(!owned||soundOn))?'':e?.code||'unbekannt'}
   }
+  if(K.on){text=await kSpeak(text,no);if(!text||no!==turnNo)return''} // was Karlsson nicht schafft, spricht die Geraetestimme
   if(!synth)return why||'keine Stimme';
   try{
     if(synth.speaking||synth.pending){synth.cancel();await new Promise(ok=>setTimeout(ok,120));if(no!==turnNo)return''} // Safari verschluckt speak() direkt nach cancel()
@@ -795,6 +797,65 @@ async function readOut(text,box){ // Vorlesen auf Knopfdruck, mit Rueckmeldung
     :'Vorlesen klappt gerade nicht (Grund: '+why+'). Versuch es noch einmal.';
 }
 $('kir').onclick=()=>readOut($('kia').textContent.slice(0,1900),$('kiv'));
+/* ---------- Stimme Karlsson: rechnet auf dem Geraet, ohne Server ---------- */
+const K={on:false,state:'off',w:null,n:0,src:[],memo:new Map(),slow:0,logs:0};try{K.on=localStorage.getItem('dart1v')==='karlsson'}catch(e){}
+const kNote=s=>$('kst').textContent=s;
+function kLog(s){HEAR.push(['Stimme','Karlsson',s]);HEAR=HEAR.slice(-30);try{localStorage.setItem('dart1h',JSON.stringify(HEAR))}catch(e){}showHear()}
+function kStop(){for(const s of K.src.splice(0))try{s.stop()}catch(e){}}
+function kAsk(o){return new Promise((ok,no)=>{const w=K.w,id=++K.n,h=e=>{if(e.data.id!==id)return;w.removeEventListener('message',h);e.data.error?no(Error(e.data.error)):ok(e.data)};w.addEventListener('message',h);w.postMessage({id,...o})})}
+function kFail(s){K.state='fail';kStop();K.w?.terminate();K.w=null;K.memo.clear();kLog(s);if(K.on)kNote('Karlsson geht gerade nicht, solange spricht die Apple-Stimme. Wähle ihn neu aus, um es noch einmal zu versuchen.')}
+async function kFile(){ // 18 MB, werden gemerkt und nur einmal geladen
+  const u=new URL('stimme/karlsson.onnx',location.href).href,c=await window.caches?.open('stimme-1').catch(()=>null),old=await c?.match(u).catch(()=>null);
+  if(old){const b=await old.arrayBuffer();if(b.byteLength>1.8e7)return b}
+  const q=await fetch(u);if(!q.ok)throw Error('Laden '+q.status);
+  const rd=q.body.getReader(),L=[];let got=0;for(;;){const{done,value}=await piece(rd);if(done)break;L.push(value);got+=value.length;kNote('Karlsson lädt … '+Math.min(99,Math.round(got/185557))+' %')}
+  if(got<1.8e7)throw Error('unvollständig');const b=new Blob(L);await c?.put(u,new Response(b)).catch(()=>{});return b.arrayBuffer();
+}
+const piece=async rd=>{const x=await within(rd.read(),30000,null);if(!x)throw Error('keine Verbindung');return x};
+async function kLoad(){
+  if(K.state==='load'||K.state==='ready')return;K.state='load';K.slow=0;kNote('Karlsson lädt …');const t=Date.now();
+  try{
+    while(earState==='load')await nap(300); // erst die Spracheingabe, sonst wird beides langsam
+    const m=await kFile();kNote('Karlsson macht sich bereit …');const w=K.w=new Worker('stimme/worker.js?v=2');
+    const dead=new Promise((ok,no)=>{w.onerror=e=>{no(Error('Start '+(e.message||'')));if(K.w===w&&K.state==='ready')kFail('abgestürzt '+(e.message||''))}});dead.catch(()=>{});
+    if(!await within(Promise.race([kAsk({model:m,max:129}).then(()=>kAsk({text:'Hallo.'})),dead]),60000,null))throw Error('Start dauert zu lange');
+    K.state='ready';kNote('Karlsson ist bereit.');kLog('bereit nach '+((Date.now()-t)/1000).toFixed(1)+' s');
+  }catch(e){kFail('Start: '+(e?.message||e))}
+}
+function kPcm(s){
+  const speed=1/(S.rate||1),key=speed+s;let p=K.memo.get(key);
+  if(!p){p=kAsk({text:s.replace(/Triple/g,'Trippel').replace(/Cricket/g,'Krickett'),speed}).then(x=>{ // alle Saetze gleich laut
+      const d=x.pcm;let e=0,pk=0;for(const v of d){e+=v*v;pk=Math.max(pk,Math.abs(v))}const g=Math.min(.14/Math.sqrt(e/(d.length||1)||1),.95/(pk||1));return d.map(v=>v*g)}).catch(()=>null);
+    K.memo.set(key,p);if(K.memo.size>30)K.memo.delete(K.memo.keys().next().value)}
+  return p;
+}
+function kWake(){if(!tone||tone.state==='closed')openTone();else if(tone.state!=='running')tone.resume?.().catch(()=>{})}
+addEventListener('click',()=>{if(K.on)kWake()},true); // das iPhone erlaubt Ton nur beim Antippen
+// Liefert den Text zurueck, den Karlsson nicht sprechen konnte ('' = alles gesagt oder abgebrochen)
+async function kSpeak(text,no){
+  if(K.state!=='ready'||!tone||tone.state==='closed')return text;
+  const t=Date.now(),parts=(text.match(/[^.!?\n]+[.!?]*\s*/g)||[text]).filter(s=>/[\p{L}\d]/u.test(s)).map(s=>s.trim()),pcm=parts.map(kPcm);
+  try{
+    try{if(synth?.speaking||synth?.pending)synth.cancel()}catch(e){}
+    if(sound('playback'))await nap(250);
+    if(tone.state!=='running')await within(tone.resume(),1500);
+    if(no!==turnNo)return'';if(tone.state!=='running'){kLog('Ton '+tone.state);return text}
+    let end=0;const c=tone;
+    const wait=async till=>{let at=c.currentTime,seen=Date.now();while(c.currentTime<till){await nap(50);if(no!==turnNo)return true;if(c.currentTime!==at){at=c.currentTime;seen=Date.now()}else if(Date.now()-seen>1500)return false}return true};
+    for(let i=0;i<parts.length;i++){
+      const d=await within(pcm[i],5000,null);if(no!==turnNo)return'';
+      if(!d?.length){await wait(end);if(no!==turnNo)return'';K.memo.clear();if(++K.slow>1)kFail('zu langsam oder Fehler bei „'+parts[i]+'“');else kLog('übersprungen: „'+parts[i]+'“');return parts.slice(i).join(' ')}
+      const b=c.createBuffer(1,d.length,16000),s=c.createBufferSource();b.copyToChannel(d,0);s.buffer=b;s.connect(c.destination);
+      const at=Math.max(c.currentTime+.03,end);s.start(at);end=at+b.duration;K.src.push(s);s.onended=()=>{const j=K.src.indexOf(s);if(j>=0)K.src.splice(j,1)};
+      if(!i&&K.logs++<3)kLog('Start nach '+(Date.now()-t)+' ms');
+    }
+    if(!await wait(end)){kStop();kLog('Ton steht ('+c.state+')');return text}
+    if(no===turnNo)K.slow=0;return'';
+  }catch(e){kStop();kLog('Fehler '+(e?.message||e));return no===turnNo?text:''}
+}
+$('ks').value=K.on?'karlsson':'';
+$('ks').onchange=()=>{K.on=$('ks').value==='karlsson';try{localStorage.setItem('dart1v',K.on?'karlsson':'')}catch(e){}hush();
+  if(K.on){kWake();if(K.state==='ready')kNote('Karlsson ist bereit.');else{if(K.state!=='load')K.state='off';kLoad()}}else kNote('')};
 $('who').onchange=()=>{S.who=$('who').value;$('voq').textContent='';draw()};
 $('vsel').onchange=()=>{S.voice=$('vsel').value;draw()};
 $('rate').onchange=()=>{S.rate=+$('rate').value||1;try{Promise.resolve(tts?.setRate?.(S.rate)).catch(()=>{})}catch(e){}draw()};
@@ -1055,6 +1116,7 @@ async function listen(open){
   micLog=[];micT=Date.now();if(!me.open){clearTimeout(timer);$('heard').textContent=''}micUI(true,me.open?'Freihändig …':'');
   let r={text:'',peak:0},why='';
   try{
+    if(K.src.length)hush();
     if(warm)await within(warm,900);else if(synth?.speaking||synth?.pending){hush();await nap(200)}
     turnNo++; // eine wartende Ansage soll nicht mehr losreden
     r=await hear(me);if(r.peak<1e-5&&!me.drop){sound('auto');sess=false} // im Zweifel ist das Mikrofon wichtiger als die Lautstaerke
@@ -1179,11 +1241,12 @@ function start(d){
 // (beim Mikrofonknopf wartet listen(), bis dieser stumme Ton vorbei ist)
 const unlock=()=>{removeEventListener('click',unlock,true);if(!synth)return;warm=new Promise(ok=>{try{const u=unlock.u=new SpeechSynthesisUtterance(' ');u.volume=0;u.onend=u.onerror=ok;synth.speak(u);setTimeout(ok,900)}catch(x){ok()}}).then(()=>{warm=null})};
 addEventListener('click',unlock,true);
+if(K.on)kLoad();
 try{navigator.storage?.persist?.()}catch(e){}
 /* ---------- Selbst aktualisieren ---------- */
 const BUILD=+document.querySelector('meta[name=build]').content,verText=s=>$('ver').textContent='Stand: '+new Date(BUILD*1000).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'})+' Uhr. '+s;
 let lastCheck=0,updTimer=0;
-const busyNow=()=>listening||free||$('set').open||!!$('txt').value.trim()||document.activeElement===$('txt')||!!synth?.speaking;
+const busyNow=()=>listening||free||$('set').open||!!$('txt').value.trim()||document.activeElement===$('txt')||!!synth?.speaking||!!talking||reading||K.state==='load';
 function swap(force){ // neu laden, sobald niemand mitten in etwas steckt. Spielstand liegt schon im Speicher.
   clearTimeout(updTimer);if(!force&&busyNow()){updTimer=setTimeout(swap,20000);return}location.reload()}
 async function checkUpdate(byHand){

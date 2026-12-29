@@ -2,6 +2,8 @@ Sprachausgabe im Browser
 
 thorsten.onnx          Stimme "Thorsten" (Piper, de_DE medium, int8), Aufnahmen CC0: https://github.com/thorstenMueller/Thorsten-Voice
                        Nachtrainiert auf Basis der Piper-Stimme "lessac". Quelle: https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models
+karlsson.onnx          Stimme "Karlsson" (Piper, de_DE low, int8), Aufnahmen: M-AILABS Speech Dataset, https://www.caito.de/2019/01/03/the-m-ailabs-speech-dataset/
+                       Nachtrainiert auf Basis der Piper-Stimme "ryan". Quelle wie oben
 laute.js, .wasm, .data piper-phonemize (MIT) mit espeak-ng (GPL-3.0), Paket @diffusionstudio/piper-wasm 1.0.0, Sprachdaten auf Deutsch gekürzt
                        Quelltext: https://github.com/diffusion-studio/piper-wasm, https://github.com/rhasspy/espeak-ng
 ort*                   onnxruntime-web 1.18.0 (MIT): https://github.com/microsoft/onnxruntime
