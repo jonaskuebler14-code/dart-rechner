@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Dart-Rechner</title>
-<meta name="build" content="1798567854">
+<meta name="build" content="1798580619">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-title" content="Dart-Rechner">
 <meta name="theme-color" content="#b01c2e">
@@ -558,6 +558,7 @@ $('no').onclick=()=>{$('heard').textContent='';throwDart(0,1)};
 function throwDart(s,m){
   // true, wenn die Aufnahme damit vorbei ist
   if(play().win>=0)return true;
+  marks=S.darts.length?marks.filter(x=>x[1]<=S.darts.length):[]; // Reste aus alten Runden vergessen
   S.darts.push([s,m]);draw();
   const g=play(),end=g.win>=0||!g.turn.length;
   if(end)announce(g); // mitten in der Aufnahme nur anzeigen, sonst unterbricht die Ansage das Einsprechen
@@ -698,11 +699,11 @@ async function announce(g){
   // Drei Treffer: derselbe Spieler ist dran, Eingabefeld wieder bereitmachen
   if(again&&S.darts.length===n)setTimeout(()=>{if(S.darts.length===n)$('txt').focus({preventScroll:true})},900);
 }
-async function speakOut(g){
+async function speakOut(g,text){
   const no=turnNo;await freeMic();if(no!==turnNo)return; // erst sprechen, wenn das Mikrofon wirklich zu ist
   if(!S.say&&!owned)return;
   if(owned&&!soundOn)return;
-  talking++;let mute='';try{if(micUsed&&sound('playback'))await nap(250);if(no!==turnNo)return;mute=await speakText(announceText(g))}finally{talking--}
+  talking++;let mute='';try{if(micUsed&&sound('playback'))await nap(250);if(no!==turnNo)return;mute=await speakText(text||announceText(g))}finally{talking--}
   if(fromCut&&mute&&no+1===turnNo){ // frisch geoeffnete Seite: das iPhone spricht erst nach einem Tipp
     fromCut=false;$('heard').textContent+='. Tippe irgendwohin, dann hörst du die Ansage.';
     addEventListener('click',e=>{if(!e.target.closest('button,a,input,select,svg'))speakOut(play())},{once:true})}
@@ -928,6 +929,8 @@ function parse(text){
   raw=raw.replace(/(?:der |den )?rest(?:[ -]*(?:daneben|vorbei|nichts))?(?![a-zäöü])/g,' R ');
   if(!isX())raw=raw.replace(/ring um die mitte/g,' 25 ').replace(/bull'?s[ -]*(eye|ei|ai)(?![a-zäöü])|bulleye|mitte/g,' Y ').replace(/(doppel|double)[ -]*bull/g,' Y ').replace(/bulls?/g,' 25 ');
   if(clock()||doubles()){
+    const said=new RegExp('(?<![a-zäöü0-9])(?:keine[nr]?|kein|null|0|'+N.slice(N.indexOf('(',5))+')[ -]*'+HIT,'g'),all=raw.match(said);
+    if(all?.length>1&&!/[a-zäöü0-9]/.test(raw.replace(said,' ').replace(/(?<![a-zäöü])(?:und|also|nur)(?![a-zäöü])/g,' ')))raw=all.at(-1); // "1 Treffer, 1 Treffer" ist eine Wiederholung
     if(doubles()&&/^[^a-z0-9]*(null|eins?|zwei|zwo|drei|[0-3])[^a-z0-9]*$/.test(raw))raw=raw.trim()+' treffer';
     raw=raw
       .replace(new RegExp('(?<![a-zäöü0-9])(?:keine[nr]?|kein|null|0)[ -]*'+HIT,'g'),()=>{counted=true;return' daneben '})
@@ -992,12 +995,14 @@ function noteHear(text){ // nur auf diesem Geraet, fuer die Fehlersuche
   try{localStorage.setItem('dart1h',JSON.stringify(HEAR))}catch(e){}showHear();
 }
 function showHear(){$('hl').value=HEAR.length?HEAR.map(([m,a,b])=>'['+m+'] „'+a+'“ → '+b).reverse().join('\n'):'Noch nichts eingesprochen.'}
-let pend='';
-function take(text){ // true, wenn die Aufnahme vorbei ist
+let pend='',marks=[]; // marks: welche Wuerfe zusammen angesagt wurden, "zurueck" nimmt sie auch zusammen weg
+function undoSaid(){while(marks.length&&marks.at(-1)[1]>S.darts.length)marks.pop();const m=marks.at(-1);if(m&&m[1]===S.darts.length){S.darts.length=m[0];marks.pop()}else S.darts.pop()}
+function take(text){const n=S.darts.length,end=book1(text);if(S.darts.length>n)marks.push([n,S.darts.length]);return end}
+function book1(text){ // true, wenn die Aufnahme vorbei ist
   const full=(pend+' '+text).trim(),x=parse(full),msg=s=>$('heard').textContent=s;pend='';
   if(x.err){msg('Gehört: „'+full+'“. '+x.err);return false}
   if(!x.darts.length&&!x.undo&&x.total===null&&!x.fill){pend=x.pend;msg(pend?'Gehört: „'+full+'“ …':'Nicht verstanden: „'+full+'“');return false}
-  for(let i=0;i<x.undo;i++)S.darts.pop();
+  for(let i=0;i<x.undo;i++)undoSaid();
   if(x.undo)draw();
   const g=play(),left=3-g.turn.length;
   if((x.darts.length||x.fill||x.total!==null)&&g.win>=0){msg('Die Runde ist vorbei. Starte erst die nächste.');return true}
@@ -1061,7 +1066,8 @@ const TALK='wir wird warum war was wo wer wie wort durch dort darf auf auch ich 
 const START=['eintragen','wurf'];
 function order(text){ // null: kein Startwort. Sonst der Befehl dahinter, bis zum ersten Alltagswort
   const w=text.split(/\s+/),i=Math.max(...START.map(x=>w.lastIndexOf(x)));if(i<0)return null;
-  const c=w.slice(i+1),j=c.findIndex(x=>TALK.includes(x));return(j<0?c:c.slice(0,j)).join(' ');
+  const c=w.slice(i+1);if(c[0]==='nein'&&c[1]==='treffer')c[0]='ein'; // "Eintragen ein" klingt wie "Eintrage nein"
+  const j=c.findIndex((x,k)=>TALK.includes(x)&&!(x==='eine'&&c[k+1]==='treffer'));return(j<0?c:c.slice(0,j)).join(' ');
 }
 // Nur Woerter, die beim Dart vorkommen: So verhoert sich die Erkennung seltener
 function words(open){
@@ -1069,7 +1075,7 @@ function words(open){
     w=['[unk]','triple','trippel','doppel','bull','daneben','vorbei','rest','zurück',...Object.keys(NUM).filter(x=>x!=='zwo'&&(isX()||x!=='null')),...tens,'einfach','und'];
   if(isX())w.push('hundert','einhundert','punkte','zusammen','insgesamt','überworfen',...tens.flatMap(t=>ones.map(o=>o+'und'+t)));
   else w.push('eye','ei','ai','auge','mitte','ring','um','die');
-  if(clock()||doubles())w.push('treffer','getroffen','keiner','kein','nicht','ein','alle');
+  if(clock()||doubles())w.push('treffer','getroffen','keiner','kein','nicht','ein','eine','einen','alle');
   w.push('eintragen'); // auch beim Antippen erlaubt, falls es jemand aus Gewohnheit sagt
   if(open)w.push(...START,'weiter',...TALK);
   return JSON.stringify([...new Set(w)]);
@@ -1077,6 +1083,10 @@ function words(open){
 const clean=t=>t.replace(/(^| )eintragen(?= |$)/g,' ').replace(/bulls?( \[unk\])? (eye|ei|ai|auge)(?![a-zäöü])/g,'bulls eye').replace(/\[unk\](?=\s+\S)/g,(_,i,s)=>/^\s+\[unk\]/.test(s.slice(i+5))?'':'unklar').replace(/\[unk\]/g,'').replace(/\s+/g,' ').trim();
 function book(text){
   pend='';const x=clean(text);if(!x){$('heard').textContent='Das habe ich nicht verstanden. Versuch es noch einmal.';return}
+  if(clock()||doubles()){ // Zahl verloren gegangen: nachfragen statt die Aufnahme offen zu lassen, sonst zaehlen die naechsten Treffer noch hier mit
+    const y=parse(x),g=play();if(g.win<0&&!y.err&&!y.undo&&!y.fill&&y.darts.length&&y.darts.length<3-g.turn.length){
+      $('heard').textContent='Gehört: „'+x+'“. Wie viele Treffer waren es insgesamt? Noch nichts eingetragen.';noteHear(x);speakOut(g,'Wie viele Treffer?');return}
+  }
   take(x);if(pend){$('heard').textContent='Gehört: „'+x+'“. Es fehlt noch die Zahl.';pend=''}
   noteHear(x);
 }
@@ -1145,7 +1155,7 @@ async function listen(open){
     if(r.still){micSave();return'still'}
     freeT=Date.now();awake();
     if(/(^| )weiter( |$)/.test(r.text)&&play().win>=0)$('winn').click();
-    else if(!clean(r.text))$('heard').textContent='Startwort gehört, aber den Rest nicht. Sag zum Beispiel „'+sample1()+'“.';
+    else if(!clean(r.text)){$('heard').textContent='Startwort gehört, aber den Rest nicht. Sag zum Beispiel „'+sample1()+'“.';if((clock()||doubles())&&play().win<0)speakOut(play(),'Wie viele Treffer?')}
     else book(r.text);
     return'ok';
   }
