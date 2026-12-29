@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Dart-Rechner</title>
-<meta name="build" content="1798507256">
+<meta name="build" content="1798508672">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-title" content="Dart-Rechner">
 <meta name="theme-color" content="#b01c2e">
@@ -25,7 +25,8 @@ button:disabled{opacity:.45;cursor:default}
 :focus-visible{outline:3px solid var(--aim);outline-offset:2px}
 #players{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
 .p{background:var(--deep);border-radius:10px;padding:10px 14px}
-.p.on{background:#fff;color:#17130f}
+.p:not(.on) .big,.p:not(.on) .nm{opacity:.62}
+body:not(.bigv) .p.on .nm::before{content:"";display:inline-block;width:14px;height:18px;margin-right:8px;vertical-align:-3px;background:var(--aim);clip-path:polygon(0 0,100% 50%,0 100%)}
 .p .big{font-size:52px;display:block}
 .p small{font-size:14px;display:block}
 .nm{font-weight:600;overflow-wrap:anywhere}
@@ -111,6 +112,15 @@ dialog::backdrop{background:#0009}dialog[open]{animation:in .2s ease-out}@keyfra
 @media(prefers-reduced-motion:reduce){dialog[open]{animation:none}#easy i,#easy i::after{transition:none}}
 label{display:grid;gap:4px}input,select{width:100%;background:#fff;color:#17130f}
 @media(min-width:820px){main{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:auto 1fr}#board{grid-area:1/1/3/2}#tip h2{font-size:52px}.p .big{font-size:68px}}
+/* Siegerbildschirm und 180 */
+#win{position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;border:0;padding:24px;background:var(--bg);color:#fff;text-align:center;overflow:auto}#win[open]{display:grid;align-content:center;justify-items:center;gap:14px}
+#win h2{font-size:min(15vw,84px);line-height:1;margin:0;overflow-wrap:anywhere;max-width:100%;color:var(--aim)}#win p{margin:0;font-size:18px}#winb{display:grid;gap:8px;width:min(100%,340px);margin-top:18px;position:relative;z-index:1}#winb button{min-height:52px}#winn{background:var(--aim);color:#17130f;font-size:18px}
+#wins{list-style:none;padding:0;margin:6px 0 0;width:min(100%,340px);border-radius:12px;background:var(--deep)}#wins:empty{display:none}#wins li{display:flex;justify-content:space-between;gap:12px;padding:10px 16px;font-size:18px;text-align:left}#wins li+li{border-top:1px solid #ffffff30}#wins span{overflow-wrap:anywhere}
+.conf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+#max{position:fixed;inset:0;z-index:3;display:grid;place-items:center;pointer-events:none;background:#17130f99;animation:maxbg 2.4s both}#max[hidden]{display:none}
+#max b{font-size:min(46vw,46vh);line-height:1;color:var(--aim);animation:maxpop 2.4s both;text-shadow:0 6px 0 #17130f}
+@keyframes maxbg{0%,100%{opacity:0}10%,80%{opacity:1}}@keyframes maxpop{0%{transform:scale(.2) rotate(-12deg)}14%{transform:scale(1.12) rotate(3deg)}22%,80%{transform:none}100%{transform:scale(1.25)}}
+@media(prefers-reduced-motion:reduce){#max b{animation:none}}
 </style></head><body>
 <header><div id="ttl"><h1>Dart-Rechner</h1><span id="mode"></span></div><span id="snd" hidden></span>
 <button id="newb" aria-haspopup="dialog">Neues Spiel</button><button id="gear" aria-label="Menü: Statistik, Erklären und Einstellungen" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg><span>Menü</span></button></header>
@@ -133,6 +143,8 @@ label{display:grid;gap:4px}input,select{width:100%;background:#fff;color:#17130f
 </section>
 </main>
 
+<dialog id="win" aria-labelledby="winh"><h2 id="winh"></h2><p id="wind"></p><ul id="wins" aria-label="Siege"></ul><div id="winb"><button id="winn">Nächste Runde</button><button id="winu">Letzten Wurf zurücknehmen</button><button id="winx">Spielstand ansehen</button></div></dialog>
+<div id="max" aria-hidden="true" hidden><b>180!</b></div>
 <dialog id="set" aria-labelledby="seth">
 <div id="top"><h2 id="seth">Neues Spiel</h2><button id="rsb" hidden aria-label="Spiel zurücksetzen">Zurücksetzen</button><button id="shut" aria-label="Schließen">×</button><nav id="nav" aria-label="Menü"><button data-pane="stats">Statistik</button><button data-pane="hlp">Erklären</button><button data-pane="cfg">Einstellungen</button></nav></div>
 <div id="rsq" hidden><p>Alle Würfe dieser Runde löschen? Modus, Spieler und Siege bleiben.</p><button id="rsy">Ja, zurücksetzen</button><button id="rsn">Abbrechen</button></div>
@@ -458,11 +470,45 @@ function draw(){
   document.body.classList.toggle('bigv',!!S.big);$('bigb').textContent=S.big?'Normale Anzeige':'Große Anzeige';
   $('easy').setAttribute('aria-checked',!!S.easy);$('warn').hidden=!S.darts.length||g.win>=0;
   $('voicel').hidden=$('von').hidden=!tts;
-  syncGame(g);
+  syncGame(g);party(g);
   $('txt').placeholder=isX()?'113':cricket()?'Triple 20, 19, daneben':'2 Treffer';
   $('say').hidden=!S.view;
   try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
 }
+/* ---------- Feiern: Siegerbildschirm und 180 ---------- */
+let was=null,maxT=0; // Stand beim letzten Zeichnen, damit nur Neues gefeiert wird
+function party(g){
+  const o=was,max=isX()&&g.win<0&&!g.turn.length&&g.ev?.k==='max';was={id:S.gid,n:S.darts.length,win:g.win>=0,max};
+  if(g.win<0)$('win').close();
+  else if(!o||!o.win||o.id!==S.gid){
+    $('winh').textContent=endText(g);$('wind').textContent=mode().done(g.P[g.cur]);
+    $('wins').innerHTML=S.names.length>1?S.names.map((n,i)=>`<li><span>${esc(n)}</span><strong>${(c=>c+(c===1?' Sieg':' Siege'))(S.wins[i]+(g.win===i&&!g.tie?1:0))}</strong></li>`).join(''):'';
+    if(!$('win').open)$('win').showModal();$('win').scrollTop=0;
+    if(o&&!g.tie)confetti($('win'),160);
+  }
+  if(max&&o&&o.id===S.gid&&was.n>=o.n&&(was.n>o.n||!o.max)){
+    clearTimeout(maxT);$('max').hidden=true;void $('max').offsetWidth;$('max').hidden=false;confetti(document.body,90);maxT=setTimeout(()=>$('max').hidden=true,2400);
+  }else if(!max||g.win>=0){clearTimeout(maxT);$('max').hidden=true}
+}
+function confetti(box,n){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  document.querySelectorAll('.conf').forEach(c=>c.remove());
+  const c=document.createElement('canvas'),x=c.getContext('2d'),w=c.width=innerWidth,h=c.height=innerHeight,F=['#ffe14a','#fff','#14905a','#17130f'],t0=performance.now();c.className='conf';box.append(c);
+  const B=Array.from({length:n},(_,i)=>({x:w*Math.random(),y:-h*.7*Math.random()-20,v:h*(.35+.3*Math.random()),d:(Math.random()-.5)*w*.2,a:6*Math.random(),r:(Math.random()-.5)*9,s:7+7*Math.random(),f:F[i%4]}));
+  requestAnimationFrame(function go(now){const t=Math.max(0,now-t0)/1000;if(t>4.5||!c.isConnected)return c.remove();
+    x.clearRect(0,0,w,h);for(const b of B){x.save();x.translate(b.x+b.d*t,b.y+b.v*t);x.rotate(b.a+b.r*t);x.scale(1,Math.cos(b.a+4*t));x.fillStyle=b.f;x.fillRect(-b.s/2,-b.s/3,b.s,b.s/1.5);x.restore()}requestAnimationFrame(go)});
+}
+$('winn').onclick=()=>{$('again')?.click();scrollTo(0,0)};
+$('winu').onclick=()=>{hush();$('undo').click()};
+$('winx').onclick=()=>{$('win').close();scrollTo(0,0)};
+/* ---------- Bildschirm bleibt an, bis 15 Minuten nichts passiert ---------- */
+let lamp=null,lampT=0,lampOn=false;
+async function awake(){
+  clearTimeout(lampT);lampT=setTimeout(()=>{lamp?.release().catch(()=>{});lamp=null},9e5);
+  if(lampOn||document.hidden||lamp&&!lamp.released||!navigator.wakeLock)return;
+  lampOn=true;try{lamp=await navigator.wakeLock.request('screen')}catch(e){}lampOn=false;
+}
+addEventListener('click',awake);document.addEventListener('visibilitychange',()=>{if(!document.hidden)awake()});
 // Nach einem Tipp auf Scheibe oder Tasten: zeigen, was gezaehlt wurde, und mit einem Tipp korrigierbar machen
 let tapped=0;
 function drawFix(){
