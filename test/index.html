@@ -11,7 +11,7 @@ h1{font-size:30px;margin:0 0 8px}button{font:600 18px/1.2 inherit;font-family:in
 <button id="mic" disabled>Sprachpaket lädt …</button><div id="lvl"><i></i></div><p id="say" role="status"></p><ol id="list"></ol>
 <div id="ask" hidden><h2 style="font-size:22px">Hast du die Stimme nach jeder Runde gehört?</h2><button data-a="ja, jedes Mal">Ja, jedes Mal</button><button data-a="nur manchmal oder leise" style="margin:8px 0">Nur manchmal oder sehr leise</button><button data-a="nein">Nein</button></div>
 <h2 style="font-size:20px">Für den Chat</h2><textarea id="log" readonly aria-label="Protokoll"></textarea><button id="copy">Protokoll kopieren</button>
-<script src="vosk.js"></script><script>
+<script src="../sprache/vosk.js"></script><script>
 const $=i=>document.getElementById(i),t0=Date.now(),log=s=>{$('log').value+=((Date.now()-t0)/1000).toFixed(1)+'s '+s+'\n'};
 // Zuerst spricht das iPhone direkt beim Antippen, das schaltet die Stimme frei. Danach folgt auf jede Runde eine Ansage.
 const ASK=[113,60,45,100,26,85],STANDALONE=!!navigator.standalone;let voiceOk=false,keepU=null,spoken=0;
@@ -70,7 +70,7 @@ $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('log').val
   $('how').textContent=STANDALONE?'Als Web-App geöffnet, genau richtig.':'Im Browser geöffnet. Für diesen Test bitte über das Symbol auf dem Home-Bildschirm starten.';
   log('Fassung 2, '+(navigator.standalone?'Web-App':'Browser')+', '+navigator.userAgent.replace(/.*?\((.*?)\).*/,'$1'));
   const wait=setInterval(()=>{$('mic').textContent='Sprachpaket lädt … '+Math.round((Date.now()-t0)/1000)+' s'},1000);
-  try{model=await within(Vosk.createModel(new URL('sprache.tar.gz',location.href).href,-1),240000);clearInterval(wait);log('Sprachpaket bereit');next()}
+  try{model=await within(Vosk.createModel(new URL('../sprache/de.tar.gz',location.href).href,-1),240000);clearInterval(wait);log('Sprachpaket bereit');next()}
   catch(e){clearInterval(wait);log('Laden fehlgeschlagen '+(e?.message||e));$('mic').textContent='Laden hat nicht geklappt';$('say').textContent='Prüfe dein WLAN und öffne die Seite neu.'}
 })();
 addEventListener('error',e=>log('Seitenfehler '+e.message));addEventListener('unhandledrejection',e=>log('Seitenfehler '+(e.reason?.message||e.reason)));

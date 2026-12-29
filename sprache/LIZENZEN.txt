@@ -1,0 +1,4 @@
+Spracherkennung der Dart-App (läuft komplett auf dem Handy).
+
+vosk.js: vosk-browser 0.0.8, Apache-2.0, https://github.com/ccoreilly/vosk-browser
+de.tar.gz: vosk-model-small-de-0.15, Lizenz in der Datei COPYING im Archiv

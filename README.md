@@ -10,3 +10,7 @@ Dart-Zähler für 301, 501, 701, Cricket, Rund um die Uhr und Doppeltraining, mi
 ## Kurzbefehl (iPhone)
 
 `…/dart-rechner/#say=113` trägt den gesprochenen Text ein. Damit kann ein Apple-Kurzbefehl („Text diktieren“ → „URL codieren“ → „URLs öffnen“) Würfe eintragen, ohne das Mikrofon der Webseite zu brauchen.
+
+## Spracheingabe
+
+Läuft mit Vosk direkt auf dem Gerät (`sprache/`), weil Apples Erkennung auf iPhones nach dem ersten Mal stumm bleibt. Erlaubte Wörter stehen in `words()` in `index.html`. `test/` ist eine Testseite für das Mikrofon.
