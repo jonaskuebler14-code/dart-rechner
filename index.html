@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Dart-Rechner</title>
-<meta name="build" content="1798504854">
+<meta name="build" content="1798505784">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-title" content="Dart-Rechner">
 <meta name="theme-color" content="#b01c2e">
@@ -964,8 +964,10 @@ $('nav').onclick=e=>{if(e.target.dataset.pane)pane(e.target.dataset.pane)};
 function openSet(id){$('set').classList.toggle('pop',id==='f');$('nav').hidden=id==='f';$('set').showModal();pane(id);rstUI()}
 // Zuruecksetzen: gleiche Spieler, gleicher Modus, gleicher Anfaenger. Die Kennung des Spiels bleibt,
 // dadurch nimmt draw() ein schon gewonnenes Spiel auch wieder aus der Statistik.
-function rstUI(sure){$('rsb').hidden=!S.darts.length||$('set').classList.contains('pop')||!!sure;$('rsq').hidden=!sure;if(sure)$('set').scrollTop=0}
-$('rsb').onclick=()=>{rstUI(true);$('rsn').focus()};
+function rstUI(sure){$('rsb').hidden=$('set').classList.contains('pop')||!!sure;$('rsb').style.opacity=S.darts.length?'':'.6';$('rsq').hidden=!sure;if(sure)$('set').scrollTop=0}
+$('rsb').onclick=()=>{
+  if(!S.darts.length){$('set').close();$('heard').textContent='Es ist noch kein Wurf eingetragen, ihr startet schon von vorn.';return}
+  rstUI(true);$('rsn').focus()};
 $('rsn').onclick=()=>rstUI();
 $('rsy').onclick=()=>{freeMic();hush();clearTimeout(timer);pend='';S.darts=[];S.draft=seen=$('txt').value='';draw();$('set').close();$('heard').textContent='Zurückgesetzt. '+S.names[play().cur]+' fängt an.'};
 $('newb').onclick=()=>{fillForm();openSet('f')};
