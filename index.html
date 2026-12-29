@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Dart-Rechner</title>
-<meta name="build" content="1798580619">
+<meta name="build" content="1798581200">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-title" content="Dart-Rechner">
 <meta name="theme-color" content="#b01c2e">
@@ -40,6 +40,7 @@ svg{display:block;width:100%;max-width:600px;margin:auto;touch-action:manipulati
 svg [data-s]{cursor:pointer}
 @media(hover:hover){svg path[data-s]:hover,svg circle[data-m]:hover{opacity:.75}}
 svg text{font:700 27px "Avenir Next Condensed","Arial Narrow",sans-serif;fill:#fff;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+#hits circle{fill:#fff;stroke:#17130f;stroke-width:3;pointer-events:none}#hits circle:last-child{fill:var(--aim)}#lbot{display:grid;gap:12px}#stt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}#stt[hidden],#lbot[hidden],#lbn[hidden]{display:none}#stt [aria-pressed=true]{background:var(--aim);color:#17130f}
 #aim *{fill:var(--aim);stroke:#17130f;stroke-width:3;pointer-events:none;animation:a 1.1s infinite alternate}
 @keyframes a{to{opacity:.6}}
 @media(prefers-reduced-motion:reduce){#aim *{animation:none}}
@@ -157,8 +158,9 @@ label{display:grid;gap:4px}input,select{width:100%;background:#fff;color:#17130f
 <label id="lds">Umfang<select id="dset"><option value="short">Kurz: 7 wichtige Doppel, 21 Würfe</option><option value="all">Alle Doppel und Eye, 63 Würfe</option></select></label>
 <label id="ldb">Letzter Wurf<select id="dbl"><option value="1">muss ein Doppel sein</option><option value="">beliebiges Feld (leichter)</option></select></label>
 <fieldset><legend>Wer spielt mit?</legend><div id="pls"><div class="pl" id="r0"><span>1</span><input id="n0" maxlength="16" aria-label="Name von Spieler 1" placeholder="Name" autocomplete="off"><button type="button" data-rm="0" aria-label="Spieler 1 entfernen">×</button></div><div class="pl" id="r1"><span>2</span><input id="n1" maxlength="16" aria-label="Name von Spieler 2" placeholder="Name" autocomplete="off"><button type="button" data-rm="1" aria-label="Spieler 2 entfernen">×</button></div><div class="pl" id="r2"><span>3</span><input id="n2" maxlength="16" aria-label="Name von Spieler 3" placeholder="Name" autocomplete="off"><button type="button" data-rm="2" aria-label="Spieler 3 entfernen">×</button></div><div class="pl" id="r3"><span>4</span><input id="n3" maxlength="16" aria-label="Name von Spieler 4" placeholder="Name" autocomplete="off"><button type="button" data-rm="3" aria-label="Spieler 4 entfernen">×</button></div></div><button type="button" id="addp">Spieler hinzufügen</button></fieldset>
+<div id="lbot"><label>Bot als Gegner<select id="bot"><option value="">Kein Bot</option><option value="0">Anfänger, wirft etwa 25 pro Aufnahme</option><option value="1">Hobbyspieler, etwa 40</option><option value="2">Vereinsspieler, etwa 60</option><option value="3">Profi, etwa 90</option></select></label><label id="lbn">Name des Bots<input id="bn" maxlength="16" placeholder="Bot" autocomplete="off"></label></div>
 <button id="go">Spiel starten</button><p id="warn">Das laufende Spiel wird dabei beendet.</p></form>
-<section id="stats" class="pane" hidden><div id="sc"></div><ul id="games"></ul><p id="sn"></p>
+<section id="stats" class="pane" hidden><div id="stt" hidden><button data-st="0">Unter uns</button><button data-st="1">Gegen Bot</button></div><div id="sc"></div><ul id="games"></ul><p id="sn"></p>
 <h3>Geräte verbinden</h3><div id="syoff"><p>So seht ihr dieselbe Statistik auf Handy und Tablet. Namen und Ergebnisse liegen dann zusätzlich online bei Google Firebase.</p>
 <button id="synew">Code erstellen</button><p>Hast du schon einen Code vom anderen Gerät?</p><form id="syf"><input id="syc" aria-label="Code vom anderen Gerät" placeholder="Code einfügen" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false"><button>Verbinden</button></form></div>
 <div id="syon" hidden><p>Gib diesen Code auf dem anderen Gerät ein. Wer ihn hat, sieht eure Statistik und kann sie ändern.</p><output id="syo"></output><div class="syb"><button id="sycp">Code kopieren</button><button id="syx">Trennen</button></div></div><p id="sys" role="status"></p></section>
@@ -186,7 +188,7 @@ const $=i=>document.getElementById(i),KEY='dart1';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const ORDER=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
 // S = gesamter Spielzustand. Der Punktestand wird immer aus den Wuerfen neu berechnet.
-let S={mode:'x01',say:true,draft:'',names:['Spieler 1','Spieler 2'],start:501,dbl:true,darts:[],wins:[0,0],first:0,view:0,big:false,easy:false,dset:'short',who:'normal',voice:'',rate:1,gid:'',saved:''};
+let S={mode:'x01',say:true,draft:'',names:['Spieler 1','Spieler 2'],start:501,dbl:true,darts:[],wins:[0,0],first:0,view:0,big:false,easy:false,dset:'short',who:'normal',voice:'',rate:1,gid:'',saved:'',bot:null};
 let mult=1;
 
 /* ---------- Spielregeln: X01 (301, 501, 701) ---------- */
@@ -308,11 +310,13 @@ const SAY={
 };
 const line=(k,n,v='')=>pick(...SAY[S.who][k]).replaceAll('{n}',n).replaceAll('{v}',v);
 function announceText(g){
-  if(g.win>=0){const solo=S.names.length===1,n=S.names[g.win];
+  if(g.win>=0){const solo=S.names.length===1,n=S.names[g.win];if(plain()&&S.bot?.i===g.win)return n+' gewinnt. Die nächste Runde holst du dir.';
     return plain()?solo?'Geschafft, '+n+'! Gut gemacht.':g.tie?'Unentschieden! Da müsst ihr wohl nochmal ran.':'Und das war es: '+n+' gewinnt! Glückwunsch.'
       :line(solo?'solo':g.tie?'tie':'win',n)}
   if(isX()&&g.turn.length)return sayStep(g);
-  return(!plain()&&g.ev&&!g.turn.length?line(g.ev.k,g.ev.n,g.ev.v)+' ':'')+mode().say(g);
+  const ev=!g.turn.length&&g.ev,own=S.bot&&ev&&S.darts.length===botN; // own: der Bot hat gerade geworfen
+  if(botOn(g))return!plain()&&ev&&!own?line(ev.k,ev.n,ev.v):''; // vor dem Bot nur der Spruch, keine Ansage
+  return(own?S.names[S.bot.i]+': '+(plain()?(ev.k==='bust'?'Überworfen':ev.v)+'.':line(ev.k,ev.n,ev.v))+' ':!plain()&&ev?line(ev.k,ev.n,ev.v)+' ':'')+mode().say(own?{...g,note:''}:g);
 }
 const spoken=([s,m])=>s===25?(m===2?'genau in die Mitte':'der Ring um die Mitte'):['','die ','Doppel ','Triple '][m]+s;
 // Ab 170 Rest zaehlt jede Zahl, die es als Feld gibt, als einzelner Wurf, angesagt wird erst wieder am Ende der Aufnahme
@@ -454,7 +458,7 @@ const RED='#e0283a',GRN='#0e8a4f';
 $('svg').innerHTML='<circle r="250" fill="#17130f" data-s="0" data-m="1"/>'+ORDER.map((s,i)=>RINGS.map(([a,b,m])=>
   `<path d="${seg(i,a,b)}" fill="${m===1?(i%2?'#f3e3bd':'#17130f'):(i%2?GRN:RED)}" stroke="#b9b3a6" stroke-width="1.2" data-s="${s}" data-m="${m}"/>`).join('')+
   `<text x="${(232*Math.sin(i*Math.PI/10)).toFixed(1)}" y="${(-232*Math.cos(i*Math.PI/10)).toFixed(1)}">${s}</text>`).join('')+
-  `<circle r="40" fill="${GRN}" stroke="#b9b3a6" data-s="25" data-m="1"/><circle r="19" fill="${RED}" stroke="#b9b3a6" data-s="25" data-m="2"/><g id="aim"></g>`;
+  `<circle r="40" fill="${GRN}" stroke="#b9b3a6" data-s="25" data-m="1"/><circle r="19" fill="${RED}" stroke="#b9b3a6" data-s="25" data-m="2"/><g id="aim"></g><g id="hits"></g>`;
 function aim(d,whole){
   if(!d)return $('aim').innerHTML='';
   if(whole&&d[0]!==25)return $('aim').innerHTML=`<path d="${seg(ORDER.indexOf(d[0]),40,214)}"/>`;
@@ -462,6 +466,36 @@ function aim(d,whole){
   $('aim').innerHTML=s===25?(m===2?'<circle r="19"/>':'<path fill-rule="evenodd" d="M-40 0A40 40 0 1 0 40 0A40 40 0 1 0 -40 0ZM-19 0A19 19 0 1 0 19 0A19 19 0 1 0 -19 0Z"/>')
     :`<path d="${m===1?seg(i,132,183):m===2?seg(i,183,214):seg(i,105,132)}"/>`;
 }
+
+/* ---------- Bot ----------
+   Er zielt auf das, was die App empfiehlt, und trifft mit Streuung (Standardabweichung in mm). S.bot={i,lv}: Platz und Staerke. */
+const LEVELS=[['Anfänger',40],['Hobbyspieler',21],['Vereinsspieler',13.5],['Profi',8]];
+const botOn=g=>!!S.bot&&g.win<0&&g.cur===S.bot.i;
+const toSvg=r=>{const A=[0,6.35,15.9,99,107,162,170,230],B=[0,19,40,105,132,183,214,250];if(r>=230)return 250;const i=A.findIndex(x=>x>r);return B[i-1]+(r-A[i-1])/(A[i]-A[i-1])*(B[i]-B[i-1])};
+function botDart(g){ // liefert [Feld, Ring, x, y]
+  const lv=S.bot.lv,easy=S.easy;let d;try{S.easy=lv<1;d=mode().advise(g).plan[0]||[20,1]}finally{S.easy=easy}
+  const [s,m]=d,a=s===25?0:ORDER.indexOf(s)*Math.PI/10,R=s===25?(m===2?0:11):m===3?103:m===2?166:134;
+  const f=LEVELS[lv][1]*Math.sqrt(-2*Math.log(1-Math.random())),w=Math.random()*2*Math.PI,x=R*Math.sin(a)+f*Math.cos(w),y=R*Math.cos(a)+f*Math.sin(w);
+  return[...where(x,y),x,y];
+}
+let botT=0,botPts=[],botN=-1; // botPts: Treffer auf der Scheibe, solange noch kein Mensch geworfen hat (botN Wuerfe)
+function drawHits(){if(S.darts.length!==botN)botPts=[];$('hits').innerHTML=botPts.map(([x,y])=>{const r=Math.hypot(x,y)||1,k=toSvg(r)/r;return`<circle cx="${(x*k).toFixed(1)}" cy="${(-y*k).toFixed(1)}" r="8"/>`}).join('')}
+function botWake(g,ms){if(!botOn(g))return clearTimeout(botT),botT=0;if(!botT)botT=setTimeout(botStep,ms)}
+async function botStep(){
+  botT=0;let g=play();if(!botOn(g))return;
+  if(talking||reading||$('set').open||document.hidden||synth?.speaking||ear&&!ear.open)return botWake(g,250); // erst ausreden lassen
+  if(ear){const n=S.darts.length;await freeMic();g=play();if(!botOn(g))return;if(n!==S.darts.length)return botWake(g,500)}
+  const [s,m,x,y]=botDart(g);if(!g.turn.length||botN!==S.darts.length)botPts=[];
+  botPts.push([x,y]);S.darts.push([s,m]);botN=S.darts.length;tapped=0;draw();
+  g=play();if(!botOn(g))$('heard').textContent='';if(g.win>=0||!g.turn.length&&!botOn(g))announce(g);
+}
+// "Zurueck" nimmt zuerst weg, was der Bot danach geworfen hat. false: es gab nur Wuerfe vom Bot
+function dropBot(){
+  if(!S.bot)return true;const all=[...S.darts];
+  while(S.darts.length){const d=S.darts.pop();if(play().cur!==S.bot.i){S.darts.push(d);return true}}
+  S.darts=all;return false;
+}
+const botBusy=()=>{if(!botOn(play()))return false;$('heard').textContent=S.names[S.bot.i]+' ist gerade dran.';return true};
 
 /* ---------- Anzeige ---------- */
 const endText=g=>S.names.length===1?'Geschafft, '+S.names[0]+'!':g.tie?'Unentschieden!':S.names[g.win]+' gewinnt!';
@@ -476,14 +510,15 @@ function draw(){
     h=`<h2>${esc(endText(g))}</h2><p>${mode().done(me)}</p><p><button class="go" id="again">Nächste Runde</button></p>`;
   }else{
     const a=mode().advise(g);plan=a.plan;whole=a.whole;
-    h=`<p>${g.note?esc(g.note)+' ':''}${esc(S.names[g.cur])}, ziel auf:</p><h2>${long(plan[0])}</h2><p class="hint">${a.text}</p>`;
+    if(botOn(g)){plan=[];h=`<p>${g.note?esc(g.note)+' ':''}${esc(S.names[g.cur])} wirft:</p><h2>${g.turn.length?long(g.turn.at(-1)):'…'}</h2><p class="hint">Stärke: ${LEVELS[S.bot.lv][0]}</p>`}
+    else h=`<p>${g.note?esc(g.note)+' ':''}${esc(S.names[g.cur])}, ziel auf:</p><h2>${long(plan[0])}</h2><p class="hint">${a.text}</p>`;
   }
   if(cricket())$('marks').innerHTML=marksTable(g);
   drawFix();
   $('tip').innerHTML=h;
   $('slots').innerHTML=[0,1,2].map(i=>{const d=g.turn[i],q=plan[i-g.turn.length];
     return`<div class="s ${d?(g.hits&&!g.hits[i]?'done miss':'done'):q&&i===g.turn.length?'next':''}">${d?short(d):q?short(q):''}</div>`}).join('')+`<button id="undo"${S.darts.length?'':' disabled'}>Zurück</button>`;
-  aim(plan[0],whole);$('quick').hidden=isX()||g.win>=0;$('yes').hidden=cricket();$('rest').hidden=!cricket();
+  aim(plan[0],whole);drawHits();$('quick').hidden=isX()||g.win>=0;$('yes').hidden=cricket();$('rest').hidden=!cricket();
   $('svg').toggleAttribute('hidden',!!S.view&&!S.big);$('keys').hidden=!S.view||S.big;
   $('t0').setAttribute('aria-pressed',!S.view);$('t1').setAttribute('aria-pressed',!!S.view);
   $('keys').innerHTML='<div id="mult"'+(clock()?' hidden':'')+'>'+['Einfach','Doppel','Triple'].map((t,i)=>`<button data-x="${i+1}" aria-pressed="${mult===i+1}">${t}</button>`).join('')+'</div>'+
@@ -493,7 +528,7 @@ function draw(){
   document.body.classList.toggle('bigv',!!S.big);$('bigb').textContent=S.big?'Normale Anzeige':'Große Anzeige';
   $('easy').setAttribute('aria-checked',!!S.easy);$('warn').hidden=!S.darts.length||g.win>=0;
   $('voicel').hidden=$('von').hidden=!tts;$('ksl').hidden=!!tts;
-  syncGame(g);party(g);
+  syncGame(g);party(g);botWake(g,g.turn.length?1000:900);
   $('txt').placeholder=isX()?'113':cricket()?'Triple 20, 19, daneben':'2 Treffer';
   $('say').hidden=!S.view;
   try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
@@ -507,7 +542,7 @@ function party(g){
     $('winh').textContent=endText(g);$('wind').textContent=mode().done(g.P[g.cur]);
     $('wins').innerHTML=S.names.length>1?S.names.map((n,i)=>`<li><span>${esc(n)}</span><strong>${(c=>c+(c===1?' Sieg':' Siege'))(S.wins[i]+(g.win===i&&!g.tie?1:0))}</strong></li>`).join(''):'';
     if(!$('win').open)$('win').showModal();$('win').scrollTop=0;
-    if(o&&!g.tie)confetti($('win'),160);
+    if(o&&!g.tie&&g.win!==S.bot?.i)confetti($('win'),160);
   }
   if(max&&o&&o.id===S.gid&&was.n>=o.n&&(was.n>o.n||!o.max)){
     clearTimeout(maxT);$('max').hidden=true;void $('max').offsetWidth;$('max').hidden=false;confetti(document.body,90);maxT=setTimeout(()=>$('max').hidden=true,2400);
@@ -549,12 +584,12 @@ $('fix').addEventListener('click',e=>{
 function hit(e){
   const x=e.target.closest('[data-x]'),b=e.target.closest('[data-s]');
   if(x){mult=+x.dataset.x;draw();$('mult').children[mult-1].focus();return}
-  if(!b)return;
+  if(!b||botBusy())return;
   const d=[+b.dataset.s,+(b.dataset.m||mult)];mult=1;$('heard').textContent='';if(play().win<0)tapped=S.darts.length+1;throwDart(...d);
 }
-$('yes').onclick=()=>{const g=play();$('heard').textContent='';if(g.win<0)throwDart(...mode().target(g))};
-$('rest').onclick=()=>{$('heard').textContent='';while(!throwDart(0,1));};
-$('no').onclick=()=>{$('heard').textContent='';throwDart(0,1)};
+$('yes').onclick=()=>{if(botBusy())return;const g=play();$('heard').textContent='';if(g.win<0)throwDart(...mode().target(g))};
+$('rest').onclick=()=>{if(botBusy())return;$('heard').textContent='';while(!throwDart(0,1));};
+$('no').onclick=()=>{if(botBusy())return;$('heard').textContent='';throwDart(0,1)};
 function throwDart(s,m){
   // true, wenn die Aufnahme damit vorbei ist
   if(play().win>=0)return true;
@@ -582,7 +617,7 @@ function syncGame(g){
   if(!S.gid)S.gid=newId();
   if(g.win>=0&&S.saved!==S.gid){
     S.saved=S.gid;
-    put(S.gid,{at:Date.now(),mode:S.mode,start:S.start,dbl:!!S.dbl,names:[...S.names],win:g.tie?-1:g.win,p:g.P.map(p=>({cnt:p.cnt,mk:p.tot??0,h:p.h??0,d:p.d??{},pts:p.pts??0,hi:p.hi??0,fin:p.fin??0,t:p.t??0}))});
+    put(S.gid,{at:Date.now(),mode:S.mode,start:S.start,dbl:!!S.dbl,names:[...S.names],win:g.tie?-1:g.win,...(S.bot?{bot:{...S.bot}}:{}),p:g.P.map(p=>({cnt:p.cnt,mk:p.tot??0,h:p.h??0,d:p.d??{},pts:p.pts??0,hi:p.hi??0,fin:p.fin??0,t:p.t??0}))});
   }else if(g.win<0&&S.saved===S.gid){S.saved='';put(S.gid,null)} // Sieg zurueckgenommen
 }
 /* Abgleich zwischen Geraeten ueber Firebase (Firestore). Der Code ist der Schluessel: runden/<Code>/spiele/<id>
@@ -655,13 +690,19 @@ async function openStats(){
   flush();
 }
 const de=(x,n=1)=>x.toFixed(n).replace('.',','),num=x=>Number(x)||0;
+let statBot=false;
+$('stt').onclick=e=>{if(e.target.dataset.st){statBot=e.target.dataset.st==='1';ask='';showStats()}};
 function showStats(){
   const all=new Map(SAVED);for(const id in PEND)PEND[id]?all.set(id,PEND[id]):all.delete(id);
-  const G=[...all].filter(([,g])=>Array.isArray(g?.names)&&Array.isArray(g.p)).sort((a,b)=>num(b[1].at)-num(a[1].at)),A=new Map();
-  for(const [,g] of G)g.names.forEach((n,i)=>{
+  const every=[...all].filter(([,g])=>Array.isArray(g?.names)&&Array.isArray(g.p)).sort((a,b)=>num(b[1].at)-num(a[1].at)),A=new Map();
+  // Spiele gegen den Bot laufen in einer eigenen Statistik
+  if(!every.some(([,g])=>g.bot))statBot=false;$('stt').hidden=!every.some(([,g])=>g.bot);document.querySelectorAll('[data-st]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.st==='1')===statBot));
+  const G=every.filter(([,g])=>!!g.bot===statBot);
+  for(const [,g] of G)g.names.forEach((n,i)=>{if(g.bot&&num(g.bot.i)===i)return;
     const k=String(n).trim().toLowerCase(),p=g.p[i]||{},cnt=num(p.cnt),won=g.win===i;
-    if(!A.has(k))A.set(k,{n,vs:0,w:0,x:0,pts:0,cnt:0,best:0,hi:0,fin:0,c:0,t:0,ccnt:0,min:0,k:0,mk:0,kcnt:0,kbest:0,dr:0,dh:0,dcnt:0,dbest:0,d5h:0,d5:0,d:{}});
+    if(!A.has(k))A.set(k,{n,vs:0,w:0,x:0,pts:0,cnt:0,best:0,hi:0,fin:0,c:0,t:0,ccnt:0,min:0,k:0,mk:0,kcnt:0,kbest:0,dr:0,dh:0,dcnt:0,dbest:0,d5h:0,d5:0,d:{},b:{}});
     const a=A.get(k);if(g.names.length>1){a.vs++;if(won)a.w++}
+    if(g.bot){const e=a.b[num(g.bot.lv)]??=[0,0];e[1]++;if(won)e[0]++}
     if(g.mode==='clock'){a.c++;a.t+=num(p.t);a.ccnt+=cnt;if(won&&(!a.min||cnt<a.min))a.min=cnt}
     else if(g.mode==='cricket'){a.k++;a.mk+=num(p.mk);a.kcnt+=cnt;if(cnt)a.kbest=Math.max(a.kbest,num(p.mk)/cnt*3)}
     else if(g.mode==='doubles'){ // G ist nach Datum sortiert, neueste zuerst
@@ -674,14 +715,15 @@ function showStats(){
   const row=(a,b)=>`<dt>${a}</dt><dd>${b}</dd>`;
   $('sc').innerHTML=[...A.values()].sort((a,b)=>b.w-a.w).map(a=>`<div class="sp"><h2>${esc(a.n)}</h2>`+
     (a.vs?`${a.w} von ${a.vs} Runden gewonnen<div class="bar"><i style="width:${a.w/a.vs*100}%"></i></div>`:'Bisher nur allein gespielt')+
+    (statBot?`<h3>Siege nach Stärke</h3><dl>${LEVELS.map(([n],i)=>a.b[i]?row(n,a.b[i][0]+' von '+a.b[i][1]):'').join('')}</dl>`:'')+
     (a.x?`<h3>301, 501 und 701</h3><dl>${row('Runden',a.x)+row('Schnitt pro Aufnahme',a.cnt?de(a.pts/a.cnt*3):'–')+row('Bester Schnitt einer Runde',de(a.best))+row('Höchste Aufnahme',a.hi)+row('Höchstes Finish',a.fin||'–')}</dl>`:'')+
     (a.c?`<h3>Rund um die Uhr</h3><dl>${row('Runden',a.c)+row('Trefferquote',a.ccnt?de(a.t/a.ccnt*100,0)+' %':'–')+row('Schnellster Sieg',a.min?a.min+' Darts':'–')}</dl>`:'')+
     (a.k?`<h3>Cricket</h3><dl>${row('Runden',a.k)+row('Treffer pro Aufnahme',a.kcnt?de(a.mk/a.kcnt*3):'–')+row('Beste Runde',de(a.kbest))}</dl>`:'')+
     (a.dr?`<h3>Doppeltraining</h3><dl>${row('Runden',a.dr)+row('Trefferquote',quote(a.dh,a.dcnt))+(a.dr>5?row('Letzte 5 Runden',quote(a.d5h,a.d5)):'')+row('Beste Runde',quote(a.dbest,1))+fields(a)}</dl>`:'')+'</div>').join('');
   $('games').innerHTML=G.slice(0,10).map(([id,g])=>{
     const w=g.names[g.win]??g.names[0],o=g.names.filter((_,i)=>i!==Math.max(0,num(g.win)));
-    return`<li><span>${new Date(num(g.at)).toLocaleDateString('de-DE',{day:'numeric',month:'numeric',year:'2-digit'})}, ${{clock:'Rund um die Uhr',cricket:'Cricket',doubles:'Doppeltraining'}[g.mode]||num(g.start)}: ${esc(w)} ${o.length?(num(g.win)<0?'unentschieden gegen ':'gewinnt gegen ')+esc(o.join(', ')):'allein'}</span><button data-del="${esc(id)}">${ask===id?'Wirklich löschen?':'Löschen'}</button></li>`}).join('');
-  $('sn').textContent=(G.length?(G.length>10?'Die Liste zeigt die letzten 10 Runden, gerechnet wird mit allen. ':''):'Noch keine Runde beendet. Sobald jemand gewinnt, erscheint hier eure Statistik. ')+
+    return`<li><span>${new Date(num(g.at)).toLocaleDateString('de-DE',{day:'numeric',month:'numeric',year:'2-digit'})}, ${{clock:'Rund um die Uhr',cricket:'Cricket',doubles:'Doppeltraining'}[g.mode]||num(g.start)}: ${esc(w)} ${o.length?(num(g.win)<0?'unentschieden gegen ':'gewinnt gegen ')+esc(o.join(', ')):'allein'}${g.bot&&LEVELS[num(g.bot.lv)]?' ('+LEVELS[num(g.bot.lv)][0]+')':''}</span><button data-del="${esc(id)}">${ask===id?'Wirklich löschen?':'Löschen'}</button></li>`}).join('');
+  $('sn').textContent=(!G.length&&every.length?'Hier gibt es noch keine beendete Runde. ':G.length?(G.length>10?'Die Liste zeigt die letzten 10 Runden, gerechnet wird mit allen. ':''):'Noch keine Runde beendet. Sobald jemand gewinnt, erscheint hier eure Statistik. ')+
     (dbState==='none'?(SY.code?'':'Hier wird nur auf diesem Gerät gespeichert.'):dbState==='error'?'Der Speicher ist gerade nicht erreichbar, neue Runden werden auf diesem Gerät gemerkt und beim nächsten Öffnen nachgetragen.':dbState==='wait'?'Gespeicherte Runden werden geladen …':'');
 }
 $('games').addEventListener('click',e=>{const id=e.target.dataset.del;if(!id)return;
@@ -703,7 +745,8 @@ async function speakOut(g,text){
   const no=turnNo;await freeMic();if(no!==turnNo)return; // erst sprechen, wenn das Mikrofon wirklich zu ist
   if(!S.say&&!owned)return;
   if(owned&&!soundOn)return;
-  talking++;let mute='';try{if(micUsed&&sound('playback'))await nap(250);if(no!==turnNo)return;mute=await speakText(text||announceText(g))}finally{talking--}
+  text||=announceText(g);if(!text)return;
+  talking++;let mute='';try{if(micUsed&&sound('playback'))await nap(250);if(no!==turnNo)return;mute=await speakText(text)}finally{talking--}
   if(fromCut&&mute&&no+1===turnNo){ // frisch geoeffnete Seite: das iPhone spricht erst nach einem Tipp
     fromCut=false;$('heard').textContent+='. Tippe irgendwohin, dann hörst du die Ansage.';
     addEventListener('click',e=>{if(!e.target.closest('button,a,input,select,svg'))speakOut(play())},{once:true})}
@@ -996,15 +1039,17 @@ function noteHear(text){ // nur auf diesem Geraet, fuer die Fehlersuche
 }
 function showHear(){$('hl').value=HEAR.length?HEAR.map(([m,a,b])=>'['+m+'] „'+a+'“ → '+b).reverse().join('\n'):'Noch nichts eingesprochen.'}
 let pend='',marks=[]; // marks: welche Wuerfe zusammen angesagt wurden, "zurueck" nimmt sie auch zusammen weg
-function undoSaid(){while(marks.length&&marks.at(-1)[1]>S.darts.length)marks.pop();const m=marks.at(-1);if(m&&m[1]===S.darts.length){S.darts.length=m[0];marks.pop()}else S.darts.pop()}
+function undoSaid(){if(!dropBot())return;while(marks.length&&marks.at(-1)[1]>S.darts.length)marks.pop();const m=marks.at(-1);if(m&&m[1]===S.darts.length){S.darts.length=m[0];marks.pop()}else S.darts.pop()}
 function take(text){const n=S.darts.length,end=book1(text);if(S.darts.length>n)marks.push([n,S.darts.length]);return end}
 function book1(text){ // true, wenn die Aufnahme vorbei ist
   const full=(pend+' '+text).trim(),x=parse(full),msg=s=>$('heard').textContent=s;pend='';
+  if(botOn(play())&&!x.undo){msg(S.names[S.bot.i]+' ist gerade dran.');return true}
   if(x.err){msg('Gehört: „'+full+'“. '+x.err);return false}
   if(!x.darts.length&&!x.undo&&x.total===null&&!x.fill){pend=x.pend;msg(pend?'Gehört: „'+full+'“ …':'Nicht verstanden: „'+full+'“');return false}
   for(let i=0;i<x.undo;i++)undoSaid();
   if(x.undo)draw();
   const g=play(),left=3-g.turn.length;
+  if((x.darts.length||x.fill||x.total!==null)&&botOn(g)){msg(S.names[g.cur]+' ist gerade dran.');return true}
   if((x.darts.length||x.fill||x.total!==null)&&g.win>=0){msg('Die Runde ist vorbei. Starte erst die nächste.');return true}
   if(x.total!==null){msg((x.undo?'Zurückgenommen. ':'')+'Eingetragen für '+S.names[g.cur]+': '+x.total+' Punkte');return throwDart('v',x.total)}
   if(x.fill)while(x.darts.length<left)x.darts.push([0,1]);
@@ -1083,7 +1128,7 @@ function words(open){
 const clean=t=>t.replace(/(^| )eintragen(?= |$)/g,' ').replace(/bulls?( \[unk\])? (eye|ei|ai|auge)(?![a-zäöü])/g,'bulls eye').replace(/\[unk\](?=\s+\S)/g,(_,i,s)=>/^\s+\[unk\]/.test(s.slice(i+5))?'':'unklar').replace(/\[unk\]/g,'').replace(/\s+/g,' ').trim();
 function book(text){
   pend='';const x=clean(text);if(!x){$('heard').textContent='Das habe ich nicht verstanden. Versuch es noch einmal.';return}
-  if(clock()||doubles()){ // Zahl verloren gegangen: nachfragen statt die Aufnahme offen zu lassen, sonst zaehlen die naechsten Treffer noch hier mit
+  if((clock()||doubles())&&!botOn(play())){ // Zahl verloren gegangen: nachfragen statt die Aufnahme offen zu lassen, sonst zaehlen die naechsten Treffer noch hier mit
     const y=parse(x),g=play();if(g.win<0&&!y.err&&!y.undo&&!y.fill&&y.darts.length&&y.darts.length<3-g.turn.length){
       $('heard').textContent='Gehört: „'+x+'“. Wie viele Treffer waren es insgesamt? Noch nichts eingetragen.';noteHear(x);speakOut(g,'Wie viele Treffer?');return}
   }
@@ -1125,7 +1170,7 @@ $('freeb').onclick=()=>{
   setFree(true,'Freihändig ist an. Sag zum Beispiel „'+sample1()+'“ oder „Eintragen zurück“.');
 };
 async function freeLoop(){
-  const run=freeRun,on=()=>free&&run===freeRun,calm=()=>!talking&&!reading&&!synth?.speaking&&!synth?.pending&&!$('set').open&&!document.hidden&&!ear&&!warm;
+  const run=freeRun,on=()=>free&&run===freeRun,calm=()=>!talking&&!reading&&!synth?.speaking&&!synth?.pending&&!$('set').open&&!document.hidden&&!ear&&!warm&&!botOn(play());
   let bad=0;
   while(on()){
     if(!calm()){await nap(150);continue}
@@ -1213,25 +1258,30 @@ async function voices(){
   use('tts').then(setupVoice);use('sample').then(s=>{sample=s;kiWait=false});
 }
 $('svg').addEventListener('click',hit);$('keys').addEventListener('click',hit);
-$('slots').addEventListener('click',e=>{if(e.target.id==='undo'){tapped=0;S.darts.pop();draw()}});
+$('slots').addEventListener('click',e=>{if(e.target.id==='undo'){hush();tapped=0;if(dropBot())S.darts.pop();draw()}});
 $('tip').addEventListener('click',e=>{if(e.target.id!=='again')return;
-  $('heard').textContent='';const w=play();if(!w.tie)S.wins[w.win]++;S.first=(S.first+1)%S.names.length;S.darts=[];S.gid=newId();draw()});
+  $('heard').textContent='';const w=play();if(!w.tie)S.wins[w.win]++;S.first=(S.first+1)%S.names.length;S.darts=[];botN=-1;S.gid=newId();draw()});
 // Die Knoepfe stehen ganz unten, Scheibe und Tasten oben: nach dem Umschalten dorthin springen
 $('t0').onclick=()=>{S.view=0;draw();scrollTo(0,0)};$('t1').onclick=()=>{S.view=1;draw();scrollTo(0,0)};
+let rows=1; // sichtbare Namensfelder
 const getMo=()=>document.querySelector('[name=mo]:checked')?.value||'501';
 $('f').addEventListener('submit',e=>{e.preventDefault();
-  const names=[0,1,2,3].map(i=>$('n'+i).value.trim()).filter(Boolean),v=getMo();if(!names.length)names.push('Spieler 1');
-  S={...S,names,mode:MODES[v]?v:'x01',dset:$('dset').value,start:+v||S.start,dbl:!!$('dbl').value,darts:[],wins:names.map(()=>0),first:0,gid:newId()};
-  memo={};tapped=0;talk=[];$('heard').textContent='';$('set').close();draw();scrollTo(0,0)});
-function modeUI(){const v=getMo();$('ldb').hidden=!!MODES[v];$('lds').hidden=v!=='doubles'}
+  const v=getMo(),lv=v==='doubles'?'':$('bot').value,names=[0,1,2,3].map(i=>$('n'+i).value.trim()).filter(Boolean).slice(0,lv?3:4);if(!names.length)names.push('Spieler 1');
+  if(lv)names.push($('bn').value.trim()||'Bot');
+  S={...S,names,mode:MODES[v]?v:'x01',dset:$('dset').value,start:+v||S.start,dbl:!!$('dbl').value,darts:[],wins:names.map(()=>0),first:0,gid:newId(),bot:lv?{i:names.length-1,lv:+lv}:null};
+  hush();memo={};tapped=0;botN=-1;talk=[];$('heard').textContent='';$('set').close();draw();scrollTo(0,0)});
+const botUI=()=>{const on=!$('lbot').hidden&&!!$('bot').value;$('lbn').hidden=!on;if(on&&rows>3){rows=3}rowUI()};
+$('bot').onchange=()=>{ // allein gegen den Bot: den leeren oder zweiten Platz gleich freimachen
+  if($('bot').value&&rows===2&&(!$('n1').value.trim()||/^Spieler 2$/.test($('n1').value.trim()))){$('n1').value='';rows=1}botUI()};
+function modeUI(){const v=getMo();$('lbot').hidden=v==='doubles';botUI();$('ldb').hidden=!!MODES[v];$('lds').hidden=v!=='doubles'}
 $('modes').onchange=modeUI;
-let rows=1; // sichtbare Namensfelder
-function rowUI(){[0,1,2,3].forEach(i=>$('r'+i).hidden=i>=rows);$('addp').hidden=rows>3;document.querySelectorAll('[data-rm]').forEach(b=>b.style.visibility=rows>1?'':'hidden')}
+function rowUI(){[0,1,2,3].forEach(i=>$('r'+i).hidden=i>=rows);$('addp').hidden=rows>($('bot').value&&!$('lbot').hidden?2:3);document.querySelectorAll('[data-rm]').forEach(b=>b.style.visibility=rows>1?'':'hidden')}
 $('addp').onclick=()=>{rows++;rowUI();$('n'+(rows-1)).focus()};
 $('pls').addEventListener('click',e=>{const k=e.target.dataset.rm;if(k===undefined)return;
   for(let i=+k;i<3;i++)$('n'+i).value=$('n'+(i+1)).value;$('n3').value='';rows--;rowUI()});
 function fillForm(){
-  [0,1,2,3].forEach(i=>$('n'+i).value=S.names[i]||'');rows=S.names.length;rowUI();
+  const N=S.names.filter((_,i)=>i!==S.bot?.i);$('bot').value=S.bot?String(S.bot.lv):'';$('bn').value=S.bot?S.names[S.bot.i]:'Bot';
+  [0,1,2,3].forEach(i=>$('n'+i).value=N[i]||'');rows=N.length;rowUI();
   const m=$('mo-'+(isX()?S.start:S.mode));if(m)m.checked=true;$('dset').value=S.dset;$('dbl').value=S.dbl?'1':'';modeUI();
 }
 const TITLE={f:'Neues Spiel',stats:'Statistik',hlp:'Spiel erklären',cfg:'Einstellungen'};
@@ -1253,7 +1303,7 @@ $('rsb').onclick=()=>{
   if(!S.darts.length){$('set').close();$('heard').textContent='Es ist noch kein Wurf eingetragen, ihr startet schon von vorn.';return}
   rstUI(true);$('rsn').focus()};
 $('rsn').onclick=()=>rstUI();
-$('rsy').onclick=()=>{freeMic();hush();clearTimeout(timer);pend='';S.darts=[];S.draft=seen=$('txt').value='';draw();$('set').close();$('heard').textContent='Zurückgesetzt. '+S.names[play().cur]+' fängt an.'};
+$('rsy').onclick=()=>{freeMic();hush();clearTimeout(timer);clearTimeout(botT);botT=0;botN=-1;pend='';S.darts=[];S.draft=seen=$('txt').value='';draw();$('set').close();$('heard').textContent='Zurückgesetzt. '+S.names[play().cur]+' fängt an.'};
 $('newb').onclick=()=>{fillForm();openSet('f')};
 $('gear').onclick=()=>{openSet('stats');syncSoon(0)};
 $('shut').onclick=()=>$('set').close();
