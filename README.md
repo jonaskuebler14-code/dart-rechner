@@ -13,4 +13,4 @@ Dart-Zähler für 301, 501, 701, Cricket, Rund um die Uhr und Doppeltraining, mi
 
 ## Spracheingabe
 
-Läuft mit Vosk direkt auf dem Gerät (`sprache/`), weil Apples Erkennung auf iPhones nach dem ersten Mal stumm bleibt. Erlaubte Wörter stehen in `words()` in `index.html`. `test/` ist eine Testseite für das Mikrofon.
+Läuft mit Vosk direkt auf dem Gerät (`sprache/`), weil Apples Erkennung auf iPhones nach dem ersten Mal stumm bleibt. Erlaubte Wörter stehen in `words()` in `index.html`.
