@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Dart-Rechner</title>
-<meta name="build" content="1798505784">
+<meta name="build" content="1798506195">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-title" content="Dart-Rechner">
 <meta name="theme-color" content="#b01c2e">
@@ -108,6 +108,12 @@ label{display:grid;gap:4px}input,select{width:100%;background:#fff;color:#17130f
 <button id="newb" aria-haspopup="dialog">Neues Spiel</button><button id="gear" aria-label="Menü: Statistik, Erklären und Einstellungen" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg><span>Menü</span></button></header>
 <main>
 <section id="players" aria-label="Spielstand"></section>
+<section id="board">
+<div id="tabs"><button id="t0">Scheibe</button><button id="t1">Tasten</button></div>
+<div id="fix" aria-live="polite"></div>
+<svg id="svg" viewBox="-252 -252 504 504" role="img" aria-label="Dartscheibe: Feld antippen, um den Wurf einzutragen. Per Tastatur bitte die Ansicht Tasten nutzen."></svg>
+<div id="keys" hidden></div>
+</section>
 <section><div id="marks" hidden></div><div id="tip" aria-live="polite"></div><div id="slots"></div>
 <div id="quick" hidden><button id="yes" class="go">Treffer</button><button id="no">Daneben</button><button id="rest">Rest daneben</button></div>
 <div id="voice">
@@ -116,12 +122,6 @@ label{display:grid;gap:4px}input,select{width:100%;background:#fff;color:#17130f
 <form id="say"><label for="txt">Oder hier eintippen</label><input id="txt" lang="de" autocorrect="off" autocapitalize="off" spellcheck="false" autocomplete="off" placeholder="20, Triple 19, daneben"><button>Eintragen</button></form>
 </div><p id="snh" hidden>Stimme einschalten: Tippe oben auf den Lautsprecher.</p><p id="heard" aria-live="polite"></p>
 <div id="opts"><button id="bigb">Große Anzeige</button></div>
-</section>
-<section id="board">
-<div id="tabs"><button id="t0">Scheibe</button><button id="t1">Tasten</button></div>
-<div id="fix" aria-live="polite"></div>
-<svg id="svg" viewBox="-252 -252 504 504" role="img" aria-label="Dartscheibe: Feld antippen, um den Wurf einzutragen. Per Tastatur bitte die Ansicht Tasten nutzen."></svg>
-<div id="keys" hidden></div>
 </section>
 </main>
 
