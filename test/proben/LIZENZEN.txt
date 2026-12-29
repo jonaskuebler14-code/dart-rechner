@@ -1,0 +1,5 @@
+Hörproben, erzeugt mit Piper-Stimmen (int8) aus https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models
+Kerstin: CC0, https://github.com/rhasspy/dataset-voice-kerstin
+Ramona, Eva, Karlsson: M-AILABS Speech Dataset, https://www.caito.de/2019/01/03/the-m-ailabs-speech-dataset/
+Pavoque: CC BY-NC-SA 4.0 (nur nicht kommerziell), https://github.com/marytts/pavoque-data , diese Hörproben stehen unter derselben Lizenz
+Thorsten (Stimmungen): CC0, https://github.com/thorstenMueller/Thorsten-Voice
