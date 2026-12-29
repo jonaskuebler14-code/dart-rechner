@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Dart-Rechner</title>
-<meta name="build" content="1798558119">
+<meta name="build" content="1798564833">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-title" content="Dart-Rechner">
 <meta name="theme-color" content="#b01c2e">
@@ -315,7 +315,7 @@ function announceText(g){
   return(!plain()&&g.ev&&!g.turn.length?line(g.ev.k,g.ev.n,g.ev.v)+' ':'')+mode().say(g);
 }
 const spoken=([s,m])=>s===25?(m===2?'genau in die Mitte':'der Ring um die Mitte'):['','die ','Doppel ','Triple '][m]+s;
-// Ab 170 Rest zaehlt jede Zahl, die es als Feld gibt, als einzelner Wurf, und nach jedem Wurf kommt eine kurze Ansage
+// Ab 170 Rest zaehlt jede Zahl, die es als Feld gibt, als einzelner Wurf, angesagt wird erst wieder am Ende der Aufnahme
 const FINISH=170,inFinish=g=>isX()&&g.win<0&&g.P[g.cur].score<=FINISH;
 function sayStep(g){
   const r=g.P[g.cur].score,n=3-g.turn.length,f=route(r,n),d=(f?f.d:adviseX01(g).plan).map(spoken).map(x=>x.replace('der Ring','den Ring'));
@@ -544,7 +544,7 @@ function drawFix(){
 $('fix').addEventListener('click',e=>{
   const f=+e.target.dataset.f,d=S.darts.at(-1);if(!f||!d||d[1]===f)return;
   hush();S.darts[S.darts.length-1]=[d[0],f];draw();
-  const g=play();if(g.win>=0||!g.turn.length||inFinish(g))announce(g);
+  const g=play();if(g.win>=0||!g.turn.length)announce(g);
 });
 function hit(e){
   const x=e.target.closest('[data-x]'),b=e.target.closest('[data-s]');
@@ -555,12 +555,12 @@ function hit(e){
 $('yes').onclick=()=>{const g=play();$('heard').textContent='';if(g.win<0)throwDart(...mode().target(g))};
 $('rest').onclick=()=>{$('heard').textContent='';while(!throwDart(0,1));};
 $('no').onclick=()=>{$('heard').textContent='';throwDart(0,1)};
-function throwDart(s,m,more){ // more: es folgen gleich noch Wuerfe
+function throwDart(s,m){
   // true, wenn die Aufnahme damit vorbei ist
   if(play().win>=0)return true;
   S.darts.push([s,m]);draw();
   const g=play(),end=g.win>=0||!g.turn.length;
-  if(end||!more&&inFinish(g))announce(g);
+  if(end)announce(g); // mitten in der Aufnahme nur anzeigen, sonst unterbricht die Ansage das Einsprechen
   return end;
 }
 
@@ -798,12 +798,15 @@ async function readOut(text,box){ // Vorlesen auf Knopfdruck, mit Rueckmeldung
 }
 $('kir').onclick=()=>readOut($('kia').textContent.slice(0,1900),$('kiv'));
 /* ---------- Stimme Karlsson: rechnet auf dem Geraet, ohne Server ---------- */
-const K={on:false,state:'off',w:null,n:0,src:[],memo:new Map(),slow:0,logs:0};try{K.on=localStorage.getItem('dart1v')==='karlsson'}catch(e){}
+const K={on:false,state:'off',w:null,n:0,src:[],memo:new Map(),slow:0,logs:0,jobs:[],busy:false,ms:35,again:0};try{K.on=localStorage.getItem('dart1v')==='karlsson'}catch(e){}
 const kNote=s=>$('kst').textContent=s;
 function kLog(s){HEAR.push(['Stimme','Karlsson',s]);HEAR=HEAR.slice(-30);try{localStorage.setItem('dart1h',JSON.stringify(HEAR))}catch(e){}showHear()}
-function kStop(){for(const s of K.src.splice(0))try{s.stop()}catch(e){}}
+function kDrop(){for(const j of K.jobs.splice(0)){K.memo.delete(j.key);j.ok(null)}} // abgebrochene Saetze nicht mehr ausrechnen
+function kStop(){kDrop();for(const s of K.src.splice(0))try{s.stop()}catch(e){}}
 function kAsk(o){return new Promise((ok,no)=>{const w=K.w,id=++K.n,h=e=>{if(e.data.id!==id)return;w.removeEventListener('message',h);e.data.error?no(Error(e.data.error)):ok(e.data)};w.addEventListener('message',h);w.postMessage({id,...o})})}
-function kFail(s){K.state='fail';kStop();K.w?.terminate();K.w=null;K.memo.clear();kLog(s);if(K.on)kNote('Karlsson geht gerade nicht, solange spricht die Apple-Stimme. Wähle ihn neu aus, um es noch einmal zu versuchen.')}
+function kFail(s){const was=K.state==='ready';K.state='fail';kStop();K.w?.terminate();K.w=null;K.memo.clear();K.busy=false;kLog(s);
+  if(was&&K.on&&K.again++<4){K.state='off';kNote('Karlsson startet neu, solange spricht die Apple-Stimme.');setTimeout(()=>{if(K.on)kLoad()},2000);return}
+  if(K.on)kNote('Karlsson geht gerade nicht, solange spricht die Apple-Stimme. Wähle ihn neu aus, um es noch einmal zu versuchen.')}
 async function kFile(){ // 18 MB, werden gemerkt und nur einmal geladen
   const u=new URL('stimme/karlsson.onnx',location.href).href,c=await window.caches?.open('stimme-1').catch(()=>null),old=await c?.match(u).catch(()=>null);
   if(old){const b=await old.arrayBuffer();if(b.byteLength>1.8e7)return b}
@@ -816,17 +819,24 @@ async function kLoad(){
   if(K.state==='load'||K.state==='ready')return;K.state='load';K.slow=0;kNote('Karlsson lädt …');const t=Date.now();
   try{
     while(earState==='load')await nap(300); // erst die Spracheingabe, sonst wird beides langsam
-    const m=await kFile();kNote('Karlsson macht sich bereit …');const w=K.w=new Worker('stimme/worker.js?v=2');
+    const m=await kFile();kNote('Karlsson macht sich bereit …');const w=K.w=new Worker('stimme/worker.js?v=3');
     const dead=new Promise((ok,no)=>{w.onerror=e=>{no(Error('Start '+(e.message||'')));if(K.w===w&&K.state==='ready')kFail('abgestürzt '+(e.message||''))}});dead.catch(()=>{});
     if(!await within(Promise.race([kAsk({model:m,max:129}).then(()=>kAsk({text:'Hallo.'})),dead]),60000,null))throw Error('Start dauert zu lange');
     K.state='ready';kNote('Karlsson ist bereit.');kLog('bereit nach '+((Date.now()-t)/1000).toFixed(1)+' s');
   }catch(e){kFail('Start: '+(e?.message||e))}
 }
+async function kPump(){ // ein Satz nach dem anderen
+  if(K.busy)return;const j=K.jobs.shift();if(!j)return;K.busy=true;const w=K.w;
+  try{
+    const x=await kAsk({text:j.key.slice(j.key.indexOf('|')+1).replace(/Triple/g,'Trippel').replace(/Cricket/g,'Krickett'),speed:j.speed}),d=x.pcm;
+    K.ms=K.ms*.6+.4*x.ms/j.len; // Rechenzeit pro Zeichen, je nach Geraet
+    let e=0,pk=0;for(const v of d){e+=v*v;pk=Math.max(pk,Math.abs(v))}const g=Math.min(.14/Math.sqrt(e/(d.length||1)||1),.95/(pk||1));j.ok(d.map(v=>v*g)); // alle Saetze gleich laut
+  }catch(e){K.memo.delete(j.key);j.ok(null)}
+  if(K.w===w){K.busy=false;kPump()}
+}
 function kPcm(s){
-  const speed=1/(S.rate||1),key=speed+s;let p=K.memo.get(key);
-  if(!p){p=kAsk({text:s.replace(/Triple/g,'Trippel').replace(/Cricket/g,'Krickett'),speed}).then(x=>{ // alle Saetze gleich laut
-      const d=x.pcm;let e=0,pk=0;for(const v of d){e+=v*v;pk=Math.max(pk,Math.abs(v))}const g=Math.min(.14/Math.sqrt(e/(d.length||1)||1),.95/(pk||1));return d.map(v=>v*g)}).catch(()=>null);
-    K.memo.set(key,p);if(K.memo.size>30)K.memo.delete(K.memo.keys().next().value)}
+  const speed=1/(S.rate||1),key=speed+'|'+s;let p=K.memo.get(key);
+  if(!p){p=new Promise(ok=>K.jobs.push({key,speed,len:s.length,ok}));K.memo.set(key,p);if(K.memo.size>30)K.memo.delete(K.memo.keys().next().value);kPump()}
   return p;
 }
 function kWake(){if(!tone||tone.state==='closed')openTone();else if(tone.state!=='running')tone.resume?.().catch(()=>{})}
@@ -834,23 +844,26 @@ addEventListener('click',()=>{if(K.on)kWake()},true); // das iPhone erlaubt Ton 
 // Liefert den Text zurueck, den Karlsson nicht sprechen konnte ('' = alles gesagt oder abgebrochen)
 async function kSpeak(text,no){
   if(K.state!=='ready'||!tone||tone.state==='closed')return text;
-  const t=Date.now(),parts=(text.match(/[^.!?\n]+[.!?]*\s*/g)||[text]).filter(s=>/[\p{L}\d]/u.test(s)).map(s=>s.trim()),pcm=parts.map(kPcm);
+  kDrop();const t=Date.now(),parts=(text.match(/[^.!?\n]+[.!?]*\s*/g)||[text]).filter(s=>/[\p{L}\d]/u.test(s)).map(s=>s.trim()),had=parts.map(s=>K.memo.has(1/(S.rate||1)+'|'+s)),pcm=parts.map(kPcm);
   try{
     try{if(synth?.speaking||synth?.pending)synth.cancel()}catch(e){}
     if(sound('playback'))await nap(250);
-    if(tone.state!=='running')await within(tone.resume(),1500);
+    if(tone.state!=='running'){await within(tone.resume().catch(()=>{}),1500);if(tone.state!=='running'){await nap(300);await within(tone.resume().catch(()=>{}),1500)}}
     if(no!==turnNo)return'';if(tone.state!=='running'){kLog('Ton '+tone.state);return text}
-    let end=0;const c=tone;
-    const wait=async till=>{let at=c.currentTime,seen=Date.now();while(c.currentTime<till){await nap(50);if(no!==turnNo)return true;if(c.currentTime!==at){at=c.currentTime;seen=Date.now()}else if(Date.now()-seen>1500)return false}return true};
+    let end=0,gap=0;const c=tone;
+    // So lange warten, dass zwischen den Saetzen kein Loch entsteht
+    const ahead=dur=>{let work=0,play=dur,need=0;for(let i=1;i<parts.length;i++){if(!had[i])work+=parts[i].length*K.ms/1000;need=Math.max(need,work-play);play+=parts[i].length*.065/(S.rate||1)}return Math.min(need,1.5)};
+    const wait=async till=>{let at=c.currentTime,seen=Date.now();while(c.currentTime<till){await nap(50);if(no!==turnNo)return true;if(c.currentTime!==at){at=c.currentTime;seen=Date.now()}else if(Date.now()-seen>3000)return false;else if(Date.now()-seen>500)c.resume().catch(()=>{})}return true}; // das iPhone haelt den Ton manchmal kurz an
     for(let i=0;i<parts.length;i++){
-      const d=await within(pcm[i],5000,null);if(no!==turnNo)return'';
+      const d=await within(pcm[i],i?8000:5000,null);if(no!==turnNo)return'';
       if(!d?.length){await wait(end);if(no!==turnNo)return'';K.memo.clear();if(++K.slow>1)kFail('zu langsam oder Fehler bei „'+parts[i]+'“');else kLog('übersprungen: „'+parts[i]+'“');return parts.slice(i).join(' ')}
       const b=c.createBuffer(1,d.length,16000),s=c.createBufferSource();b.copyToChannel(d,0);s.buffer=b;s.connect(c.destination);
-      const at=Math.max(c.currentTime+.03,end);s.start(at);end=at+b.duration;K.src.push(s);s.onended=()=>{const j=K.src.indexOf(s);if(j>=0)K.src.splice(j,1)};
+      const at=Math.max(c.currentTime+(i?.03:.05+ahead(b.duration)),end);if(i&&at>end+.25)gap+=at-end;s.start(at);end=at+b.duration;K.src.push(s);s.onended=()=>{const j=K.src.indexOf(s);if(j>=0)K.src.splice(j,1)};
       if(!i&&K.logs++<3)kLog('Start nach '+(Date.now()-t)+' ms');
     }
     if(!await wait(end)){kStop();kLog('Ton steht ('+c.state+')');return text}
-    if(no===turnNo)K.slow=0;return'';
+    if(gap)kLog('Lücke '+gap.toFixed(1)+' s, rechnet '+Math.round(K.ms)+' ms je Zeichen');
+    if(no===turnNo)K.slow=K.again=0;return'';
   }catch(e){kStop();kLog('Fehler '+(e?.message||e));return no===turnNo?text:''}
 }
 $('ks').value=K.on?'karlsson':'';
@@ -995,7 +1008,7 @@ function take(text){ // true, wenn die Aufnahme vorbei ist
   if(clock()){let t=g.P[g.cur].t;x.darts=x.darts.map(d=>{if(d==='H')d=GOALS[t]||[0,1];if(isHit(t,d))t++;return d})} // "Treffer" = aktuelles Ziel
   else if(doubles())x.darts=x.darts.map(d=>d==='H'?mode().target(g):d);
   msg((x.undo?'Zurückgenommen. ':'')+(x.darts.length?'Eingetragen für '+S.names[g.cur]+': '+x.darts.map(d=>!d[0]?'daneben':short(d)+(cricket()&&d[1]>1&&CF.includes(d[0])?' (zählt '+d[1]+')':'')).join(', '):''));
-  for(const [i,d] of x.darts.entries())if(throwDart(...d,i<x.darts.length-1)){pend='';return true}
+  for(const d of x.darts)if(throwDart(...d)){pend='';return true}
   return false;
 }
 let timer=0,quiet=0,seen='',poll=0,byText=false;

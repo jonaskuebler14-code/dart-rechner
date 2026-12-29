@@ -3,12 +3,16 @@ ort.env.wasm.numThreads=1;ort.env.wasm.wasmPaths=new URL('./',self.location.href
 let session=null,grenze=0; // grenze: hoechste Lautnummer, die die Stimme kennt
 let teile=null; // Programm und Sprachdaten nur einmal holen, nicht bei jedem Satz
 const holen=async f=>{const r=await fetch(new URL(f,self.location.href));if(!r.ok)throw Error(f+' '+r.status);return r.arrayBuffer()};
+let laute=null,mal=0,out=null,err=''; // einmal starten und behalten, sonst sammelt sich bei jedem Satz Speicher an
 async function ids(text){ // Text -> Nummern der Laute
   teile??=await Promise.all([holen('laute.wasm'),holen('laute.data')]);
-  let out=null,err='';
-  const m=await createPiperPhonemize({wasmBinary:teile[0],getPreloadedPackage:()=>teile[1],print:s=>{try{out=JSON.parse(s).phoneme_ids}catch(e){err+=s}},printErr:s=>{err+=s+' '},locateFile:f=>f});
-  try{m.callMain(['-l','de','--input',JSON.stringify([{text}]),'--espeak_data','/espeak-ng-data'])}catch(e){err+=e?.message||e}
-  if(!out)throw Error('Laute: '+err.slice(0,200));return out;
+  for(let v=0;v<2;v++){
+    if(!laute||mal++>=100){mal=1;laute=await createPiperPhonemize({wasmBinary:teile[0],getPreloadedPackage:()=>teile[1],print:s=>{try{out=JSON.parse(s).phoneme_ids}catch(e){err+=s}},printErr:s=>{err+=s+' '},locateFile:f=>f})}
+    out=null;err='';
+    try{laute.callMain(['-l','de','--input',JSON.stringify([{text}]),'--espeak_data','/espeak-ng-data'])}catch(e){err+=e?.message||e}
+    if(out)return out;laute=null; // frisch starten und noch einmal
+  }
+  throw Error('Laute: '+err.slice(0,200));
 }
 onmessage=async e=>{const {id,model,text,speed,max}=e.data;try{
   if(model){grenze=max||0;session=await ort.InferenceSession.create(model,{executionProviders:['wasm'],graphOptimizationLevel:'all'});postMessage({id,ready:true});return}
