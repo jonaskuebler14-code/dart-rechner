@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Dart-Rechner</title>
-<meta name="build" content="1798509675">
+<meta name="build" content="1798545431">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-title" content="Dart-Rechner">
 <meta name="theme-color" content="#b01c2e">
@@ -73,20 +73,24 @@ svg text{font:700 27px "Avenir Next Condensed","Arial Narrow",sans-serif;fill:#f
 dl{margin:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}dd{margin:0;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
 #games{list-style:none;padding:0;margin:12px 0}#games li{display:flex;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid #ffffff30;padding:6px 0}#games button{font-size:14px;flex:none}
 /* Grosse Anzeige: gleiche Elemente, nur gross */
-.bigv header,.bigv #board,.bigv #tabs,.bigv details,.bigv .hint,.bigv #ki,.bigv .p small,.bigv #say label,.bigv #opts button:not(#bigb):not(#freeb){display:none}
-.bigv main{min-height:100vh;min-height:100dvh;grid-template-rows:1fr auto;max-width:none;gap:14px 28px}
+.bigv header,.bigv #fix,.bigv #tabs,.bigv details,.bigv .hint,.bigv #ki,.bigv .p small,.bigv #say label,.bigv #opts button:not(#bigb):not(#freeb){display:none}
+.bigv main{min-height:100vh;min-height:100dvh;grid-template-rows:auto minmax(180px,1fr) auto;max-width:none;gap:12px 28px}
+.bigv #board{position:relative;min-height:180px}.bigv #svg{position:absolute;inset:0;width:100%;height:100%;max-width:none;margin:0}
 /* Grosse Anzeige: alle Felder gleich gross, das gelbe Dreieck zeigt, wer dran ist. Die Zahl richtet sich nach dem Feld (cqw, cqh) */
-.bigv #players{gap:10px;grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(84px,1fr)}
+.bigv #players{gap:10px;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:clamp(84px,17vh,260px)}.bigv #players:has(.p:nth-child(3)){grid-auto-rows:clamp(76px,12.5vh,180px)}.bigv.cricket #players{grid-auto-rows:clamp(76px,12.5vh,180px)}.bigv .p:only-child{grid-column:1/-1}
 .bigv .p{container-type:size;position:relative;display:grid;border-radius:16px;background:var(--deep);color:#fff}
 .bigv .pi{align-self:center;display:grid;justify-items:center;gap:2px;width:100%}
 .bigv .nm{font-size:24px;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.bigv .p .big{font-size:min(calc((100cqw - 72px) / var(--n) * 1.65),calc(100cqh - 72px),260px);line-height:.95}
+.bigv .p .big{font-size:min(calc((100cqw - 72px) / var(--n) * 1.65),calc(100cqh - 72px),320px);line-height:.95}
 .bigv .p small:first-of-type{display:block;font-size:16px;opacity:.85}
 .bigv .p:not(.on) .big,.bigv .p:not(.on) .nm{opacity:.62}
 .bigv .p.on::before{content:"";position:absolute;left:16px;top:50%;width:22px;height:34px;margin-top:-17px;background:var(--aim);clip-path:polygon(0 0,100% 50%,0 100%)}
-@container (max-height:159px){.bigv .pi{grid-template-columns:minmax(0,1fr) auto;align-items:center;padding-left:36px}.bigv .nm{justify-self:start}.bigv .p .big{font-size:min(calc(55cqw / var(--n) * 1.65),calc(100cqh - 4px),120px)}.bigv .p small:first-of-type{display:none}}
+@container (max-width:299px){.bigv .nm{font-size:18px;padding:0 26px}.bigv .p .big{font-size:min(calc(100cqw / var(--n) * 1.7),calc(100cqh - 32px),190px)}.bigv .p small:first-of-type{display:none}.bigv .p.on::before{left:12px;top:12px;width:14px;height:20px;margin:0}.bigv .pi{align-self:start;padding-top:8px;gap:0}}
+@container (max-height:159px) and (min-width:300px){.bigv .pi{grid-template-columns:minmax(0,1fr) auto;align-items:center;padding-left:36px}.bigv .nm{justify-self:start}.bigv .p .big{font-size:min(calc(55cqw / var(--n) * 1.65),calc(100cqh - 4px),120px)}.bigv .p small:first-of-type{display:none}}
 .bigv #tip{text-align:center}.bigv #tip p{font-size:20px}.bigv #tip h2{font-size:min(14vw,13vh)}
-@media(orientation:landscape){.bigv main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}.bigv main>section:last-child{align-self:center}.bigv #tip h2{font-size:min(7vw,16vh)}}
+@media(orientation:portrait){.bigv main{grid-template-columns:minmax(0,1fr)}.bigv #board{grid-area:auto}.bigv #tip h2{font-size:min(14vw,9vh)}}
+@media(orientation:landscape){.bigv main{grid-template-columns:minmax(0,1fr) minmax(0,min(56%,100vh - 24px));grid-template-rows:minmax(84px,1fr) auto}.bigv #board{grid-area:1/2/3/3}.bigv #players{grid-area:1/1;grid-auto-rows:minmax(76px,1fr)!important}.bigv main>section:last-child{grid-area:2/1}.bigv #tip h2{font-size:min(6vw,13vh)}}
+@media(orientation:landscape) and (min-height:600px){.bigv #players{grid-template-columns:minmax(0,1fr)}}
 [hidden]{display:none!important}
 summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
 dialog{border:0;padding:0;color:#fff;background:var(--bg);width:min(100%,480px);max-width:none;max-height:none;height:100%;margin:0 0 0 auto;overflow-y:auto;overscroll-behavior:contain}
@@ -461,7 +465,7 @@ function draw(){
   $('slots').innerHTML=[0,1,2].map(i=>{const d=g.turn[i],q=plan[i-g.turn.length];
     return`<div class="s ${d?(g.hits&&!g.hits[i]?'done miss':'done'):q&&i===g.turn.length?'next':''}">${d?short(d):q?short(q):''}</div>`}).join('')+`<button id="undo"${S.darts.length?'':' disabled'}>Zurück</button>`;
   aim(plan[0],whole);$('quick').hidden=isX()||g.win>=0;$('yes').hidden=cricket();$('rest').hidden=!cricket();
-  $('svg').toggleAttribute('hidden',!!S.view);$('keys').hidden=!S.view;
+  $('svg').toggleAttribute('hidden',!!S.view&&!S.big);$('keys').hidden=!S.view||S.big;
   $('t0').setAttribute('aria-pressed',!S.view);$('t1').setAttribute('aria-pressed',!!S.view);
   $('keys').innerHTML='<div id="mult"'+(clock()?' hidden':'')+'>'+['Einfach','Doppel','Triple'].map((t,i)=>`<button data-x="${i+1}" aria-pressed="${mult===i+1}">${t}</button>`).join('')+'</div>'+
     (cricket()?CF.slice(0,6):Array.from({length:20},(_,i)=>i+1)).map(n=>`<button data-s="${n}">${n}</button>`).join('')+
