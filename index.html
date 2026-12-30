@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Dart-Rechner</title>
-<meta name="build" content="1798639396">
+<meta name="build" content="1798639661">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-title" content="Dart-Rechner">
 <meta name="theme-color" content="#b01c2e">
@@ -30,6 +30,7 @@ body:not(.bigv) .p.on .nm::before{content:"";display:inline-block;width:14px;hei
 .p .big{font-size:52px;display:block}
 .p small{font-size:14px;display:block}
 .nm{font-weight:600;overflow-wrap:anywhere}
+.now{color:var(--aim)}
 .av{display:block;font-size:17px;font-variant-numeric:tabular-nums;margin:2px 0 4px}.av b{font-size:22px}.av s{text-decoration:none}.av i{font-style:normal;opacity:.75;margin-left:8px;white-space:nowrap}
 .du .dl{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;font-size:18px;overflow-wrap:anywhere}.du .dl span:last-child{text-align:right}.du p{margin:6px 0 0}.du .dl strong{font-size:34px;font-variant-numeric:tabular-nums}
 #recs{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:18px}#recs:empty{display:none}#recs li{background:var(--aim);color:#17130f;border-radius:10px;padding:8px 16px;font-weight:600;overflow-wrap:anywhere}
@@ -168,6 +169,7 @@ label{display:grid;gap:4px}input,select{width:100%;background:#fff;color:#17130f
 <label id="ldb">Letzter Wurf<select id="dbl"><option value="1">muss ein Doppel sein</option><option value="">beliebiges Feld (leichter)</option><option value="p">je Spieler verschieden</option></select></label><fieldset id="ldp"><legend>Wer muss mit Doppel ausmachen?</legend></fieldset>
 <fieldset><legend>Wer spielt mit?</legend><div id="pls"><div class="pl" id="r0"><span>1</span><input id="n0" maxlength="16" aria-label="Name von Spieler 1" placeholder="Name" autocomplete="off"><button type="button" data-rm="0" aria-label="Spieler 1 entfernen">×</button></div><div class="pl" id="r1"><span>2</span><input id="n1" maxlength="16" aria-label="Name von Spieler 2" placeholder="Name" autocomplete="off"><button type="button" data-rm="1" aria-label="Spieler 2 entfernen">×</button></div><div class="pl" id="r2"><span>3</span><input id="n2" maxlength="16" aria-label="Name von Spieler 3" placeholder="Name" autocomplete="off"><button type="button" data-rm="2" aria-label="Spieler 3 entfernen">×</button></div><div class="pl" id="r3"><span>4</span><input id="n3" maxlength="16" aria-label="Name von Spieler 4" placeholder="Name" autocomplete="off"><button type="button" data-rm="3" aria-label="Spieler 4 entfernen">×</button></div></div><p id="kq" role="alert" hidden>Killer geht erst ab zwei Spielern. Trag noch einen Namen ein oder wähle unten einen Bot.</p><button type="button" id="addp">Spieler hinzufügen</button></fieldset>
 <div id="lbot"><label>Bot als Gegner<select id="bot"><option value="">Kein Bot</option><option value="0">Anfänger, wirft etwa 25 pro Aufnahme</option><option value="1">Hobbyspieler, etwa 40</option><option value="2">Vereinsspieler, etwa 60</option><option value="3">Profi, etwa 90</option><option value="4">Passt sich an, so stark wie ihr zuletzt</option></select></label><label id="lbn">Name des Bots<input id="bn" maxlength="16" placeholder="Bot" autocomplete="off"></label><label id="lbh">Der Bot startet bei<select id="hb"></select></label></div>
+<label id="ltm">Teams<select id="tm"><option value="">Jeder spielt für sich</option><option value="1">Spieler 1 und 2 gegen Spieler 3 und 4</option></select></label>
 <label id="lhc">Vorsprung<select id="hc1"><option value="">Alle starten gleich</option><option value="1">Jeder hat eine eigene Startzahl</option></select></label>
 <label id="lmt">Match<select id="mt"><option value="0">Kein Match, einzelne Runden</option><option value="2">Wer zuerst 2 Runden gewinnt</option><option value="3">Wer zuerst 3 Runden gewinnt</option><option value="5">Wer zuerst 5 Runden gewinnt</option></select></label>
 <button id="go">Spiel starten</button><p id="warn">Das laufende Spiel wird dabei beendet.</p></form>
@@ -200,7 +202,9 @@ const $=i=>document.getElementById(i),KEY='dart1';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const ORDER=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
 // S = gesamter Spielzustand. Der Punktestand wird immer aus den Wuerfen neu berechnet.
-let S={mode:'x01',say:true,draft:'',names:['Spieler 1','Spieler 2'],start:501,dbl:true,darts:[],wins:[0,0],first:0,view:0,big:false,easy:false,dset:'short',who:'normal',voice:'',rate:1,gid:'',saved:'',bot:null,match:0,kd:false,hc:null,dp:null,cut:true};
+let S={mode:'x01',say:true,draft:'',names:['Spieler 1','Spieler 2'],start:501,dbl:true,darts:[],wins:[0,0],first:0,view:0,big:false,easy:false,dset:'short',who:'normal',voice:'',rate:1,gid:'',saved:'',bot:null,match:0,kd:false,hc:null,dp:null,team:false,cut:true};
+// Teams 2 gegen 2 (nur 301, 501, 701): S.names steht in Wurfreihenfolge, Platz 0 und 2 gehoeren zusammen, 1 und 3 auch
+const mates=i=>S.team?[i,(i+2)%4]:[i],units=()=>S.team?[[0,2],[1,3]]:S.names.map((_,i)=>[i]),both=u=>[...u].sort().map(i=>S.names[i]).join(' und '),side=i=>S.team?'Team '+both(mates(i)):S.names[i];
 const startOf=i=>S.hc?.[i]||S.start; // mit Vorsprung hat jeder seine eigene Startzahl
 let mult=1;
 
@@ -208,15 +212,16 @@ let mult=1;
 // Muss dieser Spieler mit Doppel ausmachen? S.dp = Liste je Spieler, sonst gilt S.dbl fuer alle. DB = Regel fuer den, der gerade dran ist
 const needD=i=>S.dp?!!S.dp[i]:!!S.dbl;let DB=true;
 function playX01(){
-  const n=S.names.length,P=S.names.map((_,i)=>({score:startOf(i),pts:0,cnt:0,hi:0,fin:0,last:''}));
-  let cur=S.first%n,turn=[],from=S.start,win=-1,note='',ev=null;
+  const n=S.names.length,P=S.names.map((_,i)=>({score:startOf(i),pts:0,cnt:0,hi:0,fin:0,last:''})),rest=(i,v)=>mates(i).forEach(j=>P[j].score=v);
+  let cur=S.first%n,turn=[],from=S.start,win=-1,note='',ev=null,at=0;
   for(const [s,m] of S.darts){
     const p=P[cur],sum=s==='v',v=sum?m:s*m,r=p.score-v; // 'v' = ganze Aufnahme als Summe
     if(!turn.length){from=p.score;note=''}
     turn.push([s,m]);p.cnt+=sum?3:1;
     const bust=r<0||(needD(cur)&&(r===1||(r===0&&m!==2&&!sum)));
-    if(bust){p.pts-=from-p.score;p.score=from;p.last='überworfen';note=S.names[cur]+' hat sich überworfen, es bleibt bei '+from+'.'}
-    else{p.score=r;p.pts+=v;if(r===0){win=cur;p.fin=from;p.hi=Math.max(p.hi,from);break}}
+    if(bust){p.pts-=from-p.score;rest(cur,from);p.last='überworfen';note=S.names[cur]+' hat sich überworfen, es bleibt bei '+from+'.'}
+    else{rest(cur,r);p.pts+=v;p.at=++at;if(r===0){win=cur;p.fin=from;p.hi=Math.max(p.hi,from);break}}
+    if(bust)p.at=++at;
     if(bust||sum||turn.length===3){if(!bust){p.last=(from-r)+' Punkte';p.hi=Math.max(p.hi,from-r)}
       const w=from-r;ev={n:S.names[cur],v:w+(w===1?' Punkt':' Punkte'),k:bust?'bust':w===180?'max':w>=100?'top':w>=60?'good':w>=26?'ok':w?'low':'zero'};
       cur=(cur+1)%n;turn=[]}
@@ -326,7 +331,7 @@ const SAY={
 const line=(k,n,v='')=>pick(...SAY[S.who][k]).replaceAll('{n}',n).replaceAll('{v}',v);
 function announceText(g){return g.win>=0?(shang()&&g.P[g.win].sh?'Shanghai! ':'')+winText(g)+recSay(g):turnText(g)}
 function winText(g){
-  {const solo=S.names.length===1,n=S.names[g.win];const mw=matchWon(g),ms=matchSay(g);
+  {const solo=S.names.length===1,n=side(g.win);const mw=matchWon(g),ms=matchSay(g);
     if(plain()&&S.bot?.i===g.win&&!g.tie)return mw?n+' gewinnt das Match. Das nächste holst du dir.':n+' gewinnt. Die nächste Runde holst du dir.'+ms;
     if(mw)return plain()?'Und das war es: '+n+' gewinnt das Match! Glückwunsch.':line('win',n)+' Das Match geht an '+n+'.';
     return plain()?solo?'Geschafft, '+n+'! Gut gemacht.':g.tie?'Unentschieden! Da müsst ihr wohl nochmal ran.':'Und das war es: '+n+' gewinnt! Glückwunsch.'+ms
@@ -355,7 +360,7 @@ function sayStep(g){
 }
 function sayX01(g){
   const n=S.names[g.cur],r=g.P[g.cur].score,f=route(r,3),w=f?.d.map(spoken);
-  const rest=r===startOf(g.cur)?pick(n+', du fängst an mit '+r+'.',n+', du startest bei '+r+'.'):pick(n+', du hast noch '+r+'.',n+' ist dran, noch '+r+' Punkte.','Jetzt '+n+'. Es sind noch '+r+'.');
+  const rest=r===startOf(g.cur)?pick(n+', du fängst an mit '+r+'.',n+', du startest bei '+r+'.'):pick(n+(S.team?', ihr habt noch ':', du hast noch ')+r+'.',n+' ist dran, noch '+r+' Punkte.','Jetzt '+n+'. Es sind noch '+r+'.');
   const way=!w?'':w.length===1?' '+pick('Mit einem Wurf kannst du gewinnen: ','Ein Dart reicht dir: ')+w[0]+'.'
     :w.length===2?' Erst '+w[0]+', und dann '+w[1]+' zum Sieg.':' Du kannst ausmachen: erst '+w[0]+', dann '+w[1]+', und zum Schluss '+w[2]+'.';
   return(g.note&&plain()?'Oh, überworfen, das zählt leider nicht. ':'')+rest+way;
@@ -544,8 +549,8 @@ function sayShanghai(g){
 // Average dieser Runde, dahinter der uebliche aus den letzten 10 Runden
 function avgLine(p,i){const u=i===undefined||S.bot?.i===i?null:usual(S.names[i]);return`<span class="av"><s>Average </s><b>${p.cnt?de(p.pts/p.cnt*3):'–'}</b>${u===null?'':`<i>sonst ${de(u)}</i>`}</span>`}
 const MODES={
-  x01:{play:playX01,advise:g=>{DB=needD(g.cur);return adviseX01(g)},say:g=>{DB=needD(g.cur);return sayX01(g)},label:()=>(S.hc?'Vorsprung':S.start)+(S.dp?', Doppel nur für '+S.names.filter((_,i)=>S.dp[i]).join(', '):S.dbl?', Ende mit Doppel':', Ende beliebig'),
-    card:(p,i)=>[p.score,'',avgLine(p,i)],done:p=>'Mit '+p.cnt+' Darts auf 0.'},
+  x01:{play:playX01,advise:g=>{DB=needD(g.cur);return adviseX01(g)},say:g=>{DB=needD(g.cur);return sayX01(g)},label:()=>(S.team?'Teams, ':'')+(S.hc?'Vorsprung':S.start)+(S.dp?', Doppel nur für '+S.names.filter((_,i)=>S.dp[i]).join(', '):S.dbl?', Ende mit Doppel':', Ende beliebig'),
+    card:(p,i)=>[p.score,'',avgLine(p,i)],done:p=>'Mit '+(S.team?mates(play().win).reduce((a,i)=>a+play().P[i].cnt,0):p.cnt)+' Darts auf 0.'},
   clock:{play:playClock,advise:adviseClock,say:sayClock,label:()=>'Rund um die Uhr',
     card:p=>[p.t<GOALS.length?short(GOALS[p.t]):'Fertig',p.t+' von 22'],done:p=>'Alle 22 Felder mit '+p.cnt+' Darts.',
     target:g=>GOALS[g.P[g.cur].t]},
@@ -621,19 +626,23 @@ const botBusy=()=>{if(!botOn(play()))return false;$('heard').textContent=S.names
 
 /* ---------- Anzeige ---------- */
 /* Match: Wer zuerst S.match Runden gewinnt. S.wins zaehlt die fertigen Runden, won() auch die gerade beendete */
-const won=(g,i)=>S.wins[i]+(g.win===i&&!g.tie?1:0),inMatch=()=>S.match>0&&S.names.length>1;
+const won=(g,i)=>S.wins[i]+(g.win>=0&&mates(g.win).includes(i)&&!g.tie?1:0),inMatch=()=>S.match>0&&S.names.length>1;
 const matchWon=g=>inMatch()&&g.win>=0&&!g.tie&&won(g,g.win)>=S.match;
 function matchSay(g){ // Zwischenstand nach einer Runde
   if(!inMatch()||g.tie)return'';
-  const w=S.names.map((_,i)=>won(g,i)),a=Math.max(...w),n=S.names[g.win];
+  const w=S.names.map((_,i)=>won(g,i)),a=Math.max(...w),n=side(g.win);
   return S.names.length>2?` ${n} hat jetzt ${w[g.win]} von ${S.match} Siegen.`:w[0]===w[1]?` Im Match steht es ${a} zu ${a}.`:` Im Match steht es ${a} zu ${Math.min(...w)} für ${S.names[w.indexOf(a)]}.`;
 }
-const endText=g=>S.names.length===1?'Geschafft, '+S.names[0]+'!':g.tie?'Unentschieden!':S.names[g.win]+(matchWon(g)?' gewinnt das Match!':' gewinnt!');
+const endText=g=>S.names.length===1?'Geschafft, '+S.names[0]+'!':g.tie?'Unentschieden!':side(g.win)+(matchWon(g)?' gewinnt das Match!':' gewinnt!');
+const dots=(g,i)=>inMatch()?`<span class="mp" role="img" aria-label="${won(g,i)} von ${S.match} Runden">${Array.from({length:S.match},(_,k)=>k<won(g,i)?'<i class="y"></i>':'<i></i>').join('')}<b>${won(g,i)}</b></span>`:'';
+const teamCard=(g,wide)=>u=>{ // eine Karte je Team, der Name dessen, der gerade wirft, ist gelb
+  const on=u.includes(g.cur),Q=u.map(i=>g.P[i]),c=Q[0].cnt+Q[1].cnt,l=[...u].sort((a,b)=>(g.P[b].at||0)-(g.P[a].at||0))[0],av=p=>p.cnt?de(p.pts/p.cnt*3):'–';
+  return`<div class="p${on?' on':''}"${on?' aria-current="true"':''}><div class="pi"><span class="nm"><span>${u.map(i=>`<span class="${i===g.cur&&g.win<0?'now':''}">${esc(S.names[i])}</span>`).join(' &amp; ')}</span>${dots(g,u[0])}</span><span class="big" style="--n:${wide}">${Q[0].score}</span><span class="av"><s>Average </s><b>${c?de((Q[0].pts+Q[1].pts)/c*3):'–'}</b></span><small>${g.P[l].last?'Zuletzt: '+esc(S.names[l])+', '+g.P[l].last:'Erste Runde'}</small><small>${u.map(i=>esc(S.names[i])+' '+av(g.P[i])).join(', ')}${inMatch()?'':'<br>Siege '+won(g,u[0])}</small></div></div>`};
 function draw(){
   const g=play(),me=g.P[g.cur];
   $('mode').textContent=mode().label()+(inMatch()?', Match':'');
   const wide=Math.max(3,...g.P.map(p=>String(mode().card(p)[0]).length)); // gleiche Schriftgroesse fuer alle
-  $('players').innerHTML=S.names.map((n,i)=>{const p=g.P[i],[big,info,av='']=mode().card(p,i);return`<div class="p${i===g.cur?' on':''}"${i===g.cur?' aria-current="true"':''}><div class="pi"><span class="nm"><span>${esc(n)}</span>${inMatch()?`<span class="mp" role="img" aria-label="${won(g,i)} von ${S.match} Runden">${Array.from({length:S.match},(_,k)=>k<won(g,i)?'<i class="y"></i>':'<i></i>').join('')}<b>${won(g,i)}</b></span>`:''}</span><span class="big" style="--n:${wide}">${big}</span>${av}<small>${p.last?'Zuletzt: '+p.last:'Erste Runde'}</small><small>${[info,inMatch()?'':'Siege '+won(g,i)].filter(Boolean).join(', ')}</small></div></div>`}).join('');
+  $('players').innerHTML=S.team?units().map(teamCard(g,wide)).join(''):S.names.map((n,i)=>{const p=g.P[i],[big,info,av='']=mode().card(p,i);return`<div class="p${i===g.cur?' on':''}"${i===g.cur?' aria-current="true"':''}><div class="pi"><span class="nm"><span>${esc(n)}</span>${dots(g,i)}</span><span class="big" style="--n:${wide}">${big}</span>${av}<small>${p.last?'Zuletzt: '+p.last:'Erste Runde'}</small><small>${[info,inMatch()?'':'Siege '+won(g,i)].filter(Boolean).join(', ')}</small></div></div>`}).join('');
   $('marks').hidden=!cricket()&&!killer();document.body.classList.toggle('cricket',cricket()||killer());
   let plan=[],h,whole=false;
   if(g.win>=0){
@@ -671,7 +680,7 @@ function party(g){
   else if(!o||!o.win||o.id!==S.gid){
     $('winn').textContent=matchWon(g)?'Neues Match':'Nächste Runde';$('winh').textContent=endText(g);$('wind').textContent=mode().done(g.P[g.cur]);
     $('recs').innerHTML=newRecs(g).map(([n,t])=>`<li>Neuer Rekord für ${esc(n)}: ${t}</li>`).join('');
-    $('wins').innerHTML=S.names.length>1?S.names.map((n,i)=>`<li><span>${esc(n)}</span><strong>${(c=>c+(inMatch()?' von '+S.match:c===1?' Sieg':' Siege'))(won(g,i))}</strong></li>`).join(''):'';
+    $('wins').innerHTML=S.names.length>1?units().map(u=>[both(u),u[0]]).map(([n,i])=>`<li><span>${esc(n)}</span><strong>${(c=>c+(inMatch()?' von '+S.match:c===1?' Sieg':' Siege'))(won(g,i))}</strong></li>`).join(''):'';
     if(!$('win').open)$('win').showModal();$('win').scrollTop=0;
     if(o&&!g.tie&&g.win!==S.bot?.i)confetti($('win'),160);
   }
@@ -748,7 +757,7 @@ function syncGame(g){
   if(!S.gid)S.gid=newId();
   if(g.win>=0&&S.saved!==S.gid){
     S.saved=S.gid;
-    put(S.gid,{at:Date.now(),mode:S.mode,start:S.start,...(S.hc&&isX()?{hc:[...S.hc]}:{}),dbl:!!S.dbl,...(S.dp&&isX()?{dp:[...S.dp]}:{}),names:[...S.names],win:g.tie?-1:g.win,...(S.bot?{bot:{...S.bot}}:{}),...(matchWon(g)?{match:S.match}:{}),p:g.P.map(p=>({cnt:p.cnt,mk:p.tot??0,h:p.h??0,k:p.k??0,d:p.d??{},pts:p.pts??0,hi:p.hi??0,fin:p.fin??0,t:p.t??0,...(p.sh?{sh:1}:{})}))});
+    put(S.gid,{at:Date.now(),mode:S.mode,start:S.start,...(S.hc&&isX()?{hc:[...S.hc]}:{}),dbl:!!S.dbl,...(S.dp&&isX()?{dp:[...S.dp]}:{}),names:[...S.names],win:g.tie?-1:g.win,...(S.bot?{bot:{...S.bot}}:{}),...(matchWon(g)?{match:S.match}:{}),...(S.team?{team:1}:{}),p:g.P.map(p=>({cnt:p.cnt,mk:p.tot??0,h:p.h??0,k:p.k??0,d:p.d??{},pts:p.pts??0,hi:p.hi??0,fin:p.fin??0,t:p.t??0,...(p.sh?{sh:1}:{})}))});
   }else if(g.win<0&&S.saved===S.gid){S.saved='';put(S.gid,null)} // Sieg zurueckgenommen
 }
 /* Abgleich zwischen Geraeten ueber Firebase (Firestore). Der Code ist der Schluessel: runden/<Code>/spiele/<id>
@@ -859,14 +868,14 @@ function usual(n){ // Average aus den letzten 10 Runden, null ohne Runden
 // Rekorde je Startzahl. Der Average zaehlt erst ab 3 Aufnahmen, die wenigsten Darts nur bei einem Sieg
 const startIn=(g,i)=>num(g.hc?.[i])||num(g.start);
 function best(R){const b={n:0,hi:0,fin:0,avg:0,darts:0};
-  for(const [g,i] of R){const p=g.p[i],c=num(p.cnt);b.n++;b.hi=Math.max(b.hi,num(p.hi));b.fin=Math.max(b.fin,num(p.fin));if(c>=9)b.avg=Math.max(b.avg,num(p.pts)/c*3);if(g.win===i&&(!b.darts||c<b.darts))b.darts=c}
+  for(const [g,i] of R){const p=g.p[i],c=num(p.cnt);b.n++;b.hi=Math.max(b.hi,num(p.hi));b.fin=Math.max(b.fin,num(p.fin));if(c>=9)b.avg=Math.max(b.avg,num(p.pts)/c*3);if(g.win===i&&!g.team&&(!b.darts||c<b.darts))b.darts=c}
   return b}
 let recM=null;
 function newRecs(g){ // was in der gerade beendeten Runde ein Rekord war; erst wenn es 3 Runden zum Vergleichen gibt
   if(!isX()||g.win<0)return[];const key=S.gid+S.darts.length;if(recM?.key===key)return recM.L;
   const L=[],P=past().filter(x=>!!x.bot===!!S.bot);
   S.names.forEach((n,i)=>{if(S.bot?.i===i)return;const p=g.P[i],st=startOf(i),b=best(roundsOf(n,P).filter(([x,j])=>startIn(x,j)===st));if(b.n<3)return;
-    if(g.win===i&&b.darts&&p.cnt<b.darts)L.push([n,'wenigste Darts bei '+st+': '+p.cnt]);
+    if(g.win===i&&!S.team&&b.darts&&p.cnt<b.darts)L.push([n,'wenigste Darts bei '+st+': '+p.cnt]);
     if(b.fin&&p.fin>b.fin)L.push([n,'höchstes Finish: '+p.fin]);
     if(p.hi>b.hi)L.push([n,'höchste Aufnahme: '+p.hi]);
     const a=p.cnt>=9?p.pts/p.cnt*3:0;if(b.avg&&Math.round(a*10)>Math.round(b.avg*10))L.push([n,'bester Average: '+de(a)])});
@@ -893,7 +902,7 @@ function showStats(){
   if(!every.some(([,g])=>g.bot))statBot=false;$('stt').hidden=!every.some(([,g])=>g.bot);document.querySelectorAll('[data-st]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.st==='1')===statBot));
   const G=every.filter(([,g])=>!!g.bot===statBot);
   for(const [,g] of G)g.names.forEach((n,i)=>{if(g.bot&&num(g.bot.i)===i)return;
-    const k=String(n).trim().toLowerCase(),p=g.p[i]||{},cnt=num(p.cnt),won=g.win===i;
+    const k=String(n).trim().toLowerCase(),p=g.p[i]||{},cnt=num(p.cnt),won=g.win===i||!!g.team&&num(g.win)>=0&&g.win%2===i%2;
     if(!A.has(k))A.set(k,{n,vs:0,w:0,x:0,pts:0,cnt:0,best:0,hi:0,fin:0,c:0,t:0,ccnt:0,min:0,k:0,mk:0,kcnt:0,kbest:0,dr:0,dh:0,dcnt:0,dbest:0,d5h:0,d5:0,d:{},b:{},m:0,mw:0,q:0,qk:0,qc:0,qb:0,s:0,sp:0,sb:0,sh:0,v:{}});
     const a=A.get(k);if(g.names.length>1){a.vs++;if(won)a.w++;if(g.match){a.m++;if(won)a.mw++}}
     if(g.bot){const e=a.b[num(g.bot.lv)]??=[0,0];e[1]++;if(won)e[0]++}
@@ -924,7 +933,7 @@ function showStats(){
     (a.dr?`<h3>Doppeltraining</h3><dl>${row('Runden',a.dr)+row('Trefferquote',quote(a.dh,a.dcnt))+(a.dr>5?row('Letzte 5 Runden',quote(a.d5h,a.d5)):'')+row('Beste Runde',quote(a.dbest,1))+fields(a)}</dl>${curve(a,'doubles')}`:'')+'</div>').join('');
   const avgs=g=>g.bot&&(g.mode||'x01')==='x01'?'<br>Average: '+g.names.map((n,i)=>esc(n)+' '+(num(g.p[i]?.cnt)?de(num(g.p[i].pts)/num(g.p[i].cnt)*3):'–')).join(', '):'';
   $('games').innerHTML=G.slice(0,10).map(([id,g])=>{
-    const w=g.names[g.win]??g.names[0],o=g.names.filter((_,i)=>i!==Math.max(0,num(g.win)));
+    const T=g.team&&g.names.length===4,x=Math.max(0,num(g.win)),w=T?'Team '+g.names[x%2]+' und '+g.names[x%2+2]:g.names[g.win]??g.names[0],o=T?[g.names[1-x%2]+' und '+g.names[3-x%2]]:g.names.filter((_,i)=>i!==x);
     return`<li><span>${new Date(num(g.at)).toLocaleDateString('de-DE',{day:'numeric',month:'numeric',year:'2-digit'})}, ${{clock:'Rund um die Uhr',cricket:'Cricket',killer:'Killer',shanghai:'Shanghai',doubles:'Doppeltraining'}[g.mode]||num(g.start)}: ${esc(w)} ${o.length?(num(g.win)<0?'unentschieden gegen ':'gewinnt gegen ')+esc(o.join(', ')):'allein'}${Array.isArray(g.hc)?', mit Vorsprung':''}${Array.isArray(g.dp)?', Doppel nur für '+esc(g.names.filter((_,i)=>g.dp[i]).join(', ')):''}${g.match?', Match gewonnen':''}${g.bot&&LEVELS[num(g.bot.lv)]?' ('+LEVELS[num(g.bot.lv)][0]+')':''}${avgs(g)}</span><button data-del="${esc(id)}">${ask===id?'Wirklich löschen?':'Löschen'}</button></li>`}).join('');
   $('sn').textContent=(!G.length&&every.length?'Hier gibt es noch keine beendete Runde. ':G.length?(G.length>10?'Die Liste zeigt die letzten 10 Runden, gerechnet wird mit allen. ':''):'Noch keine Runde beendet. Sobald jemand gewinnt, erscheint hier eure Statistik. ')+
     (dbState==='none'?(SY.code?'':'Hier wird nur auf diesem Gerät gespeichert.'):dbState==='error'?'Der Speicher ist gerade nicht erreichbar, neue Runden werden auf diesem Gerät gemerkt und beim nächsten Öffnen nachgetragen.':dbState==='wait'?'Gespeicherte Runden werden geladen …':'');
@@ -1513,19 +1522,19 @@ async function voices(){
 $('svg').addEventListener('click',hit);$('keys').addEventListener('click',hit);
 $('slots').addEventListener('click',e=>{if(e.target.id==='undo'){hush();tapped=0;pend='';$('heard').textContent='';if(dropBot())S.darts.pop();draw()}});
 $('tip').addEventListener('click',e=>{if(e.target.id!=='again')return;
-  $('heard').textContent='';const w=play();if(matchWon(w))S.wins=S.names.map(()=>0);else if(!w.tie)S.wins[w.win]++;S.first=(S.first+1)%S.names.length;S.darts=[];botN=-1;S.gid=newId();draw()});
+  $('heard').textContent='';const w=play();if(matchWon(w))S.wins=S.names.map(()=>0);else if(!w.tie)mates(w.win).forEach(i=>S.wins[i]++);S.first=(S.first+1)%S.names.length;S.darts=[];botN=-1;S.gid=newId();draw()});
 // Die Knoepfe stehen ganz unten, Scheibe und Tasten oben: nach dem Umschalten dorthin springen
 $('t0').onclick=()=>{S.view=0;draw();scrollTo(0,0)};$('t1').onclick=()=>{S.view=1;draw();scrollTo(0,0)};
 let rows=1; // sichtbare Namensfelder
 const getMo=()=>document.querySelector('[name=mo]:checked')?.value||'501';
 $('f').addEventListener('submit',e=>{e.preventDefault();
-  const v=getMo(),lv=v==='doubles'?'':$('bot').value,names=[0,1,2,3].map(i=>$('n'+i).value.trim()).filter(Boolean).slice(0,lv?3:4);if(!names.length)names.push('Spieler 1');
+  const v=getMo(),lv=v==='doubles'?'':$('bot').value,team=tmOn(),names=team?[0,2,1,3].map(i=>$('n'+i).value.trim()||'Spieler '+(i+1)):[0,1,2,3].map(i=>$('n'+i).value.trim()).filter(Boolean).slice(0,lv?3:4);if(!names.length)names.push('Spieler 1');
   const hs=hcOn()?[0,1,2,3].filter(i=>$('n'+i).value.trim()).slice(0,lv?3:4).map(i=>+HC[i].value):null; // Startzahlen, in derselben Reihenfolge wie die Namen
   const ds=dpOn()?[0,1,2,3].filter(i=>$('n'+i).value.trim()).slice(0,lv?3:4).map(i=>dpBox(i).checked):null;if(lv)ds?.push(dpBox(4).checked);
   if(lv){names.push($('bn').value.trim()||'Bot');hs?.push(+$('hb').value)}
   if(v==='killer'&&names.length<2){$('kq').hidden=false;$('kq').scrollIntoView({block:'center'});if(rows<2){rows=2;rowUI()}return}
-  S={...S,names,mode:MODES[v]?v:'x01',kd:!!$('kds').value,dset:$('dset').value,start:+v||S.start,hc:hs&&hs.length===names.length&&hs.some(x=>x!==+v)?hs:null,dbl:ds?ds.length!==names.length||ds.some(Boolean):!!$('dbl').value,dp:ds&&ds.length===names.length&&new Set(ds).size>1?ds:null,darts:[],wins:names.map(()=>0),first:0,gid:newId(),bot:lv?{i:names.length-1,lv:+lv}:null,match:names.length>1?+$('mt').value:0};
-  hush();memo={};tapped=0;botN=-1;talk=[];$('heard').textContent='';$('set').close();const du=duelSay();draw();scrollTo(0,0);if(du){$('heard').textContent=du;speakOut(play(),du)}});
+  S={...S,names,team,mode:MODES[v]?v:'x01',kd:!!$('kds').value,dset:$('dset').value,start:+v||S.start,hc:hs&&hs.length===names.length&&hs.some(x=>x!==+v)?hs:null,dbl:ds?ds.length!==names.length||ds.some(Boolean):!!$('dbl').value,dp:ds&&ds.length===names.length&&new Set(ds).size>1?ds:null,darts:[],wins:names.map(()=>0),first:0,gid:newId(),bot:lv?{i:names.length-1,lv:+lv}:null,match:names.length>1?+$('mt').value:0};
+  hush();memo={};tapped=0;botN=-1;talk=[];$('heard').textContent='';$('set').close();const du=duelSay();draw();scrollTo(0,0);if(team)$('heard').textContent='Ihr werft in dieser Reihenfolge: '+names.join(', ')+'.';if(du){$('heard').textContent=du;speakOut(play(),du)}});
 const botUI=()=>{const on=!$('lbot').hidden&&!!$('bot').value;$('lbn').hidden=!on;if(on&&rows>3){rows=3}rowUI()};
 $('bot').onchange=()=>{ // allein gegen den Bot: den leeren oder zweiten Platz gleich freimachen
   if($('bot').value&&rows===2&&(!$('n1').value.trim()||/^Spieler 2$/.test($('n1').value.trim()))){$('n1').value='';rows=1}botUI()};
@@ -1533,14 +1542,17 @@ $('bot').onchange=()=>{ // allein gegen den Bot: den leeren oder zweiten Platz g
 const DP=[0,1,2,3,4].map(()=>{const l=document.createElement('label');l.innerHTML='<input type="checkbox" checked><span></span>';$('ldp').append(l);return l});
 const dpOn=()=>!$('ldp').hidden,dpBox=i=>DP[i].firstChild;
 function dpUI(){
-  const bot=!!$('bot').value&&!$('lbot').hidden,many=rows>1||bot,o=$('dbl').querySelector('[value=p]');o.hidden=o.disabled=!many;if(!many&&$('dbl').value==='p')$('dbl').value='1';
+  const bot=!!$('bot').value&&!$('lbot').hidden,many=(rows>1||bot)&&!tmOn(),o=$('dbl').querySelector('[value=p]');o.hidden=o.disabled=!many;if(!many&&$('dbl').value==='p')$('dbl').value='1';
   $('ldp').hidden=$('ldb').hidden||$('dbl').value!=='p';
   DP.forEach((l,i)=>{l.hidden=i<4?i>=rows:!bot;l.lastChild.textContent=i<4?$('n'+i).value.trim()||'Spieler '+(i+1):$('bn').value.trim()||'Bot'})}
 $('dbl').onchange=dpUI;$('pls').addEventListener('input',dpUI);$('bn').addEventListener('input',dpUI);
 const HC=[0,1,2,3].map(i=>{const s=document.createElement('select');s.id='h'+i;s.setAttribute('aria-label','Startzahl von Spieler '+(i+1));$('r'+i).querySelector('[data-rm]').before(s);return s}).concat($('hb'));
 HC.forEach(s=>s.innerHTML=[101,201,301,401,501,601,701].map(n=>`<option>${n}</option>`).join(''));
+// Teams: nur bei 301, 501, 701 und ohne Bot, immer zu viert. Vorsprung und Doppel je Spieler gibt es dann nicht
+const tmOn=()=>!$('ltm').hidden&&!!$('tm').value;
+$('tm').onchange=()=>{if($('tm').value){rows=4;$('hc1').value='';if($('dbl').value==='p')$('dbl').value='1'}rowUI()};
 const hcOn=()=>!$('lhc').hidden&&!!$('hc1').value,hcReset=()=>HC.forEach(s=>s.value=MODES[getMo()]?'501':getMo());
-function hcUI(){$('lhc').hidden=!!MODES[getMo()]||rows<2&&!$('bot').value;const on=hcOn();$('pls').classList.toggle('hcon',on);HC.slice(0,4).forEach(s=>s.hidden=!on);$('lbh').hidden=!on||!$('bot').value;dpUI()}
+function hcUI(){$('ltm').hidden=!!MODES[getMo()]||!!$('bot').value;if(rows<4)$('tm').value='';$('lhc').hidden=!!MODES[getMo()]||tmOn()||rows<2&&!$('bot').value;const on=hcOn();$('pls').classList.toggle('hcon',on);HC.slice(0,4).forEach(s=>s.hidden=!on);$('lbh').hidden=!on||!$('bot').value;dpUI()}
 $('hc1').onchange=()=>{hcReset();hcUI()};
 function modeUI(){const v=getMo();$('kq').hidden=true;$('lkd').hidden=v!=='killer';$('lbot').hidden=v==='doubles';botUI();$('ldb').hidden=!!MODES[v];$('lds').hidden=v!=='doubles';hcUI()}
 $('modes').onchange=()=>{hcReset();modeUI()};
@@ -1549,7 +1561,7 @@ $('addp').onclick=()=>{rows++;rowUI();$('n'+(rows-1)).focus()};
 $('pls').addEventListener('click',e=>{const k=e.target.dataset.rm;if(k===undefined)return;
   for(let i=+k;i<3;i++){$('n'+i).value=$('n'+(i+1)).value;HC[i].value=HC[i+1].value;dpBox(i).checked=dpBox(i+1).checked}dpBox(3).checked=true;$('n3').value='';rows--;rowUI()});
 function fillForm(){
-  $('mt').value=String(S.match||0);const N=S.names.filter((_,i)=>i!==S.bot?.i);$('bot').value=S.bot?String(S.bot.lv):'';$('bn').value=S.bot?S.names[S.bot.i]:'Bot';
+    $('mt').value=String(S.match||0);const N=S.team?[0,2,1,3].map(i=>S.names[i]):S.names.filter((_,i)=>i!==S.bot?.i);$('tm').value=S.team?'1':'';$('bot').value=S.bot?String(S.bot.lv):'';$('bn').value=S.bot?S.names[S.bot.i]:'Bot';
   [0,1,2,3].forEach(i=>$('n'+i).value=N[i]||'');rows=N.length;
   const m=$('mo-'+(isX()?S.start:S.mode));if(m)m.checked=true;$('dset').value=S.dset;$('kds').value=S.kd?'1':'';$('dbl').value=S.dp?'p':S.dbl?'1':'';DP.forEach((_,i)=>dpBox(i).checked=!S.dp||!!(i<4?S.dp.filter((_,j)=>j!==S.bot?.i)[i]??true:S.dp[S.bot?.i]??true));
   hcReset();$('hc1').value=S.hc&&isX()?'1':'';if(S.hc){S.hc.filter((_,i)=>i!==S.bot?.i).forEach((x,i)=>HC[i].value=x);if(S.bot)$('hb').value=S.hc[S.bot.i]}
