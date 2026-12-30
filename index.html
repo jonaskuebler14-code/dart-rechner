@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Dart-Rechner</title>
-<meta name="build" content="1798634857">
+<meta name="build" content="1798635344">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-title" content="Dart-Rechner">
 <meta name="theme-color" content="#b01c2e">
@@ -174,7 +174,7 @@ label{display:grid;gap:4px}input,select{width:100%;background:#fff;color:#17130f
 <p id="kia" aria-live="polite"></p><div id="kio" hidden><button id="kir">Vorlesen</button><button id="kis">Vorlesen stoppen</button></div>
 <p id="kiv" role="status" style="margin:8px 0 0"></p>
 <small>Die Antwort schreibt eine KI, sie kann sich irren. </small></div><h2>Kurz erklärt</h2><div id="help"></div>
-<p><strong>Einsprechen:</strong> 301 bis 701: „113“ oder „20, Triple 19, daneben“. Cricket: „Triple 20, Rest daneben“. Rund um die Uhr und Doppeltraining: „2 Treffer“. Überall: „zurück“.</p>
+<p><strong>Einsprechen:</strong> 301 bis 701: „113“ oder „20, Triple 19, daneben“. Cricket: „Triple 20, Rest daneben“. Rund um die Uhr und Doppeltraining: „2 Treffer“. Überall: „zurück“. Redet der Ansager im Freihändig-Modus gerade, hält „Moment“ oder „Stopp“ ihn an.</p>
 <p><strong>Anfänger-Ziele:</strong> Die App schlägt Felder vor, bei denen auch ungenaue Würfe etwas bringen.</p></section>
 <section id="cfg" class="pane" hidden>
 <button id="easy" role="switch" aria-checked="false"><span><b>Anfänger-Ziele</b><small>Leichtere Felder bei 301, 501, 701 und Cricket</small></span><i></i></button>
@@ -182,6 +182,7 @@ label{display:grid;gap:4px}input,select{width:100%;background:#fff;color:#17130f
 <label id="ksl">Stimme<select id="ks"><option value="">Apple-Stimme</option><option value="karlsson">Karlsson</option></select></label><p id="kst" role="status"></p>
 <label id="voicel">Stimme<select id="vsel"><option value="">Standard</option><option value="buttery">Buttery</option><option value="airy">Airy</option><option value="glassy">Glassy</option><option value="rounded">Rounded</option></select></label>
 <label>Tempo<select id="rate"><option value="0.85">Langsam</option><option value="1">Normal</option><option value="1.2">Schnell</option></select></label>
+<label>Ansage unterbrechen<select id="cut"><option value="1">Mit „Moment“ oder „Stopp“, wenn Freihändig an ist</option><option value="">Aus</option></select></label>
 <button id="probe">Probehören</button><p id="voq"></p><p id="vos" role="status"></p><small id="von">Auf Deutsch können die Stimmen ähnlich klingen.</small></div>
 <h3>Version</h3><p id="ver" role="status" style="margin:0 0 8px"></p><button id="upd" style="width:100%;background:#fff;color:#17130f">Nach Updates suchen</button>
 <div id="hr"><details id="hd"><summary>Zuletzt gehört</summary><textarea id="hl" readonly rows="6" aria-label="Zuletzt gehört"></textarea></details><button id="hc">Kopieren</button></div><p id="hs" role="status"></p></section>
@@ -192,7 +193,7 @@ const $=i=>document.getElementById(i),KEY='dart1';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const ORDER=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
 // S = gesamter Spielzustand. Der Punktestand wird immer aus den Wuerfen neu berechnet.
-let S={mode:'x01',say:true,draft:'',names:['Spieler 1','Spieler 2'],start:501,dbl:true,darts:[],wins:[0,0],first:0,view:0,big:false,easy:false,dset:'short',who:'normal',voice:'',rate:1,gid:'',saved:'',bot:null,match:0,kd:false,hc:null,dp:null};
+let S={mode:'x01',say:true,draft:'',names:['Spieler 1','Spieler 2'],start:501,dbl:true,darts:[],wins:[0,0],first:0,view:0,big:false,easy:false,dset:'short',who:'normal',voice:'',rate:1,gid:'',saved:'',bot:null,match:0,kd:false,hc:null,dp:null,cut:true};
 const startOf=i=>S.hc?.[i]||S.start; // mit Vorsprung hat jeder seine eigene Startzahl
 let mult=1;
 
@@ -305,7 +306,7 @@ const plain=()=>!SAY[S.who];
 const SAY={
   dry:{
     max:['Hundertachtzig. Mehr geht nicht. Ich bin fast ein bisschen gerührt.','Hundertachtzig. Gut, dann kann ich ja jetzt nach Hause gehen.','Hundertachtzig. Das glaubt {n} morgen keiner.','Hundertachtzig. Ich hätte gern einen Zeugen.','Hundertachtzig. Ich setze mich kurz hin.','Hundertachtzig. Bitte nicht zur Gewohnheit machen, ich habe nur begrenzt Lob dabei.','Hundertachtzig. Der Nachbar hat bestimmt geklatscht.','Hundertachtzig. Ab jetzt geht es nur noch bergab, {n}.','Hundertachtzig. Das war dann wohl der Höhepunkt des Abends.','Hundertachtzig. Ich lasse das einrahmen.','Hundertachtzig. {n}, wer bist du, und was hast du mit {n} gemacht?','Hundertachtzig. Dreimal dasselbe Feld. Etwas einfallslos, aber gut.'],
-    top:['{v}. Das war tatsächlich gut. Ich notiere mir das Datum.','{v} für {n}. Ich hatte mit weniger gerechnet.','{v}. War das Absicht?','{v}. Moment, ich muss kurz meine Erwartungen anpassen.','{v}. Beeindruckend. Jetzt bloß nicht daran gewöhnen.','{v}. {n} kann das also doch.','{v}. Das nennt man wohl einen Lauf. Oder Zufall.','{v}. Ich nehme alles zurück. Vorerst.','{v}. Ich habe kurz die Augenbraue gehoben.','{v}. Das hätte ich gern in Zeitlupe gesehen.','{v}. {n} meint es heute offenbar ernst.','{v}. Schön. Und jetzt bitte noch einmal, zum Beweis.','{v}. Da war Können dabei. Oder ein Magnet.','{v}. Das erzählst du bestimmt noch wochenlang, {n}.','{v}. Die anderen schauen schon ganz blass.','{v}. Ich bin beeindruckt. Man hört es nur nicht.','{v}. Gut, das zählt als Aufwärmen.','{v}. Heimlich geübt, {n}?','{v}. So sieht es aus, wenn es klappt.','{v}. Das war fast schon Sport.','{v}. Ich korrigiere meine Prognose für {n} leicht nach oben.','{v}. Jemand sollte die Zeitung anrufen. Die kleine.','{v}. Hervorragend. Mehr Begeisterung ist in meinem Vertrag nicht vorgesehen.','{v}. Da könnte man fast Eintritt verlangen.'],
+    top:['{v}. Das war tatsächlich gut. Ich notiere mir das Datum.','{v} für {n}. Ich hatte mit weniger gerechnet.','{v}. War das Absicht?','{v}. Einen Augenblick, ich muss kurz meine Erwartungen anpassen.','{v}. Beeindruckend. Jetzt bloß nicht daran gewöhnen.','{v}. {n} kann das also doch.','{v}. Das nennt man wohl einen Lauf. Oder Zufall.','{v}. Ich nehme alles zurück. Vorerst.','{v}. Ich habe kurz die Augenbraue gehoben.','{v}. Das hätte ich gern in Zeitlupe gesehen.','{v}. {n} meint es heute offenbar ernst.','{v}. Schön. Und jetzt bitte noch einmal, zum Beweis.','{v}. Da war Können dabei. Oder ein Magnet.','{v}. Das erzählst du bestimmt noch wochenlang, {n}.','{v}. Die anderen schauen schon ganz blass.','{v}. Ich bin beeindruckt. Man hört es nur nicht.','{v}. Gut, das zählt als Aufwärmen.','{v}. Heimlich geübt, {n}?','{v}. So sieht es aus, wenn es klappt.','{v}. Das war fast schon Sport.','{v}. Ich korrigiere meine Prognose für {n} leicht nach oben.','{v}. Jemand sollte die Zeitung anrufen. Die kleine.','{v}. Hervorragend. Mehr Begeisterung ist in meinem Vertrag nicht vorgesehen.','{v}. Da könnte man fast Eintritt verlangen.'],
     good:['{v}. Solide. Man will ja nicht übertreiben.','{v}. Das kann man so machen.','{v}. Ich habe schon Schlechteres gesehen. Vorhin zum Beispiel.','{v}. Fast hätte ich geklatscht.','{v}. Da hat jemand gezielt.','{v}. Ordentlich. Weitere Gefühle habe ich dazu nicht.','{v}. Das darf {n} gern wiederholen.','{v}. Ich nicke anerkennend. Innerlich.','{v}. Ganz passabel, wenn man ein Auge zudrückt.','{v}. Das geht als Leistung durch.','{v}. Bodenständig.','{v}. Nicht schlecht. Das ist bei mir ein großes Lob.','{v}. {n} hat also doch zugehört.','{v}. Damit kann man sich sehen lassen. Kurz.','{v}. Handwerklich in Ordnung.','{v}. Das war keine Kunst, aber sauber.','{v}. Ich hätte es nicht besser gekonnt. Ich habe aber auch keine Arme.','{v}. Erfreulich. Weiter im Text.','{v}. Das nehmen wir.','{v}. Da ist Luft nach oben, aber auch nach unten.','{v}. Ein Wurf wie ein Butterbrot. Verlässlich.','{v}. Ich streiche einen meiner Zweifel.','{v}. Das gibt ein Bienchen ins Heft, {n}.','{v}. Genau so. Nur eben mehr.','{v}. Man merkt, dass {n} schon einmal eine Scheibe gesehen hat.','{v}. Angenehm unaufgeregt.'],
     ok:['{v}. Hat stattgefunden.','{v}. Kein Grund, die Nachbarn zu wecken.','{v}. Ja. Gut.','{v}. Durchschnitt ist auch ein Schnitt.','{v}. Darüber wird man keine Lieder schreiben.','{v}. Das trage ich mal kommentarlos ein.','{v}. Weder Fisch noch Fleisch.','{v}. Es hätte schlimmer kommen können. Besser auch.','{v}. Ich bin wach geblieben.','{v}. Das Protokoll nimmt es zur Kenntnis.','{v}. Das ist die Raufaser unter den Würfen.','{v}. Geht so.','{v}. Ich habe es gesehen. Mehr will ich dazu nicht sagen.','{v}. Die Scheibe zuckt mit den Schultern.','{v}. Statistisch gesehen war das ein Wurf.','{v}. Niemand wurde verletzt. Das ist doch was.','{v}. Lauwarm.','{v}. Das war das Knäckebrot der Aufnahmen.','{v}. Es ist angekommen. Irgendwo.','{v}. Mittelmaß muss auch jemand machen, {n}.','{v}. Ich blättere mal weiter.','{v}. Das fällt unter ferner liefen.','{v}. Solide Kreisliga. Zweite Mannschaft.','{v}. Man kann nicht immer glänzen. Manche nie.','{v}. Schön, dass wir darüber gesprochen haben.','{v}. Das reißt keinen vom Hocker, aber es sitzt ja auch keiner.','{v}. Ich habe schon spannendere Kochrezepte gehört.','{v}. {n} bleibt sich treu.','{v}. Wie ein Montag, nur mit Darts.','{v}. Nehme ich zu den Akten.','{v}. Das war nichts Halbes, aber auch nichts Ganzes.','{v}. Ein klares Vielleicht.'],
     low:['{v}. Nun ja. Die Richtung hat gestimmt.','{v}. Die Scheibe ist übrigens das runde Ding.','{v}. Auch das ist eine Zahl.','{v}. Sparsam. Sehr sparsam.','{v}. Ich sage dazu lieber nichts.','{v}. Dabei sein ist alles.','{v}. {n} hebt sich das Beste offenbar auf.','{v}. Das war bestimmt der Wind.','{v}. Man muss auch mal klein anfangen. Immer wieder.','{v}. Vielleicht liegt es an den Darts. Bestimmt sogar.','{v}. Die gute Nachricht: Es kann nur besser werden.','{v}. Bescheidenheit ist eine Tugend.','{v}. Ich runde das innerlich auf.','{v}. Das war eher ein Vorschlag.','{v}. Hat jemand das Licht ausgemacht?','{v}. Kleinvieh macht auch Mist.','{v}. Der Wille war erkennbar. Fast.','{v}. {n} spielt offenbar auf Zeit.','{v}. Das war Taktik. Hoffe ich.','{v}. Vielleicht hilft es, die Augen aufzumachen.','{v}. Andere sammeln Briefmarken.','{v}. Ich habe extra nicht gelacht.','{v}. Das unterbiete mal einer.','{v}. Man könnte es auch mit der anderen Hand versuchen, {n}.','{v}. Der Anlauf war gut.','{v}. Die Gegner bedanken sich herzlich.','{v}. Für den Anfang. Wir sind aber nicht mehr am Anfang.','{v}. Das steht so nicht im Lehrbuch.','{v}. Mehr war wohl gerade nicht da.','{v}. Ich schaue kurz weg, dann ist es nicht passiert.','{v}. Mut zur Lücke.','{v}. Auch ein blindes Huhn hätte da mehr gefunden.','{v}. Ein Wurf für Liebhaber.','{v}. Schwamm drüber.'],
@@ -848,7 +849,7 @@ async function speakOut(g,text){
   if(!S.say&&!owned)return;
   if(owned&&!soundOn)return;
   text||=announceText(g);if(!text)return;
-  talking++;let mute='';try{if(micUsed&&sound('playback'))await nap(250);if(no!==turnNo)return;mute=await speakText(text)}finally{talking--}
+  talking++;let mute='',cut=null;try{if(free&&S.cut)cut=await guard();if(micUsed&&!cut&&sound('playback'))await nap(250);if(no!==turnNo)return;mute=await speakText(text)}finally{talking--;if(cut)cut.drop=true}
   if(fromCut&&mute&&no+1===turnNo){ // frisch geoeffnete Seite: das iPhone spricht erst nach einem Tipp
     fromCut=false;$('heard').textContent+='. Tippe irgendwohin, dann hörst du die Ansage.';
     addEventListener('click',e=>{if(!e.target.closest('button,a,input,select,svg'))speakOut(play())},{once:true})}
@@ -995,7 +996,7 @@ async function kSpeak(text,no){
   kDrop();const t=Date.now(),parts=(text.match(/[^.!?\n]+[.!?]*\s*/g)||[text]).filter(s=>/[\p{L}\d]/u.test(s)).map(s=>s.trim()),had=parts.map(s=>K.memo.has(1/(S.rate||1)+'|'+s)),pcm=parts.map(kPcm);
   try{
     try{if(synth?.speaking||synth?.pending)synth.cancel()}catch(e){}
-    if(sound('playback'))await nap(250);
+    if(!ear&&sound('playback'))await nap(250); // mit Zwischenruf bleibt das Mikrofon offen
     if(tone.state!=='running'){await within(tone.resume().catch(()=>{}),1500);if(tone.state!=='running'){await nap(300);await within(tone.resume().catch(()=>{}),1500)}}
     if(no!==turnNo)return'';if(tone.state!=='running'){kLog('Ton '+tone.state);return text}
     let end=0,gap=0;const c=tone;
@@ -1019,6 +1020,7 @@ $('ks').onchange=()=>{K.on=$('ks').value==='karlsson';try{localStorage.setItem('
   if(K.on){kWake();if(K.state==='ready')kNote('Karlsson ist bereit.');else{if(K.state!=='load')K.state='off';kLoad()}}else kNote('')};
 $('who').onchange=()=>{S.who=$('who').value;$('voq').textContent='';draw()};
 $('vsel').onchange=()=>{S.voice=$('vsel').value;draw()};
+$('cut').onchange=()=>{S.cut=!!$('cut').value;draw()};
 $('rate').onchange=()=>{S.rate=+$('rate').value||1;try{Promise.resolve(tts?.setRate?.(S.rate)).catch(()=>{})}catch(e){}draw()};
 let probeNo=0;
 $('probe').onclick=()=>{
@@ -1257,7 +1259,7 @@ $('mic').onclick=()=>{
   listen();
 };
 /* Freihaendig: einmal antippen, dann hoert die App nach jeder Ansage von selbst wieder zu.
-   Waehrend sie spricht, ist das Mikrofon zu. Nach 15 Minuten ohne Befehl geht es aus. */
+   Waehrend sie spricht, hoert sie nur auf den Zwischenruf, siehe guard(). Nach 15 Minuten ohne Befehl geht es aus. */
 let freeRun=0,freeT=0;
 const sample1=()=>isX()?'Eintragen 113':cricket()?'Eintragen Triple 20':killer()?(S.kd?'Eintragen Doppel 20':'Eintragen 20'):'Eintragen 2 Treffer';
 function setFree(on,note){
@@ -1269,7 +1271,7 @@ $('freeb').onclick=()=>{
   if(free)return setFree(false,'Freihändig ist aus.');
   if(earState!=='ready'){$('mic').onclick();return}
   if(!tone||tone.state==='closed')openTone();else if(tone.state!=='running')tone.resume?.().catch(()=>{}); // muss direkt beim Antippen passieren
-  setFree(true,'Freihändig ist an. Sag zum Beispiel „'+sample1()+'“ oder „Eintragen zurück“.');
+  setFree(true,'Freihändig ist an. Sag zum Beispiel „'+sample1()+'“ oder „Eintragen zurück“.'+(S.cut&&S.say?' Mit „Moment“ hältst du eine Ansage an.':''));
 };
 async function freeLoop(){
   const run=freeRun,on=()=>free&&run===freeRun,calm=()=>!talking&&!reading&&!synth?.speaking&&!synth?.pending&&!$('set').open&&!document.hidden&&!ear&&!warm&&!botOn(play());
@@ -1283,6 +1285,34 @@ async function freeLoop(){
     else if(x==='no'||x!=='drop'&&(bad+=x==='still'?.4:1)>=3){const h=x==='no'?null:'Das Mikrofon ist stehen geblieben. Tippe noch einmal auf „Freihändig“, oder sprich über den gelben Knopf.';setFree(false,h)}
     else if(x!=='drop')await nap(700);
   }
+}
+/* Zwischenruf: Waehrend einer Ansage im Freihaendig-Modus hoert das Mikrofon nur auf "Moment" oder "Stopp" und bricht sie dann ab.
+   Die uebrigen Woerter stehen nur in der Liste, damit die Stimme des Ansagers nicht selbst als Zwischenruf gilt.
+   Liefert null, wenn das Mikrofon nicht schnell genug aufgeht: Dann laeuft die Ansage wie ohne Zwischenruf. */
+const CUT=['moment','stopp','stop'];
+async function guard(){
+  if(ear||earState!=='ready'||!tone||tone.state==='closed')return null;
+  let shut,rec=null,src=null,node=null,stream=null,ready;const me=ear={cut:true,open:true,drop:false,closed:new Promise(ok=>shut=ok)},up=new Promise(ok=>ready=ok);
+  const close=()=>{if(node){node.onaudioprocess=null;node.disconnect()}src?.disconnect();stream?.getTracks().forEach(x=>x.stop());try{rec?.remove()}catch(e){}if(ear===me)ear=null;shut();if(!listening)micText()};
+  (async()=>{
+    try{
+      micUsed=true;sound('auto');
+      const ask=navigator.mediaDevices.getUserMedia({audio:true});stream=await within(ask,1500,null);
+      if(!stream){ask.then(s=>s.getTracks().forEach(x=>x.stop())).catch(()=>{});return}
+      if(me.drop)return;
+      if(tone.state!=='running')await within(tone.resume(),1000);
+      rec=new model.KaldiRecognizer(tone.sampleRate,JSON.stringify([...new Set([...JSON.parse(words(true)).filter(w=>w!=='ei'),...CUT])]));
+      const heard=t=>{const w=(t||'').split(' ').find(x=>CUT.includes(x));if(!w||me.drop)return;
+        me.drop=true;freeT=Date.now();hush();$('heard').textContent='Ansage angehalten. Sag zum Beispiel „Eintragen zurück“.';
+        HEAR.push(['Zwischenruf',w,'Ansage angehalten']);HEAR=HEAR.slice(-30);try{localStorage.setItem('dart1h',JSON.stringify(HEAR))}catch(e){}showHear()};
+      rec.on('partialresult',m=>heard(m.result.partial));rec.on('result',m=>heard(m.result.text));
+      src=tone.createMediaStreamSource(stream);node=tone.createScriptProcessor(4096,1,1);
+      node.onaudioprocess=e=>{if(me.drop)return;rec.acceptWaveformFloat(e.inputBuffer.getChannelData(0).slice(),tone.sampleRate)};
+      src.connect(node);node.connect(tone.destination);micText('Sag „Moment“ zum Anhalten');ready(me);
+      while(!me.drop)await nap(80);
+    }catch(e){}finally{me.drop=true;close();ready(null)}
+  })();
+  const ok=await within(up,2500,null);if(!ok)me.drop=true;return ok;
 }
 async function listen(open){
   let shut;const me=ear={open:open===true,drop:false,enough:false,closed:new Promise(ok=>shut=ok)};
@@ -1431,7 +1461,7 @@ $('set').addEventListener('click',e=>{const b=$('set').getBoundingClientRect();i
 $('set').addEventListener('close',endTalk);
 function start(d){
   try{const o=d&&d.names?d:JSON.parse(localStorage.getItem(KEY));if(o&&o.names)S={...S,...o}}catch(e){}
-  memo={};$('txt').value=S.draft||'';fillForm();$('who').value=SAY[S.who]?S.who:'normal';$('vsel').value=S.voice;$('rate').value=String(S.rate);draw();
+  memo={};$('txt').value=S.draft||'';fillForm();$('who').value=SAY[S.who]?S.who:'normal';$('vsel').value=S.voice;$('rate').value=String(S.rate);$('cut').value=S.cut?'1':'';draw();
 }
 // Das iPhone laesst Ansagen erst zu, wenn einmal beim Antippen gesprochen wurde
 // (beim Mikrofonknopf wartet listen(), bis dieser stumme Ton vorbei ist)
