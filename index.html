@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Dart-Rechner</title>
-<meta name="build" content="1798632572">
+<meta name="build" content="1798632817">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-title" content="Dart-Rechner">
 <meta name="theme-color" content="#b01c2e">
@@ -40,7 +40,7 @@ svg{display:block;width:100%;max-width:600px;margin:auto;touch-action:manipulati
 svg [data-s]{cursor:pointer}
 @media(hover:hover){svg path[data-s]:hover,svg circle[data-m]:hover{opacity:.75}}
 svg text{font:700 27px "Avenir Next Condensed","Arial Narrow",sans-serif;fill:#fff;text-anchor:middle;dominant-baseline:central;pointer-events:none}
-#hits circle{fill:#fff;stroke:#17130f;stroke-width:3;pointer-events:none}#hits circle:last-child{fill:var(--aim)}.bigv .nm{display:flex;justify-content:center;align-items:center}.bigv .nm>span:first-child{overflow:hidden;text-overflow:ellipsis;min-width:0}.mp{flex:none;display:inline-flex;gap:5px;margin-left:8px;vertical-align:middle}.mp b{display:none}.bigv .mp i{display:none}.bigv .mp b{display:block;min-width:1.5em;padding:0 .3em;box-sizing:border-box;border-radius:1em;background:var(--aim);color:#17130f;text-align:center;line-height:1.5;font-size:.85em}.mp i{width:10px;height:10px;border-radius:50%;border:2px solid #fff;box-sizing:border-box}.mp i.y{background:var(--aim);border-color:var(--aim)}#lbot{display:grid;gap:12px}#stt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}#stt[hidden],#lbot[hidden],#lmt[hidden],#lkd[hidden],#lhc[hidden],#lbh[hidden],#pls select[hidden],#lbn[hidden]{display:none}#stt [aria-pressed=true]{background:var(--aim);color:#17130f}
+#hits circle{fill:#fff;stroke:#17130f;stroke-width:3;pointer-events:none}#hits circle:last-child{fill:var(--aim)}.bigv .nm{display:flex;justify-content:center;align-items:center}.bigv .nm>span:first-child{overflow:hidden;text-overflow:ellipsis;min-width:0}.mp{flex:none;display:inline-flex;gap:5px;margin-left:8px;vertical-align:middle}.mp b{display:none}.bigv .mp i{display:none}.bigv .mp b{display:block;min-width:1.5em;padding:0 .3em;box-sizing:border-box;border-radius:1em;background:var(--aim);color:#17130f;text-align:center;line-height:1.5;font-size:.85em}.mp i{width:10px;height:10px;border-radius:50%;border:2px solid #fff;box-sizing:border-box}.mp i.y{background:var(--aim);border-color:var(--aim)}#lbot{display:grid;gap:12px}#stt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}#stt[hidden],#lbot[hidden],#lmt[hidden],#lkd[hidden],#lhc[hidden],#lbh[hidden],#pls select[hidden],#lbn[hidden],#ldp [hidden]{display:none}#ldp label{display:flex;align-items:center;gap:12px;min-height:44px;font-weight:400}#ldp input{width:24px;height:24px;min-height:0;margin:0;flex:none;accent-color:var(--aim)}#stt [aria-pressed=true]{background:var(--aim);color:#17130f}
 #aim *{fill:var(--aim);stroke:#17130f;stroke-width:3;pointer-events:none;animation:a 1.1s infinite alternate}
 @keyframes a{to{opacity:.6}}
 @media(prefers-reduced-motion:reduce){#aim *{animation:none}}
@@ -158,7 +158,7 @@ label{display:grid;gap:4px}input,select{width:100%;background:#fff;color:#17130f
 <form id="f"><fieldset><legend>Was spielt ihr?</legend><div id="modes"><label class="m"><input type="radio" name="mo" id="mo-301" value="301"><span><b>301</b><small>kurz</small></span></label><label class="m"><input type="radio" name="mo" id="mo-501" value="501"><span><b>501</b><small>klassisch</small></span></label><label class="m"><input type="radio" name="mo" id="mo-701" value="701"><span><b>701</b><small>lang</small></span></label><label class="m w"><input type="radio" name="mo" id="mo-cricket" value="cricket"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M8 16L16 8M8 8L16 16"/></svg><b>Cricket</b><small>15 bis 20 und Bull zumachen</small></span></label><label class="m w"><input type="radio" name="mo" id="mo-clock" value="clock"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 6.5V12l3.8 2.4"/></svg><b>Rund um die Uhr</b><small>von 1 bis 20, dann Bull und Eye</small></span></label><label class="m w"><input type="radio" name="mo" id="mo-killer" value="killer"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5 15.6 2.5 12.3 2.5 8.6A5 5 0 0 1 12 6.4a5 5 0 0 1 9.5 2.2c0 3.7-2.5 7-9.5 11.9Z"/></svg><b>Killer</b><small>nehmt euch die Leben ab, ab 2 Spielern</small></span></label><label class="m w"><input type="radio" name="mo" id="mo-doubles" value="doubles"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1"/></svg><b>Doppeltraining</b><small>Trefferquote auf die Doppel</small></span></label></div></fieldset>
 <label id="lds">Umfang<select id="dset"><option value="short">Kurz: 7 wichtige Doppel, 21 Würfe</option><option value="all">Alle Doppel und Eye, 63 Würfe</option></select></label>
 <label id="lkd">Was zählt?<select id="kds"><option value="">Das ganze Feld, 5 Leben</option><option value="1">Nur das Doppel, 3 Leben (schwerer)</option></select></label>
-<label id="ldb">Letzter Wurf<select id="dbl"><option value="1">muss ein Doppel sein</option><option value="">beliebiges Feld (leichter)</option></select></label>
+<label id="ldb">Letzter Wurf<select id="dbl"><option value="1">muss ein Doppel sein</option><option value="">beliebiges Feld (leichter)</option><option value="p">je Spieler verschieden</option></select></label><fieldset id="ldp"><legend>Wer muss mit Doppel ausmachen?</legend></fieldset>
 <fieldset><legend>Wer spielt mit?</legend><div id="pls"><div class="pl" id="r0"><span>1</span><input id="n0" maxlength="16" aria-label="Name von Spieler 1" placeholder="Name" autocomplete="off"><button type="button" data-rm="0" aria-label="Spieler 1 entfernen">×</button></div><div class="pl" id="r1"><span>2</span><input id="n1" maxlength="16" aria-label="Name von Spieler 2" placeholder="Name" autocomplete="off"><button type="button" data-rm="1" aria-label="Spieler 2 entfernen">×</button></div><div class="pl" id="r2"><span>3</span><input id="n2" maxlength="16" aria-label="Name von Spieler 3" placeholder="Name" autocomplete="off"><button type="button" data-rm="2" aria-label="Spieler 3 entfernen">×</button></div><div class="pl" id="r3"><span>4</span><input id="n3" maxlength="16" aria-label="Name von Spieler 4" placeholder="Name" autocomplete="off"><button type="button" data-rm="3" aria-label="Spieler 4 entfernen">×</button></div></div><p id="kq" role="alert" hidden>Killer geht erst ab zwei Spielern. Trag noch einen Namen ein oder wähle unten einen Bot.</p><button type="button" id="addp">Spieler hinzufügen</button></fieldset>
 <div id="lbot"><label>Bot als Gegner<select id="bot"><option value="">Kein Bot</option><option value="0">Anfänger, wirft etwa 25 pro Aufnahme</option><option value="1">Hobbyspieler, etwa 40</option><option value="2">Vereinsspieler, etwa 60</option><option value="3">Profi, etwa 90</option></select></label><label id="lbn">Name des Bots<input id="bn" maxlength="16" placeholder="Bot" autocomplete="off"></label><label id="lbh">Der Bot startet bei<select id="hb"></select></label></div>
 <label id="lhc">Vorsprung<select id="hc1"><option value="">Alle starten gleich</option><option value="1">Jeder hat eine eigene Startzahl</option></select></label>
@@ -192,11 +192,13 @@ const $=i=>document.getElementById(i),KEY='dart1';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const ORDER=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
 // S = gesamter Spielzustand. Der Punktestand wird immer aus den Wuerfen neu berechnet.
-let S={mode:'x01',say:true,draft:'',names:['Spieler 1','Spieler 2'],start:501,dbl:true,darts:[],wins:[0,0],first:0,view:0,big:false,easy:false,dset:'short',who:'normal',voice:'',rate:1,gid:'',saved:'',bot:null,match:0,kd:false,hc:null};
+let S={mode:'x01',say:true,draft:'',names:['Spieler 1','Spieler 2'],start:501,dbl:true,darts:[],wins:[0,0],first:0,view:0,big:false,easy:false,dset:'short',who:'normal',voice:'',rate:1,gid:'',saved:'',bot:null,match:0,kd:false,hc:null,dp:null};
 const startOf=i=>S.hc?.[i]||S.start; // mit Vorsprung hat jeder seine eigene Startzahl
 let mult=1;
 
 /* ---------- Spielregeln: X01 (301, 501, 701) ---------- */
+// Muss dieser Spieler mit Doppel ausmachen? S.dp = Liste je Spieler, sonst gilt S.dbl fuer alle. DB = Regel fuer den, der gerade dran ist
+const needD=i=>S.dp?!!S.dp[i]:!!S.dbl;let DB=true;
 function playX01(){
   const n=S.names.length,P=S.names.map((_,i)=>({score:startOf(i),pts:0,cnt:0,hi:0,fin:0,last:''}));
   let cur=S.first%n,turn=[],from=S.start,win=-1,note='',ev=null;
@@ -204,14 +206,14 @@ function playX01(){
     const p=P[cur],sum=s==='v',v=sum?m:s*m,r=p.score-v; // 'v' = ganze Aufnahme als Summe
     if(!turn.length){from=p.score;note=''}
     turn.push([s,m]);p.cnt+=sum?3:1;
-    const bust=r<0||(S.dbl&&(r===1||(r===0&&m!==2&&!sum)));
+    const bust=r<0||(needD(cur)&&(r===1||(r===0&&m!==2&&!sum)));
     if(bust){p.pts-=from-p.score;p.score=from;p.last='überworfen';note=S.names[cur]+' hat sich überworfen, es bleibt bei '+from+'.'}
     else{p.score=r;p.pts+=v;if(r===0){win=cur;p.fin=from;p.hi=Math.max(p.hi,from);break}}
     if(bust||sum||turn.length===3){if(!bust){p.last=(from-r)+' Punkte';p.hi=Math.max(p.hi,from-r)}
       const w=from-r;ev={n:S.names[cur],v:w+(w===1?' Punkt':' Punkte'),k:bust?'bust':w===180?'max':w>=100?'top':w>=60?'good':w>=26?'ok':w?'low':'zero'};
       cur=(cur+1)%n;turn=[]}
   }
-  return{P,cur,turn,win,note,ev};
+  DB=needD(cur);return{P,cur,turn,win,note,ev};
 }
 
 /* ---------- Zielempfehlung ---------- */
@@ -220,9 +222,9 @@ for(let s=1;s<=20;s++){ALL.push([s,1,1.3+(20-s)*.005],[s,2,3],[s,3,s>18?2+(20-s)
 ALL.push([25,1,2],[25,2,3.5]);
 const FIN={20:0,16:0,8:.5,10:.5,12:.5,18:.5,4:.5,6:.8,14:.8,2:1,1:1.5,25:4};
 let memo={};
-const endCost=(s,m,c)=>S.dbl?(m===2?(FIN[s]??1.2):Infinity):c;
+const endCost=(s,m,c)=>DB?(m===2?(FIN[s]??1.2):Infinity):c;
 function finish(r,n){ // guenstigster Weg auf 0 mit hoechstens n Darts
-  const k='f'+r+'_'+n;if(k in memo)return memo[k];
+  const k='f'+(DB?1:0)+r+'_'+n;if(k in memo)return memo[k];
   let b=null;
   if(n>0&&r>0&&r<=60*n)for(const [s,m,c] of ALL){
     const q=r-s*m;if(q<0)continue;
@@ -232,10 +234,10 @@ function finish(r,n){ // guenstigster Weg auf 0 mit hoechstens n Darts
   return memo[k]=b;
 }
 function setup(r,n){ // kein Ende moeglich: guten Rest stellen
-  const k='s'+r+'_'+n;if(k in memo)return memo[k];
+  const k='s'+(DB?1:0)+r+'_'+n;if(k in memo)return memo[k];
   if(!n){const x=finish(r,3);return memo[k]={c:x?x.c+r*.04:20+r*.2,d:[]}}
   let b=null;
-  for(const [s,m,c] of ALL){const q=r-s*m;if(q<(S.dbl?2:1))continue;
+  for(const [s,m,c] of ALL){const q=r-s*m;if(q<(DB?2:1))continue;
     const x=setup(q,n-1);if(!b||c+x.c<b.c)b={c:c+x.c,d:[[s,m],...x.d]}}
   return memo[k]=b||{c:99,d:[]};
 }
@@ -257,24 +259,24 @@ function policy(){
       const h=where(X+r*Math.cos(a),Y+r*Math.sin(a)),k=h[0]*h[1]+(h[1]===2?'d':'');(c[k]??=[h[0]*h[1],h[1]===2,0])[2]+=1/1920}
     return[d,Object.values(c)];
   });
-  const k=S.dbl?1:0;if(POL[k])return POL[k];
+  const k=DB?1:0;if(POL[k])return POL[k];
   const E=[0],best=[null];
   for(let r=1;r<=701;r++){
-    E[r]=Infinity;if(S.dbl&&r===1)continue;
+    E[r]=Infinity;if(DB&&r===1)continue;
     for(const [d,out] of AIMS){let sum=1,stay=0;const left=r-d[0]*d[1];
-      if(left<0||(S.dbl&&left===1)||(d[1]===2?left:S.dbl&&!left))continue; // Doppel nur zum Ausmachen, Treffer muss gueltig sein
+      if(left<0||(DB&&left===1)||(d[1]===2?left:DB&&!left))continue; // Doppel nur zum Ausmachen, Treffer muss gueltig sein
       for(const [v,dd,p] of out){const q=r-v;
-        if(!v)stay+=p;else if(q<0||(S.dbl&&(q===1||(q===0&&!dd)))){stay+=p;sum+=p}else sum+=p*E[q]}
+        if(!v)stay+=p;else if(q<0||(DB&&(q===1||(q===0&&!dd)))){stay+=p;sum+=p}else sum+=p*E[q]}
       const e=stay<.9999?sum/(1-stay):Infinity;if(e<E[r]){E[r]=e;best[r]=d}}
   }
   return POL[k]=best;
 }
 // Hoechster Wurf zuerst. Nur ein Doppel, das zum Ausmachen noetig ist, bleibt am Schluss
 function down(d){
-  const v=([s,m])=>s*m,keep=S.dbl&&d.at(-1)?.[1]===2,x=(keep?d.slice(0,-1):[...d]).sort((a,b)=>v(b)-v(a));return keep?[...x,d.at(-1)]:x}
+  const v=([s,m])=>s*m,keep=DB&&d.at(-1)?.[1]===2,x=(keep?d.slice(0,-1):[...d]).sort((a,b)=>v(b)-v(a));return keep?[...x,d.at(-1)]:x}
 function easyPlan(r,n){
   const best=policy(),d=[];
-  while(n-->0&&r>0&&best[r]){const x=best[r],q=r-x[0]*x[1];if(q<0||(S.dbl&&q===1)){if(!d.length)d.push(x);break}d.push(x);r=q}
+  while(n-->0&&r>0&&best[r]){const x=best[r],q=r-x[0]*x[1];if(q<0||(DB&&q===1)){if(!d.length)d.push(x);break}d.push(x);r=q}
   return{d:down(d),rest:r};
 }
 // Weg auf 0 mit hoechstens n Darts, passend zur gewaehlten Zielhilfe
@@ -498,7 +500,7 @@ const quote=(h,n)=>n?Math.round(h/n*100)+' %':'–';
    play() rechnet aus S.darts den Stand, advise(g) empfiehlt Wuerfe, say(g) liefert die Ansage, target(g) das Feld fuer "Treffer", label() die Kopfzeile,
    card(p) den Inhalt der Spielerkarte, done(p) den Satz nach dem Sieg. */
 const MODES={
-  x01:{play:playX01,advise:adviseX01,say:sayX01,label:()=>(S.hc?'Vorsprung':S.start)+(S.dbl?', Ende mit Doppel':', Ende beliebig'),
+  x01:{play:playX01,advise:g=>{DB=needD(g.cur);return adviseX01(g)},say:g=>{DB=needD(g.cur);return sayX01(g)},label:()=>(S.hc?'Vorsprung':S.start)+(S.dp?', Doppel nur für '+S.names.filter((_,i)=>S.dp[i]).join(', '):S.dbl?', Ende mit Doppel':', Ende beliebig'),
     card:p=>[p.score,'Schnitt '+(p.cnt?(p.pts/p.cnt*3).toFixed(1).replace('.',','):'0')],done:p=>'Mit '+p.cnt+' Darts auf 0.'},
   clock:{play:playClock,advise:adviseClock,say:sayClock,label:()=>'Rund um die Uhr',
     card:p=>[p.t<GOALS.length?short(GOALS[p.t]):'Fertig',p.t+' von 22'],done:p=>'Alle 22 Felder mit '+p.cnt+' Darts.',
@@ -691,7 +693,7 @@ function syncGame(g){
   if(!S.gid)S.gid=newId();
   if(g.win>=0&&S.saved!==S.gid){
     S.saved=S.gid;
-    put(S.gid,{at:Date.now(),mode:S.mode,start:S.start,...(S.hc&&isX()?{hc:[...S.hc]}:{}),dbl:!!S.dbl,names:[...S.names],win:g.tie?-1:g.win,...(S.bot?{bot:{...S.bot}}:{}),...(matchWon(g)?{match:S.match}:{}),p:g.P.map(p=>({cnt:p.cnt,mk:p.tot??0,h:p.h??0,k:p.k??0,d:p.d??{},pts:p.pts??0,hi:p.hi??0,fin:p.fin??0,t:p.t??0}))});
+    put(S.gid,{at:Date.now(),mode:S.mode,start:S.start,...(S.hc&&isX()?{hc:[...S.hc]}:{}),dbl:!!S.dbl,...(S.dp&&isX()?{dp:[...S.dp]}:{}),names:[...S.names],win:g.tie?-1:g.win,...(S.bot?{bot:{...S.bot}}:{}),...(matchWon(g)?{match:S.match}:{}),p:g.P.map(p=>({cnt:p.cnt,mk:p.tot??0,h:p.h??0,k:p.k??0,d:p.d??{},pts:p.pts??0,hi:p.hi??0,fin:p.fin??0,t:p.t??0}))});
   }else if(g.win<0&&S.saved===S.gid){S.saved='';put(S.gid,null)} // Sieg zurueckgenommen
 }
 /* Abgleich zwischen Geraeten ueber Firebase (Firestore). Der Code ist der Schluessel: runden/<Code>/spiele/<id>
@@ -821,7 +823,7 @@ function showStats(){
   const avgs=g=>g.bot&&(g.mode||'x01')==='x01'?'<br>Schnitt: '+g.names.map((n,i)=>esc(n)+' '+(num(g.p[i]?.cnt)?de(num(g.p[i].pts)/num(g.p[i].cnt)*3):'–')).join(', '):'';
   $('games').innerHTML=G.slice(0,10).map(([id,g])=>{
     const w=g.names[g.win]??g.names[0],o=g.names.filter((_,i)=>i!==Math.max(0,num(g.win)));
-    return`<li><span>${new Date(num(g.at)).toLocaleDateString('de-DE',{day:'numeric',month:'numeric',year:'2-digit'})}, ${{clock:'Rund um die Uhr',cricket:'Cricket',killer:'Killer',doubles:'Doppeltraining'}[g.mode]||num(g.start)}: ${esc(w)} ${o.length?(num(g.win)<0?'unentschieden gegen ':'gewinnt gegen ')+esc(o.join(', ')):'allein'}${Array.isArray(g.hc)?', mit Vorsprung':''}${g.match?', Match gewonnen':''}${g.bot&&LEVELS[num(g.bot.lv)]?' ('+LEVELS[num(g.bot.lv)][0]+')':''}${avgs(g)}</span><button data-del="${esc(id)}">${ask===id?'Wirklich löschen?':'Löschen'}</button></li>`}).join('');
+    return`<li><span>${new Date(num(g.at)).toLocaleDateString('de-DE',{day:'numeric',month:'numeric',year:'2-digit'})}, ${{clock:'Rund um die Uhr',cricket:'Cricket',killer:'Killer',doubles:'Doppeltraining'}[g.mode]||num(g.start)}: ${esc(w)} ${o.length?(num(g.win)<0?'unentschieden gegen ':'gewinnt gegen ')+esc(o.join(', ')):'allein'}${Array.isArray(g.hc)?', mit Vorsprung':''}${Array.isArray(g.dp)?', Doppel nur für '+esc(g.names.filter((_,i)=>g.dp[i]).join(', ')):''}${g.match?', Match gewonnen':''}${g.bot&&LEVELS[num(g.bot.lv)]?' ('+LEVELS[num(g.bot.lv)][0]+')':''}${avgs(g)}</span><button data-del="${esc(id)}">${ask===id?'Wirklich löschen?':'Löschen'}</button></li>`}).join('');
   $('sn').textContent=(!G.length&&every.length?'Hier gibt es noch keine beendete Runde. ':G.length?(G.length>10?'Die Liste zeigt die letzten 10 Runden, gerechnet wird mit allen. ':''):'Noch keine Runde beendet. Sobald jemand gewinnt, erscheint hier eure Statistik. ')+
     (dbState==='none'?(SY.code?'':'Hier wird nur auf diesem Gerät gespeichert.'):dbState==='error'?'Der Speicher ist gerade nicht erreichbar, neue Runden werden auf diesem Gerät gemerkt und beim nächsten Öffnen nachgetragen.':dbState==='wait'?'Gespeicherte Runden werden geladen …':'');
 }
@@ -1123,7 +1125,7 @@ function parse(text){
       else if(!g.turn.length){
         total=n;darts.length=0;m=0;if(!err.includes('kenne ich nicht'))err='';
         if(NOSUM.includes(n))err=n+' Punkte sind mit drei Darts nicht möglich.';
-        else if(n===rest&&!finish(n,3))err=n+' kann man mit drei Darts nicht ausmachen'+(S.dbl?', weil der letzte ein Doppel sein muss.':'.');
+        else if(n===rest&&!finish(n,3))err=n+' kann man mit drei Darts nicht ausmachen'+(DB?', weil der letzte ein Doppel sein muss.':'.');
       }else if(!field(n)&&n)err='Die Aufnahme ist schon angefangen. Nenne die restlichen Würfe einzeln, oder nimm sie erst mit „zurück“ zurück.';
     }else if(nums.length===1&&err)err='Mehr als 180 Punkte sind mit drei Darts nicht möglich.';
   }
@@ -1369,28 +1371,37 @@ const getMo=()=>document.querySelector('[name=mo]:checked')?.value||'501';
 $('f').addEventListener('submit',e=>{e.preventDefault();
   const v=getMo(),lv=v==='doubles'?'':$('bot').value,names=[0,1,2,3].map(i=>$('n'+i).value.trim()).filter(Boolean).slice(0,lv?3:4);if(!names.length)names.push('Spieler 1');
   const hs=hcOn()?[0,1,2,3].filter(i=>$('n'+i).value.trim()).slice(0,lv?3:4).map(i=>+HC[i].value):null; // Startzahlen, in derselben Reihenfolge wie die Namen
+  const ds=dpOn()?[0,1,2,3].filter(i=>$('n'+i).value.trim()).slice(0,lv?3:4).map(i=>dpBox(i).checked):null;if(lv)ds?.push(dpBox(4).checked);
   if(lv){names.push($('bn').value.trim()||'Bot');hs?.push(+$('hb').value)}
   if(v==='killer'&&names.length<2){$('kq').hidden=false;$('kq').scrollIntoView({block:'center'});if(rows<2){rows=2;rowUI()}return}
-  S={...S,names,mode:MODES[v]?v:'x01',kd:!!$('kds').value,dset:$('dset').value,start:+v||S.start,hc:hs&&hs.length===names.length&&hs.some(x=>x!==+v)?hs:null,dbl:!!$('dbl').value,darts:[],wins:names.map(()=>0),first:0,gid:newId(),bot:lv?{i:names.length-1,lv:+lv}:null,match:names.length>1?+$('mt').value:0};
+  S={...S,names,mode:MODES[v]?v:'x01',kd:!!$('kds').value,dset:$('dset').value,start:+v||S.start,hc:hs&&hs.length===names.length&&hs.some(x=>x!==+v)?hs:null,dbl:ds?ds.length!==names.length||ds.some(Boolean):!!$('dbl').value,dp:ds&&ds.length===names.length&&new Set(ds).size>1?ds:null,darts:[],wins:names.map(()=>0),first:0,gid:newId(),bot:lv?{i:names.length-1,lv:+lv}:null,match:names.length>1?+$('mt').value:0};
   hush();memo={};tapped=0;botN=-1;talk=[];$('heard').textContent='';$('set').close();draw();scrollTo(0,0)});
 const botUI=()=>{const on=!$('lbot').hidden&&!!$('bot').value;$('lbn').hidden=!on;if(on&&rows>3){rows=3}rowUI()};
 $('bot').onchange=()=>{ // allein gegen den Bot: den leeren oder zweiten Platz gleich freimachen
   if($('bot').value&&rows===2&&(!$('n1').value.trim()||/^Spieler 2$/.test($('n1').value.trim()))){$('n1').value='';rows=1}botUI()};
+// Doppel je Spieler: ein Haken pro Name, der letzte gehoert dem Bot
+const DP=[0,1,2,3,4].map(()=>{const l=document.createElement('label');l.innerHTML='<input type="checkbox" checked><span></span>';$('ldp').append(l);return l});
+const dpOn=()=>!$('ldp').hidden,dpBox=i=>DP[i].firstChild;
+function dpUI(){
+  const bot=!!$('bot').value&&!$('lbot').hidden,many=rows>1||bot,o=$('dbl').querySelector('[value=p]');o.hidden=o.disabled=!many;if(!many&&$('dbl').value==='p')$('dbl').value='1';
+  $('ldp').hidden=$('ldb').hidden||$('dbl').value!=='p';
+  DP.forEach((l,i)=>{l.hidden=i<4?i>=rows:!bot;l.lastChild.textContent=i<4?$('n'+i).value.trim()||'Spieler '+(i+1):$('bn').value.trim()||'Bot'})}
+$('dbl').onchange=dpUI;$('pls').addEventListener('input',dpUI);$('bn').addEventListener('input',dpUI);
 const HC=[0,1,2,3].map(i=>{const s=document.createElement('select');s.id='h'+i;s.setAttribute('aria-label','Startzahl von Spieler '+(i+1));$('r'+i).querySelector('[data-rm]').before(s);return s}).concat($('hb'));
 HC.forEach(s=>s.innerHTML=[101,201,301,401,501,601,701].map(n=>`<option>${n}</option>`).join(''));
 const hcOn=()=>!$('lhc').hidden&&!!$('hc1').value,hcReset=()=>HC.forEach(s=>s.value=MODES[getMo()]?'501':getMo());
-function hcUI(){$('lhc').hidden=!!MODES[getMo()]||rows<2&&!$('bot').value;const on=hcOn();$('pls').classList.toggle('hcon',on);HC.slice(0,4).forEach(s=>s.hidden=!on);$('lbh').hidden=!on||!$('bot').value}
+function hcUI(){$('lhc').hidden=!!MODES[getMo()]||rows<2&&!$('bot').value;const on=hcOn();$('pls').classList.toggle('hcon',on);HC.slice(0,4).forEach(s=>s.hidden=!on);$('lbh').hidden=!on||!$('bot').value;dpUI()}
 $('hc1').onchange=()=>{hcReset();hcUI()};
 function modeUI(){const v=getMo();$('kq').hidden=true;$('lkd').hidden=v!=='killer';$('lbot').hidden=v==='doubles';botUI();$('ldb').hidden=!!MODES[v];$('lds').hidden=v!=='doubles';hcUI()}
 $('modes').onchange=()=>{hcReset();modeUI()};
 function rowUI(){hcUI();$('lmt').hidden=rows<2&&(!$('bot').value||$('lbot').hidden);[0,1,2,3].forEach(i=>$('r'+i).hidden=i>=rows);$('addp').hidden=rows>($('bot').value&&!$('lbot').hidden?2:3);document.querySelectorAll('[data-rm]').forEach(b=>b.style.visibility=rows>1?'':'hidden')}
 $('addp').onclick=()=>{rows++;rowUI();$('n'+(rows-1)).focus()};
 $('pls').addEventListener('click',e=>{const k=e.target.dataset.rm;if(k===undefined)return;
-  for(let i=+k;i<3;i++){$('n'+i).value=$('n'+(i+1)).value;HC[i].value=HC[i+1].value}$('n3').value='';rows--;rowUI()});
+  for(let i=+k;i<3;i++){$('n'+i).value=$('n'+(i+1)).value;HC[i].value=HC[i+1].value;dpBox(i).checked=dpBox(i+1).checked}dpBox(3).checked=true;$('n3').value='';rows--;rowUI()});
 function fillForm(){
   $('mt').value=String(S.match||0);const N=S.names.filter((_,i)=>i!==S.bot?.i);$('bot').value=S.bot?String(S.bot.lv):'';$('bn').value=S.bot?S.names[S.bot.i]:'Bot';
   [0,1,2,3].forEach(i=>$('n'+i).value=N[i]||'');rows=N.length;
-  const m=$('mo-'+(isX()?S.start:S.mode));if(m)m.checked=true;$('dset').value=S.dset;$('kds').value=S.kd?'1':'';$('dbl').value=S.dbl?'1':'';
+  const m=$('mo-'+(isX()?S.start:S.mode));if(m)m.checked=true;$('dset').value=S.dset;$('kds').value=S.kd?'1':'';$('dbl').value=S.dp?'p':S.dbl?'1':'';DP.forEach((_,i)=>dpBox(i).checked=!S.dp||!!(i<4?S.dp.filter((_,j)=>j!==S.bot?.i)[i]??true:S.dp[S.bot?.i]??true));
   hcReset();$('hc1').value=S.hc&&isX()?'1':'';if(S.hc){S.hc.filter((_,i)=>i!==S.bot?.i).forEach((x,i)=>HC[i].value=x);if(S.bot)$('hb').value=S.hc[S.bot.i]}
   modeUI();
 }
