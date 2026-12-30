@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Dart-Rechner</title>
-<meta name="build" content="1798663470">
+<meta name="build" content="1798663753">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-title" content="Dart-Rechner">
 <meta name="theme-color" content="#b01c2e">
@@ -195,7 +195,7 @@ label{display:grid;gap:4px}input,select{width:100%;background:#fff;color:#17130f
 <label>Am Ende<select id="tue"><option value="1">Finale zwischen Platz 1 und 2</option><option value="">Kein Finale, die Tabelle entscheidet</option></select></label>
 <p id="tuq" role="status"></p><button class="go">Turnier starten</button></form><div id="tuv"></div></dialog>
 <dialog id="set" aria-labelledby="seth">
-<div id="top"><h2 id="seth">Neues Spiel</h2><button id="rsb" hidden aria-label="Spiel zurücksetzen">Zurücksetzen</button><button id="shut" aria-label="Schließen">×</button><nav id="nav" aria-label="Menü"><button data-pane="stats">Statistik</button><button data-pane="hlp">Erklären</button><button data-pane="cfg">Einstellungen</button></nav></div>
+<div id="top"><h2 id="seth">Neues Spiel</h2><button id="rsb" hidden aria-label="Spiel zurücksetzen">Zurücksetzen</button><button id="shut" aria-label="Schließen">×</button><nav id="nav" aria-label="Menü"><button data-pane="stats">Statistik</button><button data-pane="hlp">Erklären</button><button data-pane="inp">Eingabe</button><button data-pane="cfg">Einstellungen</button></nav></div>
 <div id="rsq" hidden><p>Alle Würfe dieser Runde löschen? Modus, Spieler und Siege bleiben.</p><button id="rsy">Ja, zurücksetzen</button><button id="rsn">Abbrechen</button></div>
 <form id="f"><button type="button" id="turb"></button><fieldset><legend>Was spielt ihr?</legend><div id="modes"><label class="m"><input type="radio" name="mo" id="mo-301" value="301"><span><b>301</b><small>kurz</small></span></label><label class="m"><input type="radio" name="mo" id="mo-501" value="501"><span><b>501</b><small>klassisch</small></span></label><label class="m"><input type="radio" name="mo" id="mo-701" value="701"><span><b>701</b><small>lang</small></span></label><label class="m w"><input type="radio" name="mo" id="mo-cricket" value="cricket"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M8 16L16 8M8 8L16 16"/></svg><b>Cricket</b><small>15 bis 20 und Bull zumachen</small></span></label><label class="m w"><input type="radio" name="mo" id="mo-clock" value="clock"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 6.5V12l3.8 2.4"/></svg><b>Rund um die Uhr</b><small>von 1 bis 20, dann Bull oder Eye</small></span></label><label class="m w"><input type="radio" name="mo" id="mo-killer" value="killer"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5 15.6 2.5 12.3 2.5 8.6A5 5 0 0 1 12 6.4a5 5 0 0 1 9.5 2.2c0 3.7-2.5 7-9.5 11.9Z"/></svg><b>Killer</b><small>nehmt euch die Leben ab, ab 2 Spielern</small></span></label><label class="m w"><input type="radio" name="mo" id="mo-shanghai" value="shanghai"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14L13 20M8 12.5h9"/></svg><b>Shanghai</b><small>sieben Runden, von der 1 bis zur 7</small></span></label><label class="m w"><input type="radio" name="mo" id="mo-doubles" value="doubles"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1"/></svg><b>Doppeltraining</b><small>Trefferquote auf die Doppel</small></span></label></div></fieldset>
 <label id="lds">Umfang<select id="dset"><option value="short">Kurz: 7 wichtige Doppel, 21 Würfe</option><option value="all">Alle Doppel und Eye, 63 Würfe</option></select></label>
@@ -212,7 +212,8 @@ label{display:grid;gap:4px}input,select{width:100%;background:#fff;color:#17130f
 <h3>Geräte verbinden</h3><div id="syoff"><p>So seht ihr dieselbe Statistik auf Handy und Tablet. Namen und Ergebnisse liegen dann zusätzlich online bei Google Firebase.</p>
 <button id="synew">Code erstellen</button><p>Hast du schon einen Code vom anderen Gerät?</p><form id="syf"><input id="syc" aria-label="Code vom anderen Gerät" placeholder="Code einfügen" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false"><button>Verbinden</button></form></div>
 <div id="syon" hidden><p>Gib diesen Code auf dem anderen Gerät ein. Wer ihn hat, sieht eure Statistik und kann sie ändern.</p><output id="syo"></output><div class="syb"><button id="sycp">Code kopieren</button><button id="syx">Trennen</button></div></div><p id="sys" role="status"></p></section>
-<section id="hlp" class="pane" hidden><div id="exm" role="group" aria-label="Spiel auswählen"></div><div id="exb"><button id="exr">Regeln vorlesen</button><button id="exs">Vorlesen stoppen</button></div><p id="kiv" role="status"></p><div id="ex"></div><div id="ex2"></div></section>
+<section id="hlp" class="pane" hidden><div id="exm" role="group" aria-label="Spiel auswählen"></div><div id="exb"><button id="exr">Regeln vorlesen</button><button id="exs">Vorlesen stoppen</button></div><p id="kiv" role="status"></p><div id="ex"></div></section>
+<section id="inp" class="pane" hidden></section>
 <section id="cfg" class="pane" hidden>
 <button id="easy" role="switch" aria-checked="false"><span><b>Anfänger-Ziele</b><small>Leichtere Felder bei 301, 501, 701 und Cricket</small></span><i></i></button>
 <h3>Ansager</h3><div id="vo"><label>Stil<select id="who"><option value="normal">Normal</option><option value="dry">Trockener Kommentator</option></select></label>
@@ -1177,9 +1178,13 @@ function exUI(){
   $('exm').innerHTML=Object.entries(EXPL).map(([k,e])=>`<button data-ex="${k}" aria-pressed="${k===exM}">${e.n}</button>`).join('');
   $('ex').innerHTML=(now?`<div class="ex tipp"><h2>Gerade bei euch</h2><p>${esc(now)}</p></div>`:'')+
     `<div class="ex"><h2>${e.t}</h2><p class="lead">${e.lead}</p><figure>${exBoard(e.hi)}<figcaption>${e.cap}</figcaption></figure><h3>So geht es</h3><ol>${e.steps.map(x=>`<li><span>${x}</span></li>`).join('')}</ol><h3>Gut zu wissen</h3><ul>${e.know.map(x=>`<li>${x}</li>`).join('')}</ul><h3>Tipp für den Anfang</h3><p>${e.tip}</p></div>`;
-  $('ex2').innerHTML=`<div class="ex"><h2>Einsprechen und schreiben</h2><p>Tippe auf das Mikrofon oder schreib ins Feld daneben. Bei Freihändig sagst du vorher „Eintragen“.</p><ul class="say">${[...e.say,['zurück','letzte Eingabe weg'],['Moment','hält die Ansage an, bei Freihändig']].map(([a,b])=>`<li><b>„${a}“</b><span>${b}</span></li>`).join('')}</ul></div>`+
-    `<div class="ex"><h2>Die Scheibe</h2><ul class="say">${[['Doppel','schmaler Ring ganz außen, zählt zweifach'],['Triple','schmaler Ring innen, zählt dreifach'],['Bull','Ring um die Mitte, 25 Punkte'],['Eye','genau die Mitte, 50 Punkte']].map(([a,b])=>`<li><b>${a}</b><span>${b}</span></li>`).join('')}</ul></div>`;
 }
+// Reiter Eingabe: einmal fuer alle Spiele, die Beispiele stehen bei EXPL unter say
+const sayList=L=>`<ul class="say">${L.map(([a,b])=>`<li><b>${a}</b><span>${b}</span></li>`).join('')}</ul>`,quoted=L=>sayList(L.map(([a,b])=>['„'+a+'“',b]));
+$('inp').innerHTML=`<div class="ex"><h2>So geht es</h2><ol><li><span><strong>Mikrofon:</strong> Tippe unten auf das Mikrofon und sag deine Würfe.</span></li><li><span><strong>Freihändig:</strong> Schalte Freihändig ein. Dann sagst du zuerst „Eintragen“ und danach deine Würfe, ohne zu tippen.</span></li><li><span><strong>Schreiben:</strong> Schreib deine Würfe ins Feld neben dem Mikrofon und tippe auf den Haken. „20 5 19“ sind drei einzelne Würfe.</span></li></ol></div>
+<div class="ex"><h2>Geht immer</h2>${quoted([['zurück','letzte Eingabe weg'],['null','daneben']])}<h3>Nur bei Freihändig</h3>${quoted([['Eintragen','vor jeder Eingabe'],['Moment','hält die Ansage an']])}<p>Nach „Moment“ reicht „zurück“, dann kannst du neu eintragen.</p></div>
+<div class="ex"><h2>Beispiele je Spiel</h2>${Object.values(EXPL).map(e=>`<h3>${e.t}</h3>${quoted(e.say)}`).join('')}</div>
+<div class="ex"><h2>So heißen die Felder</h2>${sayList([['Doppel','schmaler Ring ganz außen, zählt zweifach'],['Triple','schmaler Ring innen, zählt dreifach'],['Bull','Ring um die Mitte, 25 Punkte'],['Eye','genau die Mitte, 50 Punkte']])}</div>`;
 $('exm').onclick=e=>{const k=e.target.closest('[data-ex]')?.dataset.ex;if(!k)return;endTalk();exM=k;exUI();$('exm').querySelector('[aria-pressed=true]').focus()};
 $('exr').onclick=()=>{const e=EXPL[exM];readOut([e.t+'.',e.lead,...e.steps,...e.know,'Ein Tipp:',e.tip].join(' ').replaceAll('Eye','Ai'),$('kiv'))};
 $('exs').onclick=()=>{hush();$('kiv').textContent=''};
@@ -1722,7 +1727,7 @@ function fillForm(){
   hcReset();$('hc1').value=S.hc&&isX()?'1':'';if(S.hc){S.hc.filter((_,i)=>i!==S.bot?.i).forEach((x,i)=>HC[i].value=x);if(S.bot)$('hb').value=S.hc[S.bot.i]}
   modeUI();
 }
-const TITLE={f:'Neues Spiel',stats:'Statistik',hlp:'Spiel erklären',cfg:'Einstellungen'};
+const TITLE={f:'Neues Spiel',stats:'Statistik',hlp:'Spiel erklären',inp:'Eingabe',cfg:'Einstellungen'};
 function endTalk(){if($('kiv').textContent.startsWith('Liest')||$('vos').textContent.startsWith('Liest'))hush();$('kiv').textContent=$('vos').textContent=''}
 function pane(id){
   endTalk();for(const k in TITLE)$(k).hidden=k!==id;$('seth').textContent=id==='f'?TITLE.f:'Menü';
