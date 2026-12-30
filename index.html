@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Dart-Rechner</title>
-<meta name="build" content="1798632817">
+<meta name="build" content="1798633332">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-title" content="Dart-Rechner">
 <meta name="theme-color" content="#b01c2e">
@@ -1361,7 +1361,7 @@ async function voices(){
   use('tts').then(setupVoice);use('sample').then(s=>{sample=s;kiWait=false});
 }
 $('svg').addEventListener('click',hit);$('keys').addEventListener('click',hit);
-$('slots').addEventListener('click',e=>{if(e.target.id==='undo'){hush();tapped=0;if(dropBot())S.darts.pop();draw()}});
+$('slots').addEventListener('click',e=>{if(e.target.id==='undo'){hush();tapped=0;pend='';$('heard').textContent='';if(dropBot())S.darts.pop();draw()}});
 $('tip').addEventListener('click',e=>{if(e.target.id!=='again')return;
   $('heard').textContent='';const w=play();if(matchWon(w))S.wins=S.names.map(()=>0);else if(!w.tie)S.wins[w.win]++;S.first=(S.first+1)%S.names.length;S.darts=[];botN=-1;S.gid=newId();draw()});
 // Die Knoepfe stehen ganz unten, Scheibe und Tasten oben: nach dem Umschalten dorthin springen
