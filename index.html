@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Dart-Rechner</title>
-<meta name="build" content="1798649075">
+<meta name="build" content="1798649423">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-title" content="Dart-Rechner">
 <meta name="theme-color" content="#b01c2e">
@@ -38,8 +38,8 @@ body:not(.bigv) .p.on .nm::before{content:"";display:inline-block;width:14px;hei
 .tv tbody th,.tv td{height:var(--h);padding:0;background:var(--deep);text-align:center;line-height:1}.tv thead .g{width:10px}.tv td.g{background:none}.tv tr:first-child>.pt{border-top-right-radius:10px}.tv tr:last-child>.pt{border-bottom-right-radius:10px}.tv tbody tr:first-child>th{border-top-left-radius:10px}.tv tbody tr:last-child>th{border-bottom-left-radius:10px}.tv tbody th{position:relative;text-align:left;padding-left:26px;font-weight:400;overflow:hidden}
 .tv .nm{display:block;text-align:left;font-size:20px;font-weight:600;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tv .un{display:flex;gap:12px;align-items:baseline;white-space:nowrap;overflow:hidden}.tv .un small{font-size:14px;margin:0;opacity:.85;overflow:hidden;text-overflow:ellipsis}.tv .av{flex:none;margin:0;font-size:14px;line-height:1.2}.tv .av b{font-size:17px}.tv .av i{display:none}
 .tv td{font-family:"Avenir Next Condensed","Arial Narrow",sans-serif;font-weight:700}
-/* Saetze und Legs: kleines Kaestchen je Zeile, mittig auf Hoehe des Namens, die Beschriftung steht direkt ueber dem ersten */
-.tv{--m:clamp(22px,calc(var(--h)*.42),38px)}.tv thead .g~th{color:transparent}.tv tbody :is(.st,.lg){background:none;font:600 calc(var(--m)*.56)/1 system-ui,sans-serif}.tv :is(.st,.lg) span{position:relative;display:grid;place-items:center;height:var(--m);box-sizing:border-box;background:light-dark(#650b18,#5a0f1c);border:var(--l)}.tv .st span{border-right:0;border-radius:6px 0 0 6px}.tv .lg span{border-radius:0 6px 6px 0}.tv .g+.lg span{border-radius:6px}
+/* Saetze und Legs: ein kleiner Block, dessen Trennstriche auf der Linie zwischen den Namen liegen: erste Zeile nach unten, letzte nach oben gerueckt, dazwischen volle Hoehe */
+.tv{--m:clamp(22px,calc(var(--h)*.42),38px)}.tv thead .g~th{color:transparent}.tv tbody :is(.st,.lg){background:none;font:600 calc(var(--m)*.56)/1 system-ui,sans-serif}.tv :is(.st,.lg) span{position:relative;display:grid;place-items:center;height:var(--m);box-sizing:border-box;background:light-dark(#650b18,#5a0f1c);border:var(--l)}.tv .st span{border-right:0}.tv tbody tr:first-child :is(.st,.lg){vertical-align:bottom}.tv tbody tr:last-child :is(.st,.lg){vertical-align:top}.tv tbody tr:not(:last-child) :is(.st,.lg) span{border-bottom:0}.tv tbody tr:not(:first-child):not(:last-child) :is(.st,.lg) span{height:var(--h)}.tv tr:first-child .g+td span{border-top-left-radius:7px}.tv tr:first-child .lg span{border-top-right-radius:7px}.tv tr:last-child .g+td span{border-bottom-left-radius:7px}.tv tr:last-child .lg span{border-bottom-right-radius:7px}
 .tv tbody tr:first-child :is(.st,.lg) span::before{content:attr(data-l);position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);font-size:11.5px;font-weight:500;color:#fff;opacity:.75}
 .tv .pt{font-size:min(calc(var(--h)*.8),16cqw)}.tv tr:not(.on)>.pt,.tv tr:not(.on) .nm{color:#ffffffa6}.tv .st,.tv .lg{color:#f3e3bd}
 /* feine Linien um die Felder */
