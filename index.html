@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Dart-Rechner</title>
-<meta name="build" content="1798633948">
+<meta name="build" content="1798634857">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-title" content="Dart-Rechner">
 <meta name="theme-color" content="#b01c2e">
@@ -242,8 +242,8 @@ function setup(r,n){ // kein Ende moeglich: guten Rest stellen
   return memo[k]=b||{c:99,d:[]};
 }
 const clock=()=>S.mode==='clock',isX=()=>S.mode==='x01',cricket=()=>S.mode==='cricket',doubles=()=>S.mode==='doubles',killer=()=>S.mode==='killer';
-const long=([s,m])=>!isX()&&s===25?(m===2?'Eye':'Bull'):!isX()&&s&&(clock()||m===1)?'Die '+s:!s?'Daneben':s===25?(m===2?'Bull (Mitte)':'Ring um die Mitte'):['','Einfach ','Doppel ','Triple '][m]+s;
-const short=([s,m])=>s==='v'?String(m):!s?'0':s===25?(!isX()?(m===2?'Eye':'Bull'):m===2?'Bull':'25'):['','','D','T'][m]+s;
+const long=([s,m])=>s===25?(m===2?'Eye':'Bull'):!isX()&&s&&(clock()||m===1)?'Die '+s:!s?'Daneben':['','Einfach ','Doppel ','Triple '][m]+s;
+const short=([s,m])=>s==='v'?String(m):!s?'0':s===25?(m===2?'Eye':'Bull'):['','','D','T'][m]+s;
 
 /* ---------- Zielempfehlung fuer Anfaenger ----------
    Fuer jedes Ziel wird berechnet, wo Darts mit Streuung landen. Daraus folgt fuer jeden Rest
@@ -331,11 +331,12 @@ function announceText(g){
   if(botOn(g))return!plain()&&ev&&!own?line(ev.k,ev.n,ev.v):''; // vor dem Bot nur der Spruch, keine Ansage
   return(own?S.names[S.bot.i]+': '+(plain()?(ev.k==='bust'?'Überworfen':ev.v)+'.':line(ev.k,ev.n,ev.v))+' ':!plain()&&ev?line(ev.k,ev.n,ev.v)+' ':'')+mode().say(own?{...g,note:''}:g);
 }
-const spoken=([s,m])=>s===25?(m===2?'genau in die Mitte':'der Ring um die Mitte'):['','die ','Doppel ','Triple '][m]+s;
+// Bull = Ring (25), Eye = Mitte (50). "Ai" steht nur in Ansagen, damit die deutschen Stimmen "Eye" richtig aussprechen
+const spoken=([s,m])=>s===25?(m===2?'das Ai':'das Bull'):['','die ','Doppel ','Triple '][m]+s;
 // Ab 170 Rest zaehlt jede Zahl, die es als Feld gibt, als einzelner Wurf, angesagt wird erst wieder am Ende der Aufnahme
 const FINISH=170,inFinish=g=>isX()&&g.win<0&&g.P[g.cur].score<=FINISH;
 function sayStep(g){
-  const r=g.P[g.cur].score,n=3-g.turn.length,f=route(r,n),d=(f?f.d:adviseX01(g).plan).map(spoken).map(x=>x.replace('der Ring','den Ring'));
+  const r=g.P[g.cur].score,n=3-g.turn.length,f=route(r,n),d=(f?f.d:adviseX01(g).plan).map(spoken);
   if(!d.length)return'Noch '+r+'.';
   if(f)return d.length===1?pick('Noch '+r+'. Wirf '+d[0]+', dann hast du gewonnen.',r+' Rest. Triff '+d[0]+', und das war es.','Es fehlen '+r+'. Triff jetzt '+d[0]+', und du hast es.')
     :pick('Noch '+r+'. Wirf '+d[0]+', dann '+d[1]+'.',r+' Rest. Triff erst '+d[0]+', danach '+d[1]+'.');
@@ -375,9 +376,9 @@ function adviseClock(g){
 }
 function sayClock(g){
   const t=g.P[g.cur].t,n=S.names[g.cur];
-  if(g.note)return(plain()?pick('Stark, drei Treffer! ','Super, alle drei getroffen! '):'')+n+', du darfst gleich nochmal. '+(t<20?'Weiter geht es mit der '+(t+1)+'.':t===20?'Jetzt kommt der Ring um die Mitte.':'Jetzt fehlt nur noch genau die Mitte.');
+  if(g.note)return(plain()?pick('Stark, drei Treffer! ','Super, alle drei getroffen! '):'')+n+', du darfst gleich nochmal. '+(t<20?'Weiter geht es mit der '+(t+1)+'.':t===20?'Jetzt kommt das Bull.':'Jetzt fehlt nur noch das Ai.');
   return t<20?pick(n+', du brauchst jetzt die '+(t+1)+'.',n+' ist dran, ziel auf die '+(t+1)+'.','Weiter mit '+n+', jetzt kommt die '+(t+1)+'.')
-    :t===20?n+', jetzt brauchst du den Ring um die Mitte.':n+', dir fehlt nur noch genau die Mitte.';
+    :t===20?n+', jetzt brauchst du das Bull.':n+', dir fehlt nur noch das Ai.';
 }
 
 /* ---------- Spielregeln: Cricket ---------- */
@@ -511,7 +512,7 @@ const MODES={
     card:p=>[p.l?p.f:'–',p.l?p.l+' Leben':'raus'],done:p=>p.k+' Leben geholt mit '+p.cnt+' Darts.'},
   doubles:{play:playDoubles,label:()=>'Doppeltraining',target:g=>[dlist()[g.step],2],
     advise:g=>({plan:Array(3-g.turn.length).fill([dlist()[g.step],2]),text:'Feld '+(g.step+1)+' von '+dlist().length+', drei Würfe darauf.'}),
-    say:g=>{const n=S.names[g.cur],f=dlist()[g.step],x=f===25?'genau die Mitte':'Doppel '+f;return pick(n+', jetzt kommt '+x+'.',n+' ist dran, ziel auf '+x+'.')},
+    say:g=>{const n=S.names[g.cur],f=dlist()[g.step],x=f===25?'das Ai':'Doppel '+f;return pick(n+', jetzt kommt '+x+'.',n+' ist dran, ziel auf '+x+'.')},
     card:p=>[p.h,quote(p.h,p.cnt)+' getroffen'],done:p=>p.h+' Treffer mit '+p.cnt+' Darts, das sind '+quote(p.h,p.cnt)+'.'},
 };
 const mode=()=>MODES[S.mode]||MODES.x01,play=()=>mode().play();
@@ -650,7 +651,7 @@ function drawFix(){
   $('fix').hidden=!isX()&&!cricket()&&!(killer()&&S.kd);
   if(!on)return $('fix').innerHTML='<p>Tipp auf das getroffene Feld. Vertippt? Danach kannst du es hier ändern.</p>';
   const [s,m]=d,what=isX()?s*m+(s*m===1?' Punkt':' Punkte'):killer()?(m===2?'zählt als Doppel':'nur Doppel zählen'):CF.includes(s)?'zählt als '+m+' Treffer':'zählt hier nicht';
-  $('fix').innerHTML=`<p>Eingetragen: <strong>${long(d)}</strong>, ${what}. Stimmt nicht?</p><div>`+(s===25?['Ring','Mitte']:['Einfach','Doppel','Triple']).map((x,i)=>`<button data-f="${i+1}" aria-pressed="${m===i+1}">${x}</button>`).join('')+'</div>';
+  $('fix').innerHTML=`<p>Eingetragen: <strong>${long(d)}</strong>, ${what}. Stimmt nicht?</p><div>`+(s===25?['Bull','Eye']:['Einfach','Doppel','Triple']).map((x,i)=>`<button data-f="${i+1}" aria-pressed="${m===i+1}">${x}</button>`).join('')+'</div>';
 }
 $('fix').addEventListener('click',e=>{
   const f=+e.target.dataset.f,d=S.darts.at(-1);if(!f||!d||d[1]===f)return;
@@ -893,14 +894,14 @@ $('ans').onclick=()=>{S.say=!S.say;draw();if(S.say)announce(play());else hush()}
 
 /* ---------- KI-Erklaerung ---------- */
 const RULES={
-  x01:'301, 501 und 701: Jeder startet mit dieser Punktzahl und wirft drei Darts pro Aufnahme. Die Punkte werden abgezogen, wer zuerst genau auf 0 kommt, gewinnt. Der äußere Ring zählt doppelt, der innere dreifach, der Ring um die Mitte 25, die Mitte 50. Je nach Einstellung muss der letzte Dart ein Doppel sein (die Mitte gilt als Doppel) oder ein beliebiges Feld. Wer zu viel wirft, hat sich überworfen: Die ganze Aufnahme zählt nicht. Bei Doppel-Ende gilt das auch, wenn genau 1 übrig bleibt.',
+  x01:'301, 501 und 701: Jeder startet mit dieser Punktzahl und wirft drei Darts pro Aufnahme. Die Punkte werden abgezogen, wer zuerst genau auf 0 kommt, gewinnt. Der äußere Ring zählt doppelt, der innere dreifach, der Ring um die Mitte (Bull) 25, die Mitte (Eye) 50. Je nach Einstellung muss der letzte Dart ein Doppel sein (die Mitte gilt als Doppel) oder ein beliebiges Feld. Wer zu viel wirft, hat sich überworfen: Die ganze Aufnahme zählt nicht. Bei Doppel-Ende gilt das auch, wenn genau 1 übrig bleibt.',
   cricket:'Cricket: Es zählen nur 20, 19, 18, 17, 16, 15 und Bull. Jeder wirft drei Darts pro Aufnahme. Jedes Feld muss man dreimal treffen, dann ist es zu. Einfach zählt als 1 Treffer, Doppel als 2, Triple als 3, beim Bull der Ring als 1 und die Mitte (Eye) als 2. Hat man ein Feld zu und mindestens ein Gegner noch nicht, bringt jeder weitere Treffer den Feldwert als Punkte (Bull 25). Es gewinnt, wer alle Felder zu hat und mindestens so viele Punkte wie jeder andere.',
   clock:'Rund um die Uhr: Man trifft der Reihe nach 1 bis 20, dann Bull (nur der Ring), dann Eye (nur die Mitte). Bei den Zahlen zählt das ganze Feld, Doppel und Triple bringen trotzdem nur ein Feld weiter. Jeder wirft drei Darts. Trifft man mit allen drei Darts je ein neues Feld, bekommt man drei neue Würfe. Wer das Eye zuerst trifft, gewinnt.',
   killer:'Killer: Ab zwei Spielern. Jeder bekommt ein eigenes, ausgelostes Zahlenfeld. Jeder wirft drei Darts pro Aufnahme. Zuerst muss man das eigene Feld treffen, dann ist man Killer. Als Killer nimmt jeder Treffer auf das Feld eines anderen diesem ein Leben ab. Je nach Einstellung zählt das ganze Feld, dann hat jeder 5 Leben, oder nur das Doppel, dann hat jeder 3 Leben. Ein Treffer kostet immer genau ein Leben, auch Doppel und Triple. Treffer auf das eigene Feld kosten nichts. Wer keine Leben mehr hat, ist raus. Der Letzte gewinnt.',
   doubles:'Doppeltraining: Man wirft drei Darts auf jedes Doppel, egal ob man trifft, dann kommt das nächste. Kurz sind es die Doppel 20, 18, 16, 12, 10, 8 und 4, lang alle Doppel von 1 bis 20 und das Eye. Am Ende zählt die Trefferquote, zu mehreren gewinnt, wer öfter trifft.'};
 const SHORT={ // Kurzfassung zum Anzeigen, RULES oben ist die genaue Fassung fuer die KI
-  x01:['301, 501 und 701','Drei Darts pro Runde, die Punkte werden abgezogen. Wer genau auf 0 kommt, gewinnt. Zu viel geworfen? Dann zählt die Runde nicht.'],
-  cricket:['Cricket','Triff 15 bis 20 und Bull je dreimal, dann ist das Feld zu. Doppel zählt 2, Triple 3. Für das Eye sag „Doppel Bull“. Ist es nur bei dir zu, bringen weitere Treffer Punkte. Alles zu und niemand hat mehr Punkte: gewonnen.'],
+  x01:['301, 501 und 701','Drei Darts pro Runde, die Punkte werden abgezogen. Wer genau auf 0 kommt, gewinnt. Zu viel geworfen? Dann zählt die Runde nicht. Das Bull ist der Ring um die Mitte und zählt 25, das Eye ist die Mitte und zählt 50.'],
+  cricket:['Cricket','Triff 15 bis 20 und Bull je dreimal, dann ist das Feld zu. Doppel zählt 2, Triple 3. Das Bull ist der Ring um die Mitte, das Eye die Mitte, sie zählt 2. Ist es nur bei dir zu, bringen weitere Treffer Punkte. Alles zu und niemand hat mehr Punkte: gewonnen.'],
   clock:['Rund um die Uhr','Triff der Reihe nach 1 bis 20, dann Bull (Ring), dann Eye (Mitte). Triffst du mit allen drei Darts, bekommst du drei neue.'],
   killer:['Killer','Jeder hat ein eigenes Feld. Triff zuerst deins, dann bist du Killer. Danach kostet jeder Treffer auf ein fremdes Feld dort ein Leben. Wer keine mehr hat, ist raus, der Letzte gewinnt.'],
   doubles:['Doppeltraining','Drei Darts auf jedes Doppel, dann kommt das nächste. Am Ende siehst du deine Quote.']};
@@ -1073,7 +1074,8 @@ function parse(text){
   const HIT='(?:[td]ref+(?:ern|er|en|e|a)?|getroffen)(?![a-zäöü])',MISS='(?:daneben|vorbei|fehlwürfe|fehlwurf)(?![a-zäöü])',
     N='(?<![a-zäöü0-9])(ein(?:en|e|s)?|zwei|zwo|drei|vier|alle(?: drei)?|[1-9])',num=n=>n.startsWith('ein')?1:n.startsWith('alle')?3:NUM[n]??+n;
   raw=raw.replace(/(?:der |den )?rest(?:[ -]*(?:daneben|vorbei|nichts))?(?![a-zäöü])/g,' R ');
-  if(!isX())raw=raw.replace(/ring um die mitte/g,' 25 ').replace(/bull'?s[ -]*(eye|ei|ai)(?![a-zäöü])|bulleye|mitte/g,' Y ').replace(/(doppel|double)[ -]*bull/g,' Y ').replace(/bulls?/g,' 25 ');
+  // Bull = Ring, Eye = Mitte, in jedem Modus. "E" davor: bei 501 ist "Bull" ein Wurf und keine Summe von 25
+  raw=raw.replace(/ring um die mitte/g,' bull ').replace(/bull'?s[ -]*(eye|ei|ai)(?![a-zäöü])|bulleye|mitte|(doppel|double)[ -]*bull|(?<![a-zäöü])(eye|ei|ai|auge)(?![a-zäöü])/g,' Y ').replace(/bulls?/g,isX()?' E 25 ':' 25 ');
   if(clock()||doubles()){
     const said=new RegExp('(?<![a-zäöü0-9])(?:keine[nr]?|kein|null|0|'+N.slice(N.indexOf('(',5))+')[ -]*'+HIT,'g'),all=raw.match(said);
     if(all?.length>1&&!/[a-zäöü0-9]/.test(raw.replace(said,' ').replace(/(?<![a-zäöü])(?:und|also|nur)(?![a-zäöü])/g,' ')))raw=all.at(-1); // "1 Treffer, 1 Treffer" ist eine Wiederholung
@@ -1086,8 +1088,6 @@ function parse(text){
   }else if(new RegExp('(?<![a-zäöü])'+HIT).test(raw))return{darts:[],undo:0,err:'In diesem Modus brauche ich die Felder, zum Beispiel „20, Triple 19, daneben“. „2 Treffer“ geht bei Rund um die Uhr und im Doppeltraining.'};
   raw=raw.replace(new RegExp(N+'[ -]*'+(counted?'(?:mal|x)?':'(?:mal|x)')+'[ -]*'+MISS,'g'),(_,n)=>' daneben '.repeat(num(n)));
   const t=raw
-    .replace(/ring um die mitte|(single|einfach\w*|halbes|outer)[ -]*bull('?s)?([ -]*eye)?/g,' 25 ')
-    .replace(/bull('?s)?([ -]*eye)?|mitte/g,' B ')
     .replace(/trip+(?:le|el)|tribble|treble|dreifach(?:e[rsnm]?)?/g,' T ').replace(/doppel(?:te[rsnm]?)?|double|dabbel/g,' D ')
     .replace(/einfach(?:e[rsnm]?)?|single/g,' E ').replace(/\b([td])(?=\d)/g,(_,c)=>' '+c.toUpperCase()+' ');
   if(/(^|[^a-zäöü0-9])(zwei|zwo|drei|2|3) ?(mal|x)(?![a-zäöü])/.test(t))return{darts:[],undo:0,err:'Sag bitte jeden Wurf einzeln, oder „Triple 20“ für den dreifachen Ring.'};
@@ -1096,13 +1096,12 @@ function parse(text){
     if(!field(n)||(n===25&&m===3))err=err||(['','','Doppel ','Triple '][m]+n)+' gibt es auf der Scheibe nicht. Sag bitte jeden Wurf einzeln.';
     darts.push([n,m||1]);m=0;
   };
-  for(const w of t.split(/[^a-zäöüßBTDEHYR0-9]+/))if(/^([TDEBR]|daneben|vorbei|nichts|fehlwurf|miss)$/.test(w))other=true;
+  for(const w of t.split(/[^a-zäöüßBTDEHYR0-9]+/))if(/^([TDEYR]|daneben|vorbei|nichts|fehlwurf|miss)$/.test(w))other=true;
   for(const w of t.split(/[^a-zäöüßBTDEHYR0-9]+/)){
     if(w==='T')m=3;else if(w==='D')m=2;else if(w==='E')m=1;
     else if(w==='H'){darts.push('H');m=0}
     else if(w==='R'){pad=true;m=0}
-    else if(w==='Y'||(!isX()&&/^(eye|ei|ai|auge)$/.test(w))){darts.push([25,2]);m=0}
-    else if(w==='B'){m=m||2;add(25)}
+    else if(w==='Y'){darts.push([25,2]);m=0}
     else if(/^(daneben|vorbei|nichts|fehlwurf|miss)$/.test(w)){darts.push([0,1]);m=0}
     else if(/^(zurück|rückgängig|korrektur)$/.test(w)){undo++;m=0}
     else{const n=toNum(w);
@@ -1222,17 +1221,13 @@ function words(open){
   const ones=['ein','zwei','drei','vier','fünf','sechs','sieben','acht','neun'],tens=Object.keys(TENS).filter(w=>w!=='dreissig'),
     w=['[unk]','triple','trippel','doppel','bull','daneben','vorbei','rest','zurück',...Object.keys(NUM).filter(x=>x!=='zwo'&&(isX()||x!=='null')),...tens,'einfach','und'];
   if(isX())w.push('hundert','einhundert','punkte','zusammen','insgesamt','überworfen',...tens.flatMap(t=>ones.map(o=>o+'und'+t)));
-  else w.push('eye','ei','ai','auge','mitte','ring','um','die');
+  w.push('ei','mitte'); // Eye klingt wie "ei". Mehr solche Woerter (eye, ai, auge) ziehen nur "Bull" an sich
   if(clock()||doubles())w.push('treffer','getroffen','keiner','kein','nicht','ein','eine','einen','alle');
   w.push('eintragen'); // auch beim Antippen erlaubt, falls es jemand aus Gewohnheit sagt
   if(open)w.push(...START,'weiter',...TALK);
-  return JSON.stringify([...new Set(w)]);
+  return JSON.stringify([...new Set(w),'bull','bull']); // mehrfach = wahrscheinlicher
 }
-// Ein gesprochenes "Bull" kommt oft als "ei" an, "ein Bull" als "ei bull". Ein einzelnes "ei" gilt darum als Bull, ausser wenn nur das Eye dran sein kann.
-// Das Eye sagt man als "Doppel Bull", "Bulls Eye" oder "Mitte". Getipptes "Eye" bleibt Eye.
-const soloEye=()=>doubles()||clock()&&(g=>g.P[g.cur].t===21)(play())?'eye':'bull';
-const clean=t=>t.replace(/(^| )eintragen(?= |$)/g,' ').replace(/bulls?( \[unk\])? (eye|ei|ai|auge)(?![a-zäöü])/g,'bulls eye')
-  .replace(/(?<![a-zäöü]|bulls )(eye|ei|ai)( mal)?(?= bull)/g,' ').replace(/(?<![a-zäöü]|bulls )(eye|ei|ai)( mal)?(?![a-zäöü])/g,soloEye).replace(/\[unk\](?=\s+\S)/g,(_,i,s)=>/^\s+\[unk\]/.test(s.slice(i+5))?'':'unklar').replace(/\[unk\]/g,'').replace(/\s+/g,' ').trim();
+const clean=t=>t.replace(/(^| )eintragen(?= |$)/g,' ').replace(/bulls?( \[unk\])? (eye|ei|ai|auge)(?![a-zäöü])/g,'bulls eye').replace(/\[unk\](?=\s+\S)/g,(_,i,s)=>/^\s+\[unk\]/.test(s.slice(i+5))?'':'unklar').replace(/\[unk\]/g,'').replace(/\s+/g,' ').trim();
 function book(text){
   pend='';const x=clean(text);if(!x){$('heard').textContent='Das habe ich nicht verstanden. Versuch es noch einmal.';return}
   if((clock()||doubles())&&!botOn(play())){ // Zahl verloren gegangen: nachfragen statt die Aufnahme offen zu lassen, sonst zaehlen die naechsten Treffer noch hier mit
