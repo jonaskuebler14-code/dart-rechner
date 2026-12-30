@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Dart-Rechner</title>
-<meta name="build" content="1798648050">
+<meta name="build" content="1798648279">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-title" content="Dart-Rechner">
 <meta name="theme-color" content="#b01c2e">
@@ -37,8 +37,8 @@ body:not(.bigv) .p.on .nm::before{content:"";display:inline-block;width:14px;hei
 .tv{--h:62px;width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;font-variant-numeric:tabular-nums}.tv thead th{font-size:14px;font-weight:500;padding:0 0 4px;line-height:1.2;width:44px;opacity:.75}.tv thead th:first-child{width:auto;text-align:left;padding-left:26px}.tv thead th:nth-child(2){width:calc(min(var(--h)*.8,16cqw)*var(--n)*.52 + 26px)}
 .tv tbody th,.tv td{height:var(--h);padding:0;background:var(--deep);text-align:center;line-height:1}.tv tbody tr+tr>:not(.g){border-top:1px solid #ffffff26}.tv thead .g{width:10px}.tv td.g{background:none}.tv tr:first-child>.pt{border-top-right-radius:10px}.tv tr:last-child>.pt{border-bottom-right-radius:10px}.tv tr:first-child>.g+td{border-top-left-radius:10px}.tv tr:last-child>.g+td{border-bottom-left-radius:10px}.tv tr:first-child>.lg{border-top-right-radius:10px}.tv tr:last-child>.lg{border-bottom-right-radius:10px}.tv tbody tr:first-child>th{border-top-left-radius:10px}.tv tbody tr:last-child>th{border-bottom-left-radius:10px}.tv tbody th{position:relative;text-align:left;padding-left:26px;font-weight:400;overflow:hidden}
 .tv .nm{display:block;text-align:left;font-size:20px;font-weight:600;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tv .un{display:flex;gap:12px;align-items:baseline;white-space:nowrap;overflow:hidden}.tv .un small{font-size:14px;margin:0;opacity:.85;overflow:hidden;text-overflow:ellipsis}.tv .av{flex:none;margin:0;font-size:14px;line-height:1.2}.tv .av b{font-size:17px}.tv .av i{display:none}
-.tv td{font-family:"Avenir Next Condensed","Arial Narrow",sans-serif;font-weight:700}.tv .st,.tv .lg{font-size:clamp(17px,calc(var(--h)*.36),32px);font-weight:600}
-.tv .pt{font-size:min(calc(var(--h)*.8),16cqw)}.tv tr:not(.on)>:is(.pt,.st,.lg),.tv tr:not(.on) .nm{color:#ffffffa6}
+.tv td{font-family:"Avenir Next Condensed","Arial Narrow",sans-serif;font-weight:700}.tv .st,.tv .lg{background:#17130f;font-size:clamp(17px,calc(var(--h)*.36),32px);font-weight:600}
+.tv .pt{font-size:min(calc(var(--h)*.8),16cqw)}.tv tr:not(.on)>.pt,.tv tr:not(.on) .nm{color:#ffffffa6}.tv .st,.tv .lg{color:#f3e3bd}.tv tr:not(.on)>:is(.st,.lg){color:#f3e3bdb3}
 .tv tr.on th::before{content:"";position:absolute;left:8px;top:50%;width:11px;height:18px;margin-top:-9px;background:var(--aim);clip-path:polygon(0 0,100% 50%,0 100%)}
 .bigv .tv{--h:clamp(38px,calc(20vh / var(--k)),104px)}#players.tvp .nm{display:block;text-align:left}#players.tvp .two{font-size:clamp(15px,calc(var(--h)*.25),24px)}@media(orientation:portrait) and (max-width:480px){.two span{display:block;overflow:hidden;text-overflow:ellipsis}.two b{display:none}#players.tvp .two{line-height:1.15}}.two b{font-weight:400}.bigv #players.tvp .nm{padding:0;justify-content:start}.bigv .tv .nm{max-width:none;font-size:clamp(17px,calc(var(--h)*.36),32px)}.bigv .tv .un small{display:none}.bigv .tv .av{font-size:clamp(12px,calc(var(--h)*.2),18px)}.bigv .tv .av b{font-size:clamp(15px,calc(var(--h)*.27),26px)}
 @media(orientation:portrait){.bigv.cricket .tv{--h:clamp(38px,calc(14vh / var(--k)),90px)}}@media(orientation:landscape){.bigv .tv{--h:clamp(38px,calc(48vh / var(--k)),150px)}.bigv.cricket .tv{--h:clamp(30px,calc(30vh / var(--k)),100px)}}@media(orientation:landscape) and (max-height:500px){.bigv .tv,.bigv.cricket .tv{--h:clamp(30px,calc(21vh / var(--k)),56px);}.bigv .tv .nm{line-height:1.05;font-size:clamp(15px,calc(var(--h)*.36),22px)}.bigv .tv .av{line-height:1}.bigv .tv thead th{font-size:12px;padding-bottom:2px;line-height:1}.bigv #players.tvp tbody .nm{display:inline-block;max-width:60%;vertical-align:middle}.bigv .tv .un{display:inline-flex;vertical-align:middle;margin-left:10px}}
@@ -71,10 +71,10 @@ svg text{font:700 27px "Avenir Next Condensed","Arial Narrow",sans-serif;fill:#f
 #keys .sh{grid-column:1/-1;min-height:60px}#keys .w{grid-column:span 2}#keys .x{grid-column:span 3}
 .s.miss{background:none;color:#fff;border-color:#ffffff70;text-decoration:line-through}
 #quick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}#quick button{min-height:56px;font-size:18px}
-#voice{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:8px}
-#mic{min-height:56px;font-size:18px;background:var(--aim);color:#17130f;display:flex;align-items:center;justify-content:center;gap:10px}
-#mic svg{width:24px;margin:0}#mic[aria-pressed=true]{background:#fff;outline:4px solid var(--aim)}
-#say{margin-top:8px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:0}#say label{grid-column:1/-1;font-size:14px}
+#voice{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:8px;margin-top:8px}#ans{font-size:15px;padding:0 12px}
+#mic{min-height:56px;padding:0;background:var(--aim);color:#17130f;display:flex;align-items:center;justify-content:center}#mic.off svg{opacity:.4}#mict{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#mic svg{width:26px;margin:0}#mic[aria-pressed=true]{background:#fff;outline:4px solid var(--aim)}
+#say{display:flex;padding:0;margin:0;min-width:0;background:var(--deep);border-radius:8px}#txt{flex:1;min-width:0;width:100%;min-height:56px;background:none;color:#fff;font-size:18px;font-weight:500;text-overflow:ellipsis}#txt:focus-visible{outline:none}#say:focus-within{outline:3px solid var(--aim);outline-offset:2px}#txt::placeholder{color:#ffffffa6;opacity:1}#say button{flex:none;width:48px;margin:4px;padding:0;background:var(--aim);color:#17130f;font-size:22px}#say:has(#txt:placeholder-shown) button{display:none}
 #heard{margin:8px 0 0;font-size:15px;overflow-wrap:anywhere}#heard:empty{display:none}
 /* Auf dem Handy bleibt das Einsprechen unten am Rand stehen */
 @media(max-width:819px){body:not(.bigv) #dock{position:fixed;z-index:2;left:0;right:0;bottom:0;padding:0 16px calc(env(safe-area-inset-bottom) + 10px);background:var(--bg);box-shadow:0 -6px 16px #0000003d}body:not(.bigv){padding-bottom:calc(env(safe-area-inset-bottom) + 84px)}body:not(.bigv) #heard{max-height:38vh;overflow:auto}body:not(.bigv) #heard.old{display:none}}
@@ -97,7 +97,7 @@ svg text{font:700 27px "Avenir Next Condensed","Arial Narrow",sans-serif;fill:#f
 dl{margin:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}dd{margin:0;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
 #games{list-style:none;padding:0;margin:12px 0}#games li{display:flex;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid #ffffff30;padding:6px 0}#games button{font-size:14px;flex:none}
 /* Grosse Anzeige: gleiche Elemente, nur gross */
-.bigv header,.bigv #fix,.bigv #tabs,.bigv details,.bigv .hint,.bigv #ki,.bigv .p small,.bigv #say label,.bigv #opts button:not(#bigb):not(#freeb){display:none}
+.bigv header,.bigv #fix,.bigv #tabs,.bigv details,.bigv .hint,.bigv #ki,.bigv .p small,.bigv #opts button:not(#bigb):not(#freeb){display:none}
 .bigv main{min-height:100vh;min-height:100dvh;grid-template-rows:auto minmax(180px,1fr) auto;max-width:none;gap:12px 28px}
 .bigv #board{position:relative;min-height:180px}.bigv #svg{position:absolute;inset:0;width:100%;height:100%;max-width:none;margin:0}
 /* Grosse Anzeige: alle Felder gleich gross, das gelbe Dreieck zeigt, wer dran ist. Die Zahl richtet sich nach dem Feld (cqw, cqh) */
@@ -167,8 +167,8 @@ label{display:grid;gap:4px}input,select{width:100%;background:#fff;color:#17130f
 <div id="quick" hidden><button id="yes" class="go">Treffer</button><button id="no">Daneben</button><button id="rest">Rest daneben</button></div>
 <div id="dock"><p id="heard" aria-live="polite"></p><div id="voice">
 <button id="mic" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5V22"/></svg><span id="mict">Würfe einsprechen</span></button>
+<form id="say"><input id="txt" aria-label="Würfe eintippen" lang="de" enterkeyhint="done" autocorrect="off" autocapitalize="off" spellcheck="false" autocomplete="off" placeholder="z. B. 20 5 19"><button aria-label="Eintragen">✓</button></form>
 <button id="ans" aria-pressed="true">Ansage an</button></div></div>
-<form id="say"><label for="txt">Oder hier eintippen</label><input id="txt" lang="de" autocorrect="off" autocapitalize="off" spellcheck="false" autocomplete="off" placeholder="20, Triple 19, daneben"><button>Eintragen</button></form>
 <p id="snh" hidden>Stimme einschalten: Tippe oben auf den Lautsprecher.</p>
 <div id="opts"><button id="bigb">Große Anzeige</button><button id="freeb" aria-pressed="false">Freihändig aus</button></div>
 <div id="tabs"><button id="t0">Scheibe</button><button id="t1">Tasten</button></div>
@@ -700,8 +700,7 @@ function draw(){
   $('easy').setAttribute('aria-checked',!!S.easy);$('warn').hidden=!S.darts.length||g.win>=0;
   $('voicel').hidden=$('von').hidden=!tts;$('ksl').hidden=!!tts;
   syncGame(g);tourSync(g);party(g);botWake(g,g.turn.length?1000:900);
-  $('txt').placeholder=isX()?'113':cricket()||killer()?'Triple 20, 19, daneben':shang()?'Triple, Einfach, daneben':'2 Treffer';
-  $('say').hidden=!S.view;
+  micHint();
   try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
 }
 /* ---------- Feiern: Siegerbildschirm und 180 ---------- */
@@ -1059,7 +1058,7 @@ async function speakOut(g,text){
 let fromCut=false;
 // Auf dem iPhone und in Safari gehoert der Lautsprecher-Knopf der Plattform: Erst wenn er an ist, spricht Claude.
 let owned=false,soundOn=true;
-function soundUI(){$('snd').hidden=!owned;$('ans').hidden=owned;$('snh').hidden=!owned||soundOn;$('mic').style.gridColumn=owned?'1/-1':''}
+function soundUI(){$('snd').hidden=!owned;$('ans').hidden=owned;$('snh').hidden=!owned||soundOn}
 async function setupVoice(t){
   if(!t)return;tts=t;draw();
   t.onSound?.(({drawn,on})=>{if(drawn){const was=soundOn;owned=true;soundOn=on;soundUI();if(on&&!was&&!reading)announce(play())}});
@@ -1384,11 +1383,12 @@ function sendText(){
 function readText(){ // laeuft bei jeder Aenderung des Textfelds
   const v=$('txt').value;if(v===seen)return;
   if(Date.now()<quiet){$('txt').value=seen='';return} // Nachzuegler des Diktats
-  seen=S.draft=v;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  const byKey=Math.abs(v.length-seen.length)<2;seen=S.draft=v;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
   clearTimeout(timer);if(!v.trim())return;
   const x=parse(v),left=3-play().turn.length,sum=x.total??null,ok=!x.err&&!x.pend&&(x.darts.length||x.undo||x.fill||sum!==null);
   const full=ok&&((sum!==null&&!field(sum))||x.fill||x.darts.length===left||(x.undo&&!x.darts.length&&sum===null));
-  if(ok&&(x.darts.length||x.fill||sum!==null))$('heard').textContent='Verstanden: '+shown(x)+' …';
+  if(ok&&(x.darts.length||x.fill||sum!==null))$('heard').textContent='Verstanden: '+shown(x)+(byKey?'. Mit ✓ eintragen.':' …');
+  if(byKey)return; // von Hand getippt: erst mit dem Haken oder der Eingabetaste eintragen
   timer=setTimeout(()=>{
     if(ok)sendText();
     else{$('heard').textContent=x.err||(x.pend?'Es fehlt noch die Zahl.':'Nicht verstanden: „'+v.trim()+'“');noteHear(v)}
@@ -1407,7 +1407,11 @@ let model=null,earState='load',earT=Date.now(),tone=null,warm=null;
 const nap=ms=>new Promise(ok=>setTimeout(ok,ms)),within=(p,ms,x)=>Promise.race([p,nap(ms).then(()=>x)]); // nie endlos auf das iPhone warten
 // Die Rueckmeldung deckt unten die Scheibe etwas ab, darum verschwindet sie auf dem Handy nach dem Lesen
 let gone=0;new MutationObserver(()=>{const h=$('heard');h.classList.remove('old');clearTimeout(gone);if(h.textContent)gone=setTimeout(()=>{if(!listening||free)h.classList.add('old')},5000+h.textContent.length*60)}).observe($('heard'),{childList:true,characterData:true,subtree:true});
-function micText(s){$('mict').textContent=s||(free?'Freihändig …':earState==='ready'?'Würfe einsprechen':earState==='fail'?'Einsprechen neu laden':'Einsprechen lädt … '+Math.round((Date.now()-earT)/1000)+' s')}
+let micSays='';
+// Das Textfeld zeigt, solange es leer ist, was das Mikrofon gerade macht, sonst ein Beispiel
+function micHint(){$('txt').placeholder=micSays||'z. B. '+(isX()?'20 5 19':cricket()||killer()?'20 T19 0':'2 Treffer')}
+function micText(s){micSays=s||(free?'Freihändig …':'');micHint();$('mic').classList.toggle('off',earState!=='ready');
+  $('mict').textContent=s||(free?'Freihändig …':earState==='ready'?'Würfe einsprechen':earState==='fail'?'Einsprechen neu laden':'Einsprechen lädt … '+Math.round((Date.now()-earT)/1000)+' s')}
 function micUI(on,s){listening=on;$('mic').setAttribute('aria-pressed',on);micText(on?s||'Moment …':'')}
 async function loadEar(){
   earState='load';earT=Date.now();const tick=setInterval(()=>{if(!listening)micText()},1000);micText();
@@ -1464,7 +1468,7 @@ function openTone(){const AC=window.AudioContext||window.webkitAudioContext;tone
 $('mic').onclick=()=>{
   if(free){setFree(false,'Freihändig ist aus.');return}
   if(ear){ear.enough=true;return} // zweites Tippen: fertig gesprochen
-  if(earState==='fail'){$('heard').textContent='';loadEar();return}
+  if(earState==='fail'){$('heard').textContent='Das Einsprechen lädt neu …';loadEar();return}
   if(earState!=='ready'){$('heard').textContent='Das Sprachpaket lädt noch. Beim ersten Mal sind das rund 50 MB, am besten im WLAN. Antippen kannst du die Würfe schon.';return}
   if(!tone||tone.state==='closed')openTone();else if(tone.state!=='running')tone.resume?.().catch(()=>{}); // muss direkt beim Antippen passieren
   listen();
@@ -1576,7 +1580,7 @@ async function hear(me){
     rec.on('partialresult',m=>{const p=m.result.partial;if(!ending&&p&&p!==part){part=p;if(me.open)return;last=Date.now();if(!me.drop)$('heard').textContent='Höre: '+all().replace(/\[unk\]/g,'…')}});
     rec.on('result',m=>{if(m.result.text){done=(done+' '+m.result.text).trim();part='';if(me.open){if(order(done)===null)done=''}else if(!ending)last=Date.now()}if(ending)finish()}); // Gespraeche ohne Startwort gleich wieder vergessen
     src=tone.createMediaStreamSource(stream);node=tone.createScriptProcessor(4096,1,1);
-    node.onaudioprocess=e=>{if(ending)return;packT=Date.now();if(!packs++)micText(me.open?'Sag „'+sample1()+'“':'Sprich jetzt');const d=e.inputBuffer.getChannelData(0);for(const x of d)peak=Math.max(peak,Math.abs(x));rec.acceptWaveformFloat(d.slice(),tone.sampleRate)};
+    node.onaudioprocess=e=>{if(ending)return;packT=Date.now();if(!packs++)micText(me.open?'Sag „Eintragen …“':'Sprich jetzt');const d=e.inputBuffer.getChannelData(0);for(const x of d)peak=Math.max(peak,Math.abs(x));rec.acceptWaveformFloat(d.slice(),tone.sampleRate)};
     if(old){for(const d of old.buf){for(const x of d)peak=Math.max(peak,Math.abs(x));rec.acceptWaveformFloat(d.slice(),tone.sampleRate)}kept=null;old.hand()}
     src.connect(node);node.connect(tone.destination);
     while(!me.drop&&!me.enough){
