@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Dart-Rechner</title>
-<meta name="build" content="1798635756">
+<meta name="build" content="1798636612">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-title" content="Dart-Rechner">
 <meta name="theme-color" content="#b01c2e">
@@ -968,7 +968,7 @@ async function kLoad(){
   if(K.state==='load'||K.state==='ready')return;K.state='load';K.slow=0;kNote('Karlsson lädt …');const t=Date.now();
   try{
     while(earState==='load')await nap(300); // erst die Spracheingabe, sonst wird beides langsam
-    const m=await kFile();kNote('Karlsson macht sich bereit …');const w=K.w=new Worker('stimme/worker.js?v=3');
+    const m=await kFile();kNote('Karlsson macht sich bereit …');const w=K.w=new Worker('stimme/worker.js?v=4');
     const dead=new Promise((ok,no)=>{w.onerror=e=>{no(Error('Start '+(e.message||'')));if(K.w===w&&K.state==='ready')kFail('abgestürzt '+(e.message||''))}});dead.catch(()=>{});
     if(!await within(Promise.race([kAsk({model:m,max:129}).then(()=>kAsk({text:'Hallo.'})),dead]),60000,null))throw Error('Start dauert zu lange');
     K.state='ready';kNote('Karlsson ist bereit.');kLog('bereit nach '+((Date.now()-t)/1000).toFixed(1)+' s');
@@ -977,7 +977,10 @@ async function kLoad(){
 async function kPump(){ // ein Satz nach dem anderen
   if(K.busy)return;const j=K.jobs.shift();if(!j)return;K.busy=true;const w=K.w;
   try{
-    const x=await kAsk({text:j.key.slice(j.key.indexOf('|')+1).replace(/Triple/g,'Trippel').replace(/Cricket/g,'Krickett'),speed:j.speed}),d=x.pcm;
+    // Namen weicher: schwaechere Betonung (macht worker.js), kurzes "as" am Ende (Jonas, Lukas) und ein wenig langsamer
+    let text=j.key.slice(j.key.indexOf('|')+1).replace(/Triple/g,'Trippel').replace(/Cricket/g,'Krickett');const names=[];
+    for(const n of new Set(S.names)){if(!n||!text.includes(n))continue;const m=n.replace(/([^ae\s]as)$/i,'$1s');text=text.replaceAll(n,m);names.push(m)}
+    const x=await kAsk({text,names,speed:j.speed*(names.length?1.03:1)}),d=x.pcm;
     K.ms=K.ms*.6+.4*x.ms/j.len; // Rechenzeit pro Zeichen, je nach Geraet
     let e=0,pk=0;for(const v of d){e+=v*v;pk=Math.max(pk,Math.abs(v))}const g=Math.min(.14/Math.sqrt(e/(d.length||1)||1),.95/(pk||1));j.ok(d.map(v=>v*g)); // alle Saetze gleich laut
   }catch(e){K.memo.delete(j.key);j.ok(null)}
