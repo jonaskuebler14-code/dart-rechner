@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Dart-Rechner</title>
-<meta name="build" content="1798636612">
+<meta name="build" content="1798638741">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-title" content="Dart-Rechner">
 <meta name="theme-color" content="#b01c2e">
@@ -30,6 +30,9 @@ body:not(.bigv) .p.on .nm::before{content:"";display:inline-block;width:14px;hei
 .p .big{font-size:52px;display:block}
 .p small{font-size:14px;display:block}
 .nm{font-weight:600;overflow-wrap:anywhere}
+.av{display:block;font-size:17px;font-variant-numeric:tabular-nums;margin:2px 0 4px}.av b{font-size:22px}.av s{text-decoration:none}.av i{font-style:normal;opacity:.75;margin-left:8px;white-space:nowrap}
+.du .dl{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;font-size:18px;overflow-wrap:anywhere}.du .dl span:last-child{text-align:right}.du p{margin:6px 0 0}.du .dl strong{font-size:34px;font-variant-numeric:tabular-nums}
+#recs{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:18px}#recs:empty{display:none}#recs li{background:var(--aim);color:#17130f;border-radius:10px;padding:8px 16px;font-weight:600;overflow-wrap:anywhere}
 #tip h2{font-size:40px}#tip p{margin:4px 0 0}
 #slots{display:grid;grid-template-columns:repeat(3,1fr) auto;gap:8px;margin-top:12px}
 .s{border:2px solid #ffffff70;border-radius:8px;min-height:48px;display:grid;place-items:center;font:700 22px "Avenir Next Condensed","Arial Narrow",sans-serif}
@@ -88,8 +91,12 @@ dl{margin:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}d
 .bigv .p small:first-of-type{display:block;font-size:16px;opacity:.85}
 .bigv .p:not(.on) .big,.bigv .p:not(.on) .nm{opacity:.62}
 .bigv .p.on::before{content:"";position:absolute;left:16px;top:50%;width:22px;height:34px;margin-top:-17px;background:var(--aim);clip-path:polygon(0 0,100% 50%,0 100%)}
-@container (max-width:299px){.bigv .nm{font-size:18px;padding:0 26px}.bigv .p .big{font-size:min(calc(100cqw / var(--n) * 1.7),calc(100cqh - 32px),190px)}.bigv .p small:first-of-type{display:none}.bigv .p.on::before{left:12px;top:12px;width:14px;height:20px;margin:0}.bigv .pi{align-self:start;padding-top:8px;gap:0}}
-@container (max-height:159px) and (min-width:300px){.bigv .pi{grid-template-columns:minmax(0,1fr) auto;align-items:center;padding-left:36px}.bigv .nm{justify-self:start}.bigv .p .big{font-size:min(calc(55cqw / var(--n) * 1.65),calc(100cqh - 4px),120px)}.bigv .p small:first-of-type{display:none}}
+/* Average bleibt in jeder Groesse sichtbar, dafuer wird die Zahl etwas kleiner */
+.bigv .av{font-size:20px;margin:0;white-space:nowrap}.bigv .av b{font-size:28px}.bigv .pi:has(.av) .big{font-size:min(calc((100cqw - 72px) / var(--n) * 1.65),calc(100cqh - 112px),320px)}
+@container (max-width:299px){.bigv .nm{font-size:18px;padding:0 26px}.bigv .p .big{font-size:min(calc(100cqw / var(--n) * 1.7),calc(100cqh - 32px),190px)}.bigv .p small:first-of-type{display:none}.bigv .p.on::before{left:12px;top:12px;width:14px;height:20px;margin:0}.bigv .pi{align-self:start;padding-top:8px;gap:0}.bigv .av{font-size:14px;line-height:1.1}.bigv .av b{font-size:18px}.bigv .av i{margin-left:5px}.bigv .pi:has(.av) .big{font-size:min(calc(100cqw / var(--n) * 1.7),calc(100cqh - 42px),190px)}.bigv .pi:has(.av){padding-top:0}}
+@container (max-height:159px) and (min-width:300px){.bigv .pi{grid-template-columns:minmax(0,1fr) auto;align-items:center;padding-left:36px}.bigv .nm{justify-self:start}.bigv .p .big{font-size:min(calc(55cqw / var(--n) * 1.65),calc(100cqh - 4px),120px)}.bigv .p small:first-of-type{display:none}.bigv .pi:has(.av) .big{grid-area:1/2/3/3;font-size:min(calc(50cqw / var(--n) * 1.65),calc(100cqh - 4px),120px)}.bigv .pi:has(.av){grid-template-rows:auto auto;align-content:center}.bigv .av{justify-self:start;font-size:16px}.bigv .av b{font-size:24px}}
+@container (max-width:499px) and (max-height:159px) and (min-width:300px){.bigv .av i{display:none}}
+@container (max-width:299px) and (max-height:79px){.bigv .pi:has(.av){align-self:center;padding:0 0 0 16px;grid-template:auto auto/minmax(0,1fr) auto;justify-items:start;align-items:center;column-gap:6px}.bigv .pi:has(.av) .nm{padding:0;font-size:16px;justify-content:start}.bigv .pi:has(.av) .big{grid-area:1/2/3/3;font-size:min(calc(38cqw / var(--n) * 1.65),calc(100cqh - 8px))}.bigv .av{font-size:14px}.bigv .av b{font-size:16px}.bigv .av i,.bigv .av s{display:none}.bigv .av::before{content:'Ø '}}
 .bigv #tip{text-align:center}.bigv #tip p{font-size:20px}.bigv #tip h2{font-size:min(14vw,13vh)}
 @media(orientation:portrait){.bigv main{grid-template-columns:minmax(0,1fr)}.bigv #board{grid-area:auto}.bigv #tip h2{font-size:min(14vw,9vh)}}
 @media(orientation:landscape){.bigv main{grid-template-columns:minmax(0,1fr) minmax(0,min(56%,100vh - 24px));grid-template-rows:minmax(84px,1fr) auto}.bigv #board{grid-area:1/2/3/3}.bigv #players{grid-area:1/1;grid-auto-rows:minmax(76px,1fr)!important}.bigv main>section:last-child{grid-area:2/1}.bigv #tip h2{font-size:min(6vw,13vh)}}
@@ -150,7 +157,7 @@ label{display:grid;gap:4px}input,select{width:100%;background:#fff;color:#17130f
 </section>
 </main>
 
-<dialog id="win" aria-labelledby="winh"><h2 id="winh"></h2><p id="wind"></p><p id="winf" hidden>Freihändig: Sag „Eintragen weiter“.</p><ul id="wins" aria-label="Siege"></ul><div id="winb"><button id="winn">Nächste Runde</button><button id="winu">Letzten Wurf zurücknehmen</button><button id="winx">Spielstand ansehen</button></div></dialog>
+<dialog id="win" aria-labelledby="winh"><h2 id="winh"></h2><p id="wind"></p><p id="winf" hidden>Freihändig: Sag „Eintragen weiter“.</p><ul id="recs" aria-label="Neue Rekorde"></ul><ul id="wins" aria-label="Siege"></ul><div id="winb"><button id="winn">Nächste Runde</button><button id="winu">Letzten Wurf zurücknehmen</button><button id="winx">Spielstand ansehen</button></div></dialog>
 <div id="max" aria-hidden="true" hidden><b>180!</b></div>
 <dialog id="set" aria-labelledby="seth">
 <div id="top"><h2 id="seth">Neues Spiel</h2><button id="rsb" hidden aria-label="Spiel zurücksetzen">Zurücksetzen</button><button id="shut" aria-label="Schließen">×</button><nav id="nav" aria-label="Menü"><button data-pane="stats">Statistik</button><button data-pane="hlp">Erklären</button><button data-pane="cfg">Einstellungen</button></nav></div>
@@ -160,7 +167,7 @@ label{display:grid;gap:4px}input,select{width:100%;background:#fff;color:#17130f
 <label id="lkd">Was zählt?<select id="kds"><option value="">Das ganze Feld, 5 Leben</option><option value="1">Nur das Doppel, 3 Leben (schwerer)</option></select></label>
 <label id="ldb">Letzter Wurf<select id="dbl"><option value="1">muss ein Doppel sein</option><option value="">beliebiges Feld (leichter)</option><option value="p">je Spieler verschieden</option></select></label><fieldset id="ldp"><legend>Wer muss mit Doppel ausmachen?</legend></fieldset>
 <fieldset><legend>Wer spielt mit?</legend><div id="pls"><div class="pl" id="r0"><span>1</span><input id="n0" maxlength="16" aria-label="Name von Spieler 1" placeholder="Name" autocomplete="off"><button type="button" data-rm="0" aria-label="Spieler 1 entfernen">×</button></div><div class="pl" id="r1"><span>2</span><input id="n1" maxlength="16" aria-label="Name von Spieler 2" placeholder="Name" autocomplete="off"><button type="button" data-rm="1" aria-label="Spieler 2 entfernen">×</button></div><div class="pl" id="r2"><span>3</span><input id="n2" maxlength="16" aria-label="Name von Spieler 3" placeholder="Name" autocomplete="off"><button type="button" data-rm="2" aria-label="Spieler 3 entfernen">×</button></div><div class="pl" id="r3"><span>4</span><input id="n3" maxlength="16" aria-label="Name von Spieler 4" placeholder="Name" autocomplete="off"><button type="button" data-rm="3" aria-label="Spieler 4 entfernen">×</button></div></div><p id="kq" role="alert" hidden>Killer geht erst ab zwei Spielern. Trag noch einen Namen ein oder wähle unten einen Bot.</p><button type="button" id="addp">Spieler hinzufügen</button></fieldset>
-<div id="lbot"><label>Bot als Gegner<select id="bot"><option value="">Kein Bot</option><option value="0">Anfänger, wirft etwa 25 pro Aufnahme</option><option value="1">Hobbyspieler, etwa 40</option><option value="2">Vereinsspieler, etwa 60</option><option value="3">Profi, etwa 90</option></select></label><label id="lbn">Name des Bots<input id="bn" maxlength="16" placeholder="Bot" autocomplete="off"></label><label id="lbh">Der Bot startet bei<select id="hb"></select></label></div>
+<div id="lbot"><label>Bot als Gegner<select id="bot"><option value="">Kein Bot</option><option value="0">Anfänger, wirft etwa 25 pro Aufnahme</option><option value="1">Hobbyspieler, etwa 40</option><option value="2">Vereinsspieler, etwa 60</option><option value="3">Profi, etwa 90</option><option value="4">Passt sich an, so stark wie ihr zuletzt</option></select></label><label id="lbn">Name des Bots<input id="bn" maxlength="16" placeholder="Bot" autocomplete="off"></label><label id="lbh">Der Bot startet bei<select id="hb"></select></label></div>
 <label id="lhc">Vorsprung<select id="hc1"><option value="">Alle starten gleich</option><option value="1">Jeder hat eine eigene Startzahl</option></select></label>
 <label id="lmt">Match<select id="mt"><option value="0">Kein Match, einzelne Runden</option><option value="2">Wer zuerst 2 Runden gewinnt</option><option value="3">Wer zuerst 3 Runden gewinnt</option><option value="5">Wer zuerst 5 Runden gewinnt</option></select></label>
 <button id="go">Spiel starten</button><p id="warn">Das laufende Spiel wird dabei beendet.</p></form>
@@ -317,12 +324,15 @@ const SAY={
     tie:['Unentschieden. Alle Mühe umsonst.','Unentschieden. Gleich gut oder gleich schlecht, das lasse ich offen.','Unentschieden. Das hätten wir uns auch sparen können.','Unentschieden. Beide gewinnen, also keiner.','Unentschieden. Ich bin so aufgeregt wie immer.']},
 };
 const line=(k,n,v='')=>pick(...SAY[S.who][k]).replaceAll('{n}',n).replaceAll('{v}',v);
-function announceText(g){
-  if(g.win>=0){const solo=S.names.length===1,n=S.names[g.win];const mw=matchWon(g),ms=matchSay(g);
+function announceText(g){return g.win>=0?winText(g)+recSay(g):turnText(g)}
+function winText(g){
+  {const solo=S.names.length===1,n=S.names[g.win];const mw=matchWon(g),ms=matchSay(g);
     if(plain()&&S.bot?.i===g.win&&!g.tie)return mw?n+' gewinnt das Match. Das nächste holst du dir.':n+' gewinnt. Die nächste Runde holst du dir.'+ms;
     if(mw)return plain()?'Und das war es: '+n+' gewinnt das Match! Glückwunsch.':line('win',n)+' Das Match geht an '+n+'.';
     return plain()?solo?'Geschafft, '+n+'! Gut gemacht.':g.tie?'Unentschieden! Da müsst ihr wohl nochmal ran.':'Und das war es: '+n+' gewinnt! Glückwunsch.'+ms
       :line(solo?'solo':g.tie?'tie':'win',n)+ms}
+}
+function turnText(g){
   if(isX()&&g.turn.length)return sayStep(g);
   const ev=!g.turn.length&&g.ev,own=S.bot&&ev&&S.darts.length===botN; // own: der Bot hat gerade geworfen
   if(killer()){ // hier ist wichtig, was mit den Leben passiert ist
@@ -501,9 +511,11 @@ const quote=(h,n)=>n?Math.round(h/n*100)+' %':'–';
    Neuer Modus = neuer Eintrag mit denselben Funktionen:
    play() rechnet aus S.darts den Stand, advise(g) empfiehlt Wuerfe, say(g) liefert die Ansage, target(g) das Feld fuer "Treffer", label() die Kopfzeile,
    card(p) den Inhalt der Spielerkarte, done(p) den Satz nach dem Sieg. */
+// Average dieser Runde, dahinter der uebliche aus den letzten 10 Runden
+function avgLine(p,i){const u=i===undefined||S.bot?.i===i?null:usual(S.names[i]);return`<span class="av"><s>Average </s><b>${p.cnt?de(p.pts/p.cnt*3):'–'}</b>${u===null?'':`<i>sonst ${de(u)}</i>`}</span>`}
 const MODES={
   x01:{play:playX01,advise:g=>{DB=needD(g.cur);return adviseX01(g)},say:g=>{DB=needD(g.cur);return sayX01(g)},label:()=>(S.hc?'Vorsprung':S.start)+(S.dp?', Doppel nur für '+S.names.filter((_,i)=>S.dp[i]).join(', '):S.dbl?', Ende mit Doppel':', Ende beliebig'),
-    card:p=>[p.score,'Schnitt '+(p.cnt?(p.pts/p.cnt*3).toFixed(1).replace('.',','):'0')],done:p=>'Mit '+p.cnt+' Darts auf 0.'},
+    card:(p,i)=>[p.score,'',avgLine(p,i)],done:p=>'Mit '+p.cnt+' Darts auf 0.'},
   clock:{play:playClock,advise:adviseClock,say:sayClock,label:()=>'Rund um die Uhr',
     card:p=>[p.t<GOALS.length?short(GOALS[p.t]):'Fertig',p.t+' von 22'],done:p=>'Alle 22 Felder mit '+p.cnt+' Darts.',
     target:g=>GOALS[g.P[g.cur].t]},
@@ -537,15 +549,23 @@ function aim(d,whole){
 
 /* ---------- Bot ----------
    Er zielt auf das, was die App empfiehlt, und trifft mit Streuung (Standardabweichung in mm). S.bot={i,lv}: Platz und Staerke. */
-const LEVELS=[['Anfänger',40],['Hobbyspieler',22],['Vereinsspieler',13.5],['Profi',8]];
+const LEVELS=[['Anfänger',40],['Hobbyspieler',22],['Vereinsspieler',13.5],['Profi',8],['Passt sich an',22]];
+// Average, den der Bot in dieser Runde anpeilt: der uebliche Average der Menschen. Steht fuer die ganze Runde fest (S.bz)
+function botAim(){
+  if(S.bz?.g!==S.gid){const U=S.names.map((n,i)=>i===S.bot.i?null:usual(n)).filter(u=>u!==null);S.bz={g:S.gid,t:U.length?Math.min(95,Math.max(15,U.reduce((a,b)=>a+b)/U.length)):37}}
+  return S.bz.t}
+// Average -> Streuung in mm, gemessen mit simulierten Runden 501
+const SIG=[[15,47.4],[20,36.8],[24,32.7],[28,28.7],[33,24.6],[38,21.5],[45,18],[55,14.9],[68,11.3],[82,9.1],[95,6.8]];
+const sigOf=t=>{let k=1;while(k<SIG.length-1&&SIG[k][0]<t)k++;const [a,x]=SIG[k-1],[b,y]=SIG[k];return x+(y-x)*Math.min(1,Math.max(0,(t-a)/(b-a)))};
+const botName=()=>S.bot.lv===4?LEVELS[4][0]+', etwa '+Math.round(botAim()):LEVELS[S.bot.lv][0];
 const botOn=g=>!!S.bot&&g.win<0&&g.cur===S.bot.i;
 const toSvg=r=>{const A=[0,6.35,15.9,99,107,162,170,230],B=[0,19,40,105,132,183,214,250];if(r>=230)return 250;const i=A.findIndex(x=>x>r);return B[i-1]+(r-A[i-1])/(A[i]-A[i-1])*(B[i]-B[i-1])};
-// Der Hobbyspieler soll keinen Lauf wie ein Profi haben: liegt sein Schnitt in dieser Runde ueber 42, streut er mehr, darunter etwas weniger
-const calmBot=g=>{const p=g.P[S.bot.i];return S.bot.lv===1&&isX()&&p.cnt>2?Math.min(1.6,Math.max(.9,1+(p.pts/p.cnt*3-42)*.03)):1};
+// Der Hobbyspieler (und der Bot, der sich anpasst) soll keinen Lauf wie ein Profi haben: liegt sein Average in dieser Runde ueber dem Ziel, streut er mehr, darunter etwas weniger
+const calmBot=g=>{const p=g.P[S.bot.i];const ref=S.bot.lv===1?42:S.bot.lv===4?botAim()*1.135:0;return ref&&isX()&&p.cnt>2?Math.min(1.6,Math.max(.9,1+(p.pts/p.cnt*3/ref-1)*1.26)):1};
 function botDart(g){ // liefert [Feld, Ring, x, y]
-  const lv=S.bot.lv,easy=S.easy;let d;try{S.easy=lv<1;d=mode().advise(g).plan[0]||[20,1]}finally{S.easy=easy}
+  const lv=S.bot.lv,easy=S.easy;let d;try{S.easy=lv<1||lv===4&&botAim()<28;d=mode().advise(g).plan[0]||[20,1]}finally{S.easy=easy}
   const [s,m]=d,a=s===25?0:ORDER.indexOf(s)*Math.PI/10,R=s===25?(m===2?0:11):m===3?103:m===2?166:134;
-  const f=LEVELS[lv][1]*calmBot(g)*Math.sqrt(-2*Math.log(1-Math.random())),w=Math.random()*2*Math.PI,x=R*Math.sin(a)+f*Math.cos(w),y=R*Math.cos(a)+f*Math.sin(w);
+  const f=(lv===4?sigOf(botAim()):LEVELS[lv][1])*calmBot(g)*Math.sqrt(-2*Math.log(1-Math.random())),w=Math.random()*2*Math.PI,x=R*Math.sin(a)+f*Math.cos(w),y=R*Math.cos(a)+f*Math.sin(w);
   return[...where(x,y),x,y];
 }
 let botT=0,botPts=[],botN=-1; // botPts: Treffer auf der Scheibe, solange noch kein Mensch geworfen hat (botN Wuerfe)
@@ -581,14 +601,14 @@ function draw(){
   const g=play(),me=g.P[g.cur];
   $('mode').textContent=mode().label()+(inMatch()?', Match':'');
   const wide=Math.max(3,...g.P.map(p=>String(mode().card(p)[0]).length)); // gleiche Schriftgroesse fuer alle
-  $('players').innerHTML=S.names.map((n,i)=>{const p=g.P[i],[big,info]=mode().card(p);return`<div class="p${i===g.cur?' on':''}"${i===g.cur?' aria-current="true"':''}><div class="pi"><span class="nm"><span>${esc(n)}</span>${inMatch()?`<span class="mp" role="img" aria-label="${won(g,i)} von ${S.match} Runden">${Array.from({length:S.match},(_,k)=>k<won(g,i)?'<i class="y"></i>':'<i></i>').join('')}<b>${won(g,i)}</b></span>`:''}</span><span class="big" style="--n:${wide}">${big}</span><small>${p.last?'Zuletzt: '+p.last:'Erste Runde'}</small><small>${info}${inMatch()?'':', Siege '+won(g,i)}</small></div></div>`}).join('');
+  $('players').innerHTML=S.names.map((n,i)=>{const p=g.P[i],[big,info,av='']=mode().card(p,i);return`<div class="p${i===g.cur?' on':''}"${i===g.cur?' aria-current="true"':''}><div class="pi"><span class="nm"><span>${esc(n)}</span>${inMatch()?`<span class="mp" role="img" aria-label="${won(g,i)} von ${S.match} Runden">${Array.from({length:S.match},(_,k)=>k<won(g,i)?'<i class="y"></i>':'<i></i>').join('')}<b>${won(g,i)}</b></span>`:''}</span><span class="big" style="--n:${wide}">${big}</span>${av}<small>${p.last?'Zuletzt: '+p.last:'Erste Runde'}</small><small>${[info,inMatch()?'':'Siege '+won(g,i)].filter(Boolean).join(', ')}</small></div></div>`}).join('');
   $('marks').hidden=!cricket()&&!killer();document.body.classList.toggle('cricket',cricket()||killer());
   let plan=[],h,whole=false;
   if(g.win>=0){
     h=`<h2>${esc(endText(g))}</h2><p>${mode().done(me)}</p><p><button class="go" id="again">${matchWon(g)?'Neues Match':'Nächste Runde'}</button></p>`;
   }else{
     const a=mode().advise(g);plan=a.plan;whole=a.whole;
-    if(botOn(g)){plan=[];h=`<p>${g.note?esc(g.note)+' ':''}${esc(S.names[g.cur])} wirft:</p><h2>${g.turn.length?long(g.turn.at(-1)):'…'}</h2><p class="hint">Stärke: ${LEVELS[S.bot.lv][0]}</p>`}
+    if(botOn(g)){plan=[];h=`<p>${g.note?esc(g.note)+' ':''}${esc(S.names[g.cur])} wirft:</p><h2>${g.turn.length?long(g.turn.at(-1)):'…'}</h2><p class="hint">Stärke: ${botName()}</p>`}
     else h=`<p>${g.note?esc(g.note)+' ':''}${esc(S.names[g.cur])}, ziel auf:</p><h2>${long(plan[0])}</h2><p class="hint">${a.text}</p>`;
   }
   if(cricket()||killer())$('marks').innerHTML=(killer()?lifeTable:marksTable)(g);
@@ -618,6 +638,7 @@ function party(g){
   if(g.win<0)$('win').close();
   else if(!o||!o.win||o.id!==S.gid){
     $('winn').textContent=matchWon(g)?'Neues Match':'Nächste Runde';$('winh').textContent=endText(g);$('wind').textContent=mode().done(g.P[g.cur]);
+    $('recs').innerHTML=newRecs(g).map(([n,t])=>`<li>Neuer Rekord für ${esc(n)}: ${t}</li>`).join('');
     $('wins').innerHTML=S.names.length>1?S.names.map((n,i)=>`<li><span>${esc(n)}</span><strong>${(c=>c+(inMatch()?' von '+S.match:c===1?' Sieg':' Siege'))(won(g,i))}</strong></li>`).join(''):'';
     if(!$('win').open)$('win').showModal();$('win').scrollTop=0;
     if(o&&!g.tie&&g.win!==S.bot?.i)confetti($('win'),160);
@@ -789,9 +810,51 @@ function curve(a,k){
 }
 function curveTip(e){const d=e.target.dataset;if(!d?.c)return;const F=e.target.closest('.cv'),h=F.querySelector('.h');h.setAttribute('cx',d.cx);h.setAttribute('cy',d.cy);h.setAttribute('visibility','visible');F.querySelector('.cvt').textContent=d.c}
 $('sc').addEventListener('click',curveTip);$('sc').addEventListener('pointermove',curveTip);
+/* Fertige Runden, neueste zuerst, ohne die laufende. Daraus kommen der uebliche Average, die Rekorde und die Duell-Bilanz */
+let PAST=null;
+function past(){
+  if(!PAST){const all=new Map(SAVED);for(const id in PEND)PEND[id]?all.set(id,PEND[id]):all.delete(id);
+    PAST=[...all].filter(([,g])=>Array.isArray(g?.names)&&Array.isArray(g.p)).sort((a,b)=>num(b[1].at)-num(a[1].at))}
+  return PAST.filter(([id])=>id!==S.gid).map(x=>x[1]);
+}
+const nkey=n=>String(n).trim().toLowerCase(),isBot=(g,i)=>!!g.bot&&num(g.bot.i)===i,x01g=g=>(g.mode||'x01')==='x01';
+// Alle 301-, 501- und 701-Runden einer Person: [Spiel, Platz]
+const roundsOf=(n,L=past())=>{const k=nkey(n);return L.filter(x01g).map(g=>[g,g.names.findIndex((x,i)=>nkey(x)===k&&!isBot(g,i))]).filter(([g,i])=>i>=0&&num(g.p[i]?.cnt)>0)};
+function usual(n){ // Average aus den letzten 10 Runden, null ohne Runden
+  const R=roundsOf(n).slice(0,10);if(!R.length)return null;
+  return R.reduce((a,[g,i])=>a+num(g.p[i].pts),0)/R.reduce((a,[g,i])=>a+num(g.p[i].cnt),0)*3;
+}
+// Rekorde je Startzahl. Der Average zaehlt erst ab 3 Aufnahmen, die wenigsten Darts nur bei einem Sieg
+const startIn=(g,i)=>num(g.hc?.[i])||num(g.start);
+function best(R){const b={n:0,hi:0,fin:0,avg:0,darts:0};
+  for(const [g,i] of R){const p=g.p[i],c=num(p.cnt);b.n++;b.hi=Math.max(b.hi,num(p.hi));b.fin=Math.max(b.fin,num(p.fin));if(c>=9)b.avg=Math.max(b.avg,num(p.pts)/c*3);if(g.win===i&&(!b.darts||c<b.darts))b.darts=c}
+  return b}
+let recM=null;
+function newRecs(g){ // was in der gerade beendeten Runde ein Rekord war; erst wenn es 3 Runden zum Vergleichen gibt
+  if(!isX()||g.win<0)return[];const key=S.gid+S.darts.length;if(recM?.key===key)return recM.L;
+  const L=[],P=past().filter(x=>!!x.bot===!!S.bot);
+  S.names.forEach((n,i)=>{if(S.bot?.i===i)return;const p=g.P[i],st=startOf(i),b=best(roundsOf(n,P).filter(([x,j])=>startIn(x,j)===st));if(b.n<3)return;
+    if(g.win===i&&b.darts&&p.cnt<b.darts)L.push([n,'wenigste Darts bei '+st+': '+p.cnt]);
+    if(b.fin&&p.fin>b.fin)L.push([n,'höchstes Finish: '+p.fin]);
+    if(p.hi>b.hi)L.push([n,'höchste Aufnahme: '+p.hi]);
+    const a=p.cnt>=9?p.pts/p.cnt*3:0;if(b.avg&&Math.round(a*10)>Math.round(b.avg*10))L.push([n,'bester Average: '+de(a)])});
+  recM={key,L};return L}
+const recSay=g=>{const L=newRecs(g);return L.length?' Neuer Rekord für '+L[0][0]+', '+L[0][1]+'.'+(L.length>1?L.length===2?' Und noch ein Rekord obendrauf.':' Und noch '+(L.length-1)+' weitere Rekorde.':''):''};
+/* Duell-Bilanz: alle Runden, in denen genau diese zwei Menschen gegeneinander gespielt haben */
+function duels(L){const D=new Map();
+  for(const g of L){if(g.bot||g.names.length!==2||num(g.win)<0)continue;const k=g.names.map(nkey);if(k[0]===k[1])continue;
+    const id=[...k].sort().join('|');if(!D.has(id))D.set(id,{n:g.names,k,w:[0,0],run:0,who:-1,end:false});
+    const d=D.get(id),i=d.k.indexOf(k[g.win]);d.w[i]++;if(!d.end){if(d.who<0||d.who===i){d.who=i;d.run++}else d.end=true}}
+  return D}
+function duelSay(){ // vor dem ersten Spiel des Tages
+  if(S.bot||S.names.length!==2)return'';const k=S.names.map(nkey).sort().join('|'),day=new Date().toDateString()+k,d=duels(past()).get(k);
+  if(!d||d.w[0]+d.w[1]<2||S.duel===day)return'';S.duel=day;
+  const [a,b]=d.w,t=a===b?`Zwischen ${d.n[0]} und ${d.n[1]} steht es ${a} zu ${b}.`:`Insgesamt steht es ${Math.max(a,b)} zu ${Math.min(a,b)} für ${d.n[a>b?0:1]}.`;
+  return t+(d.run>2?` ${d.n[d.who]} hat die letzten ${d.run} Runden gewonnen.`:'')}
 let statBot=false;
 $('stt').onclick=e=>{if(e.target.dataset.st){statBot=e.target.dataset.st==='1';ask='';showStats()}};
 function showStats(){
+  PAST=recM=null;
   const all=new Map(SAVED);for(const id in PEND)PEND[id]?all.set(id,PEND[id]):all.delete(id);
   const every=[...all].filter(([,g])=>Array.isArray(g?.names)&&Array.isArray(g.p)).sort((a,b)=>num(b[1].at)-num(a[1].at)),A=new Map();
   // Spiele gegen den Bot laufen in einer eigenen Statistik
@@ -814,15 +877,18 @@ function showStats(){
   const fields=a=>{const F=Object.entries(a.d).filter(([,e])=>e[1]).sort((x,y)=>y[1][0]/y[1][1]-x[1][0]/x[1][1]),nm=([f,e])=>(f==='25'?'Eye':'D'+esc(f))+', '+quote(e[0],e[1]);
     return F.length>1&&a.dh?row('Stärkstes Feld',nm(F[0]))+row('Schwächstes Feld',nm(F.at(-1))):''};
   const row=(a,b)=>`<dt>${a}</dt><dd>${b}</dd>`;
-  $('sc').innerHTML=[...A.values()].sort((a,b)=>b.w-a.w).map(a=>`<div class="sp"><h2>${esc(a.n)}</h2>`+
+  const R0=G.map(x=>x[1]),recs=n=>{const by=new Map();for(const e of roundsOf(n,R0)){const s=startIn(...e);by.has(s)?by.get(s).push(e):by.set(s,[e])}
+    return[...by].sort((a,b)=>a[0]-b[0]).map(([s,L])=>{const b=best(L);return`<h3>Rekorde bei ${s}</h3><dl>${row('Höchste Aufnahme',b.hi)+row('Höchstes Finish',b.fin||'–')+row('Bester Average',b.avg?de(b.avg):'–')+row('Wenigste Darts',b.darts||'–')}</dl>`}).join('')};
+  const duel=statBot?'':[...duels(R0).values()].filter(d=>d.w[0]+d.w[1]>1).map(d=>`<div class="sp du"><h2>Duell</h2><div class="dl"><span>${esc(d.n[0])}</span><strong>${d.w[0]} : ${d.w[1]}</strong><span>${esc(d.n[1])}</span></div><p>${d.w[0]===d.w[1]?'Gleichstand':esc(d.n[d.w[0]>d.w[1]?0:1])+' führt'}${d.run>1?', '+esc(d.n[d.who])+' hat die letzten '+d.run+' Runden gewonnen':''}.</p></div>`).join('');
+  $('sc').innerHTML=duel+[...A.values()].sort((a,b)=>b.w-a.w).map(a=>`<div class="sp"><h2>${esc(a.n)}</h2>`+
     (a.vs?`${a.w} von ${a.vs} Runden gewonnen<div class="bar"><i style="width:${a.w/a.vs*100}%"></i></div>`:'Bisher nur allein gespielt')+(a.m?`<p>${a.mw} von ${a.m} Matches gewonnen</p>`:'')+
     (statBot?`<h3>Siege nach Stärke</h3><dl>${LEVELS.map(([n],i)=>a.b[i]?row(n,a.b[i][0]+' von '+a.b[i][1]):'').join('')}</dl>`:'')+
-    (a.x?`<h3>301, 501 und 701</h3><dl>${row('Runden',a.x)+row('Schnitt pro Aufnahme',a.cnt?de(a.pts/a.cnt*3):'–')+row('Bester Schnitt einer Runde',de(a.best))+row('Höchste Aufnahme',a.hi)+row('Höchstes Finish',a.fin||'–')}</dl>${curve(a,'x01')}`:'')+
+    (a.x?`<h3>301, 501 und 701</h3><dl>${row('Runden',a.x)+row('Average',a.cnt?de(a.pts/a.cnt*3):'–')}</dl>${recs(a.n)}${curve(a,'x01')}`:'')+
     (a.c?`<h3>Rund um die Uhr</h3><dl>${row('Runden',a.c)+row('Trefferquote',a.ccnt?de(a.t/a.ccnt*100,0)+' %':'–')+row('Schnellster Sieg',a.min?a.min+' Darts':'–')}</dl>${curve(a,'clock')}`:'')+
     (a.k?`<h3>Cricket</h3><dl>${row('Runden',a.k)+row('Treffer pro Aufnahme',a.kcnt?de(a.mk/a.kcnt*3):'–')+row('Beste Runde',de(a.kbest))}</dl>${curve(a,'cricket')}`:'')+
     (a.q?`<h3>Killer</h3><dl>${row('Runden',a.q)+row('Überlebt',a.qc)+row('Leben geholt',a.qk)+row('Beste Runde',a.qb+' Leben')}</dl>`:'')+
     (a.dr?`<h3>Doppeltraining</h3><dl>${row('Runden',a.dr)+row('Trefferquote',quote(a.dh,a.dcnt))+(a.dr>5?row('Letzte 5 Runden',quote(a.d5h,a.d5)):'')+row('Beste Runde',quote(a.dbest,1))+fields(a)}</dl>${curve(a,'doubles')}`:'')+'</div>').join('');
-  const avgs=g=>g.bot&&(g.mode||'x01')==='x01'?'<br>Schnitt: '+g.names.map((n,i)=>esc(n)+' '+(num(g.p[i]?.cnt)?de(num(g.p[i].pts)/num(g.p[i].cnt)*3):'–')).join(', '):'';
+  const avgs=g=>g.bot&&(g.mode||'x01')==='x01'?'<br>Average: '+g.names.map((n,i)=>esc(n)+' '+(num(g.p[i]?.cnt)?de(num(g.p[i].pts)/num(g.p[i].cnt)*3):'–')).join(', '):'';
   $('games').innerHTML=G.slice(0,10).map(([id,g])=>{
     const w=g.names[g.win]??g.names[0],o=g.names.filter((_,i)=>i!==Math.max(0,num(g.win)));
     return`<li><span>${new Date(num(g.at)).toLocaleDateString('de-DE',{day:'numeric',month:'numeric',year:'2-digit'})}, ${{clock:'Rund um die Uhr',cricket:'Cricket',killer:'Killer',doubles:'Doppeltraining'}[g.mode]||num(g.start)}: ${esc(w)} ${o.length?(num(g.win)<0?'unentschieden gegen ':'gewinnt gegen ')+esc(o.join(', ')):'allein'}${Array.isArray(g.hc)?', mit Vorsprung':''}${Array.isArray(g.dp)?', Doppel nur für '+esc(g.names.filter((_,i)=>g.dp[i]).join(', ')):''}${g.match?', Match gewonnen':''}${g.bot&&LEVELS[num(g.bot.lv)]?' ('+LEVELS[num(g.bot.lv)][0]+')':''}${avgs(g)}</span><button data-del="${esc(id)}">${ask===id?'Wirklich löschen?':'Löschen'}</button></li>`}).join('');
@@ -1421,7 +1487,7 @@ $('f').addEventListener('submit',e=>{e.preventDefault();
   if(lv){names.push($('bn').value.trim()||'Bot');hs?.push(+$('hb').value)}
   if(v==='killer'&&names.length<2){$('kq').hidden=false;$('kq').scrollIntoView({block:'center'});if(rows<2){rows=2;rowUI()}return}
   S={...S,names,mode:MODES[v]?v:'x01',kd:!!$('kds').value,dset:$('dset').value,start:+v||S.start,hc:hs&&hs.length===names.length&&hs.some(x=>x!==+v)?hs:null,dbl:ds?ds.length!==names.length||ds.some(Boolean):!!$('dbl').value,dp:ds&&ds.length===names.length&&new Set(ds).size>1?ds:null,darts:[],wins:names.map(()=>0),first:0,gid:newId(),bot:lv?{i:names.length-1,lv:+lv}:null,match:names.length>1?+$('mt').value:0};
-  hush();memo={};tapped=0;botN=-1;talk=[];$('heard').textContent='';$('set').close();draw();scrollTo(0,0)});
+  hush();memo={};tapped=0;botN=-1;talk=[];$('heard').textContent='';$('set').close();const du=duelSay();draw();scrollTo(0,0);if(du){$('heard').textContent=du;speakOut(play(),du)}});
 const botUI=()=>{const on=!$('lbot').hidden&&!!$('bot').value;$('lbn').hidden=!on;if(on&&rows>3){rows=3}rowUI()};
 $('bot').onchange=()=>{ // allein gegen den Bot: den leeren oder zweiten Platz gleich freimachen
   if($('bot').value&&rows===2&&(!$('n1').value.trim()||/^Spieler 2$/.test($('n1').value.trim()))){$('n1').value='';rows=1}botUI()};
