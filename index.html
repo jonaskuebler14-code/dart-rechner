@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Dart-Rechner</title>
-<meta name="build" content="1798639661">
+<meta name="build" content="1798639935">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-title" content="Dart-Rechner">
 <meta name="theme-color" content="#b01c2e">
@@ -31,6 +31,10 @@ body:not(.bigv) .p.on .nm::before{content:"";display:inline-block;width:14px;hei
 .p small{font-size:14px;display:block}
 .nm{font-weight:600;overflow-wrap:anywhere}
 .now{color:var(--aim)}
+#turb{background:var(--deep);min-height:52px}.th{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;background:var(--bg)}.th h2{font-size:34px}.th button{font-size:24px}
+#tur{padding:0;border:0;background:var(--bg);color:#fff;overflow:auto}#tuf{display:grid;gap:18px;padding:4px 16px 24px}#tuf[hidden]{display:none}#tun{display:grid;gap:8px}#tua{width:100%;margin-top:8px;background:none;border:2px dashed #ffffff80}#tuq{margin:0}#tuf .go,#tuv .go{min-height:56px;width:100%;font-size:18px}
+#tuv{display:grid;gap:16px;padding:4px 16px 24px}#tuv:empty{display:none}#tuv h3{font-size:18px;margin:0}#tuv table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;background:var(--deep);border-radius:10px}#tuv th,#tuv td{padding:8px 6px;text-align:right}#tuv thead th{font-size:13px;font-weight:500}#tuv th:nth-child(2),#tuv td:nth-child(2){text-align:left;width:50%;overflow-wrap:anywhere}#tuv tbody tr{border-top:1px solid #ffffff30}#tuv td:nth-child(3){font-weight:700}
+#tuv ol{list-style:none;margin:0;padding:0}#tuv li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0;border-top:1px solid #ffffff30;min-height:56px;overflow-wrap:anywhere}#tuv li b{font-size:20px;white-space:nowrap}#tuv li button{flex:none}.tw{color:var(--aim);font-size:min(11vw,44px)!important;line-height:1.05;margin:0;overflow-wrap:anywhere}#tuo{background:none;border:1px solid #ffffff80}
 .av{display:block;font-size:17px;font-variant-numeric:tabular-nums;margin:2px 0 4px}.av b{font-size:22px}.av s{text-decoration:none}.av i{font-style:normal;opacity:.75;margin-left:8px;white-space:nowrap}
 .du .dl{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;font-size:18px;overflow-wrap:anywhere}.du .dl span:last-child{text-align:right}.du p{margin:6px 0 0}.du .dl strong{font-size:34px;font-variant-numeric:tabular-nums}
 #recs{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:18px}#recs:empty{display:none}#recs li{background:var(--aim);color:#17130f;border-radius:10px;padding:8px 16px;font-weight:600;overflow-wrap:anywhere}
@@ -160,10 +164,17 @@ label{display:grid;gap:4px}input,select{width:100%;background:#fff;color:#17130f
 
 <dialog id="win" aria-labelledby="winh"><h2 id="winh"></h2><p id="wind"></p><p id="winf" hidden>Freihändig: Sag „Eintragen weiter“.</p><ul id="recs" aria-label="Neue Rekorde"></ul><ul id="wins" aria-label="Siege"></ul><div id="winb"><button id="winn">Nächste Runde</button><button id="winu">Letzten Wurf zurücknehmen</button><button id="winx">Spielstand ansehen</button></div></dialog>
 <div id="max" aria-hidden="true" hidden><b>180!</b></div>
+<dialog id="tur" class="pop" aria-labelledby="turh"><div class="th"><h2 id="turh">Turnierabend</h2><button id="turx" aria-label="Schließen">×</button></div>
+<form id="tuf"><fieldset><legend>Wer spielt mit? 3 bis 8 Personen</legend><div id="tun"></div><button type="button" id="tua">Person hinzufügen</button></fieldset>
+<label>Spiel<select id="tum"><option value="301">301</option><option value="501">501</option><option value="701">701</option><option value="cricket">Cricket</option><option value="shanghai">Shanghai</option></select></label>
+<label id="tudl">Letzter Wurf<select id="tud"><option value="1">muss ein Doppel sein</option><option value="">beliebiges Feld (leichter)</option></select></label>
+<label>Eine Begegnung gewinnt<select id="tul"><option value="0">wer eine Runde gewinnt</option><option value="2">wer zuerst 2 Runden gewinnt</option><option value="3">wer zuerst 3 Runden gewinnt</option></select></label>
+<label>Am Ende<select id="tue"><option value="1">Finale zwischen Platz 1 und 2</option><option value="">Kein Finale, die Tabelle entscheidet</option></select></label>
+<p id="tuq" role="status"></p><button class="go">Turnier starten</button></form><div id="tuv"></div></dialog>
 <dialog id="set" aria-labelledby="seth">
 <div id="top"><h2 id="seth">Neues Spiel</h2><button id="rsb" hidden aria-label="Spiel zurücksetzen">Zurücksetzen</button><button id="shut" aria-label="Schließen">×</button><nav id="nav" aria-label="Menü"><button data-pane="stats">Statistik</button><button data-pane="hlp">Erklären</button><button data-pane="cfg">Einstellungen</button></nav></div>
 <div id="rsq" hidden><p>Alle Würfe dieser Runde löschen? Modus, Spieler und Siege bleiben.</p><button id="rsy">Ja, zurücksetzen</button><button id="rsn">Abbrechen</button></div>
-<form id="f"><fieldset><legend>Was spielt ihr?</legend><div id="modes"><label class="m"><input type="radio" name="mo" id="mo-301" value="301"><span><b>301</b><small>kurz</small></span></label><label class="m"><input type="radio" name="mo" id="mo-501" value="501"><span><b>501</b><small>klassisch</small></span></label><label class="m"><input type="radio" name="mo" id="mo-701" value="701"><span><b>701</b><small>lang</small></span></label><label class="m w"><input type="radio" name="mo" id="mo-cricket" value="cricket"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M8 16L16 8M8 8L16 16"/></svg><b>Cricket</b><small>15 bis 20 und Bull zumachen</small></span></label><label class="m w"><input type="radio" name="mo" id="mo-clock" value="clock"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 6.5V12l3.8 2.4"/></svg><b>Rund um die Uhr</b><small>von 1 bis 20, dann Bull und Eye</small></span></label><label class="m w"><input type="radio" name="mo" id="mo-killer" value="killer"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5 15.6 2.5 12.3 2.5 8.6A5 5 0 0 1 12 6.4a5 5 0 0 1 9.5 2.2c0 3.7-2.5 7-9.5 11.9Z"/></svg><b>Killer</b><small>nehmt euch die Leben ab, ab 2 Spielern</small></span></label><label class="m w"><input type="radio" name="mo" id="mo-shanghai" value="shanghai"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14L13 20M8 12.5h9"/></svg><b>Shanghai</b><small>sieben Runden, von der 1 bis zur 7</small></span></label><label class="m w"><input type="radio" name="mo" id="mo-doubles" value="doubles"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1"/></svg><b>Doppeltraining</b><small>Trefferquote auf die Doppel</small></span></label></div></fieldset>
+<form id="f"><button type="button" id="turb"></button><fieldset><legend>Was spielt ihr?</legend><div id="modes"><label class="m"><input type="radio" name="mo" id="mo-301" value="301"><span><b>301</b><small>kurz</small></span></label><label class="m"><input type="radio" name="mo" id="mo-501" value="501"><span><b>501</b><small>klassisch</small></span></label><label class="m"><input type="radio" name="mo" id="mo-701" value="701"><span><b>701</b><small>lang</small></span></label><label class="m w"><input type="radio" name="mo" id="mo-cricket" value="cricket"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M8 16L16 8M8 8L16 16"/></svg><b>Cricket</b><small>15 bis 20 und Bull zumachen</small></span></label><label class="m w"><input type="radio" name="mo" id="mo-clock" value="clock"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 6.5V12l3.8 2.4"/></svg><b>Rund um die Uhr</b><small>von 1 bis 20, dann Bull und Eye</small></span></label><label class="m w"><input type="radio" name="mo" id="mo-killer" value="killer"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5 15.6 2.5 12.3 2.5 8.6A5 5 0 0 1 12 6.4a5 5 0 0 1 9.5 2.2c0 3.7-2.5 7-9.5 11.9Z"/></svg><b>Killer</b><small>nehmt euch die Leben ab, ab 2 Spielern</small></span></label><label class="m w"><input type="radio" name="mo" id="mo-shanghai" value="shanghai"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14L13 20M8 12.5h9"/></svg><b>Shanghai</b><small>sieben Runden, von der 1 bis zur 7</small></span></label><label class="m w"><input type="radio" name="mo" id="mo-doubles" value="doubles"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1"/></svg><b>Doppeltraining</b><small>Trefferquote auf die Doppel</small></span></label></div></fieldset>
 <label id="lds">Umfang<select id="dset"><option value="short">Kurz: 7 wichtige Doppel, 21 Würfe</option><option value="all">Alle Doppel und Eye, 63 Würfe</option></select></label>
 <label id="lkd">Was zählt?<select id="kds"><option value="">Das ganze Feld, 5 Leben</option><option value="1">Nur das Doppel, 3 Leben (schwerer)</option></select></label>
 <label id="ldb">Letzter Wurf<select id="dbl"><option value="1">muss ein Doppel sein</option><option value="">beliebiges Feld (leichter)</option><option value="p">je Spieler verschieden</option></select></label><fieldset id="ldp"><legend>Wer muss mit Doppel ausmachen?</legend></fieldset>
@@ -202,7 +213,7 @@ const $=i=>document.getElementById(i),KEY='dart1';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const ORDER=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
 // S = gesamter Spielzustand. Der Punktestand wird immer aus den Wuerfen neu berechnet.
-let S={mode:'x01',say:true,draft:'',names:['Spieler 1','Spieler 2'],start:501,dbl:true,darts:[],wins:[0,0],first:0,view:0,big:false,easy:false,dset:'short',who:'normal',voice:'',rate:1,gid:'',saved:'',bot:null,match:0,kd:false,hc:null,dp:null,team:false,cut:true};
+let S={mode:'x01',say:true,draft:'',names:['Spieler 1','Spieler 2'],start:501,dbl:true,darts:[],wins:[0,0],first:0,view:0,big:false,easy:false,dset:'short',who:'normal',voice:'',rate:1,gid:'',saved:'',bot:null,match:0,kd:false,hc:null,dp:null,team:false,tur:null,cut:true};
 // Teams 2 gegen 2 (nur 301, 501, 701): S.names steht in Wurfreihenfolge, Platz 0 und 2 gehoeren zusammen, 1 und 3 auch
 const mates=i=>S.team?[i,(i+2)%4]:[i],units=()=>S.team?[[0,2],[1,3]]:S.names.map((_,i)=>[i]),both=u=>[...u].sort().map(i=>S.names[i]).join(' und '),side=i=>S.team?'Team '+both(mates(i)):S.names[i];
 const startOf=i=>S.hc?.[i]||S.start; // mit Vorsprung hat jeder seine eigene Startzahl
@@ -640,13 +651,13 @@ const teamCard=(g,wide)=>u=>{ // eine Karte je Team, der Name dessen, der gerade
   return`<div class="p${on?' on':''}"${on?' aria-current="true"':''}><div class="pi"><span class="nm"><span>${u.map(i=>`<span class="${i===g.cur&&g.win<0?'now':''}">${esc(S.names[i])}</span>`).join(' &amp; ')}</span>${dots(g,u[0])}</span><span class="big" style="--n:${wide}">${Q[0].score}</span><span class="av"><s>Average </s><b>${c?de((Q[0].pts+Q[1].pts)/c*3):'–'}</b></span><small>${g.P[l].last?'Zuletzt: '+esc(S.names[l])+', '+g.P[l].last:'Erste Runde'}</small><small>${u.map(i=>esc(S.names[i])+' '+av(g.P[i])).join(', ')}${inMatch()?'':'<br>Siege '+won(g,u[0])}</small></div></div>`};
 function draw(){
   const g=play(),me=g.P[g.cur];
-  $('mode').textContent=mode().label()+(inMatch()?', Match':'');
+  $('mode').textContent=(tourNow()?tourName(S.tur.k)+', ':'')+mode().label()+(inMatch()?', Match':'');
   const wide=Math.max(3,...g.P.map(p=>String(mode().card(p)[0]).length)); // gleiche Schriftgroesse fuer alle
   $('players').innerHTML=S.team?units().map(teamCard(g,wide)).join(''):S.names.map((n,i)=>{const p=g.P[i],[big,info,av='']=mode().card(p,i);return`<div class="p${i===g.cur?' on':''}"${i===g.cur?' aria-current="true"':''}><div class="pi"><span class="nm"><span>${esc(n)}</span>${dots(g,i)}</span><span class="big" style="--n:${wide}">${big}</span>${av}<small>${p.last?'Zuletzt: '+p.last:'Erste Runde'}</small><small>${[info,inMatch()?'':'Siege '+won(g,i)].filter(Boolean).join(', ')}</small></div></div>`}).join('');
   $('marks').hidden=!cricket()&&!killer();document.body.classList.toggle('cricket',cricket()||killer());
   let plan=[],h,whole=false;
   if(g.win>=0){
-    h=`<h2>${esc(endText(g))}</h2><p>${mode().done(me)}</p><p><button class="go" id="again">${matchWon(g)?'Neues Match':'Nächste Runde'}</button></p>`;
+    h=`<h2>${esc(endText(g))}</h2><p>${mode().done(me)}</p><p><button class="go" id="again">${nextBtn(g)}</button></p>`;
   }else{
     const a=mode().advise(g);plan=a.plan;whole=a.whole;
     if(botOn(g)){plan=[];h=`<p>${g.note?esc(g.note)+' ':''}${esc(S.names[g.cur])} wirft:</p><h2>${g.turn.length?long(g.turn.at(-1)):'…'}</h2><p class="hint">Stärke: ${botName()}</p>`}
@@ -667,7 +678,7 @@ function draw(){
   document.body.classList.toggle('bigv',!!S.big);$('bigb').textContent=S.big?'Normale Anzeige':'Große Anzeige';
   $('easy').setAttribute('aria-checked',!!S.easy);$('warn').hidden=!S.darts.length||g.win>=0;
   $('voicel').hidden=$('von').hidden=!tts;$('ksl').hidden=!!tts;
-  syncGame(g);party(g);botWake(g,g.turn.length?1000:900);
+  syncGame(g);tourSync(g);party(g);botWake(g,g.turn.length?1000:900);
   $('txt').placeholder=isX()?'113':cricket()||killer()?'Triple 20, 19, daneben':shang()?'Triple, Einfach, daneben':'2 Treffer';
   $('say').hidden=!S.view;
   try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
@@ -678,7 +689,7 @@ function party(g){
   const o=was,max=isX()&&g.win<0&&!g.turn.length&&g.ev?.k==='max';was={id:S.gid,n:S.darts.length,win:g.win>=0,max};
   if(g.win<0)$('win').close();
   else if(!o||!o.win||o.id!==S.gid){
-    $('winn').textContent=matchWon(g)?'Neues Match':'Nächste Runde';$('winh').textContent=endText(g);$('wind').textContent=mode().done(g.P[g.cur]);
+    $('winn').textContent=nextBtn(g);$('winh').textContent=endText(g);$('wind').textContent=mode().done(g.P[g.cur]);
     $('recs').innerHTML=newRecs(g).map(([n,t])=>`<li>Neuer Rekord für ${esc(n)}: ${t}</li>`).join('');
     $('wins').innerHTML=S.names.length>1?units().map(u=>[both(u),u[0]]).map(([n,i])=>`<li><span>${esc(n)}</span><strong>${(c=>c+(inMatch()?' von '+S.match:c===1?' Sieg':' Siege'))(won(g,i))}</strong></li>`).join(''):'';
     if(!$('win').open)$('win').showModal();$('win').scrollTop=0;
@@ -696,9 +707,70 @@ function confetti(box,n){
   requestAnimationFrame(function go(now){const t=Math.max(0,now-t0)/1000;if(t>4.5||!c.isConnected)return c.remove();
     x.clearRect(0,0,w,h);for(const b of B){x.save();x.translate(b.x+b.d*t,b.y+b.v*t);x.rotate(b.a+b.r*t);x.scale(1,Math.cos(b.a+4*t));x.fillStyle=b.f;x.fillRect(-b.s/2,-b.s/3,b.s,b.s/1.5);x.restore()}requestAnimationFrame(go)});
 }
-$('winn').onclick=()=>{$('again')?.click();scrollTo(0,0)};
+$('winn').onclick=()=>{if($('tur').open){const k=tourNext();if(k!==null)tourPlay(k);return}$('again')?.click();scrollTo(0,0)};
 $('winu').onclick=()=>{hush();$('undo').click()};
 $('winx').onclick=()=>{$('win').close();scrollTo(0,0)};
+/* ---------- Turnierabend ----------
+   Alle spielen einmal gegeneinander, danach auf Wunsch ein Finale. TU liegt nur auf diesem Geraet.
+   games: a und b sind Plaetze in names, w der Sieger (-1 = offen), l die fertigen Runden {Kennung: [Sieger, [Wert, Darts], [Wert, Darts]]}. S.tur = {id, k}: laufende Begegnung, k = 'f' ist das Finale */
+let TU=null;try{TU=JSON.parse(localStorage.getItem('dart1t'))}catch(e){}
+const keepTour=()=>{try{TU?localStorage.setItem('dart1t',JSON.stringify(TU)):localStorage.removeItem('dart1t')}catch(e){}};
+const tourNow=()=>!!TU&&!!S.tur&&S.tur.id===TU.id,tourGame=k=>k==='f'?TU.f:TU.games[k],tourName=k=>k==='f'?'Turnier, Finale':`Turnier, Spiel ${k+1} von ${TU.games.length}`;
+const tourDone=g=>tourNow()&&g.win>=0&&!g.tie&&(!S.match||matchWon(g));
+const nextBtn=g=>tourDone(g)?'Zur Turniertabelle':g.tie&&tourNow()?'Noch einmal spielen':matchWon(g)?'Neues Match':'Nächste Runde';
+function tourPlan(n){ // jeder gegen jeden, Runde fuer Runde, damit alle regelmaessig drankommen
+  const L=Array.from({length:n+n%2},(_,i)=>i),G=[];
+  for(let r=0;r<L.length-1;r++){for(let i=0;i<L.length/2;i++){const x=L[i],y=L[L.length-1-i];if(x<n&&y<n)G.push((r+i)%2?{a:y,b:x,w:-1,l:{}}:{a:x,b:y,w:-1,l:{}})}L.splice(1,0,L.pop())}
+  return G}
+function tourSync(g){ // Ergebnis der laufenden Begegnung merken, "Zurueck" nimmt es wieder weg
+  if(!tourNow())return;const G=tourGame(S.tur.k);if(!G)return;const old=JSON.stringify(G);
+  if(g.win>=0&&!g.tie)G.l[S.gid]=[g.win,...g.P.map(p=>[isX()||shang()?p.pts:p.tot??0,p.cnt])];else delete G.l[S.gid];
+  G.w=tourDone(g)?(g.win?G.b:G.a):-1;if(JSON.stringify(G)!==old)keepTour()}
+function tourTable(){ // Siege, dann direkter Vergleich, dann Schnitt pro Aufnahme
+  const R=TU.names.map((n,i)=>({i,n,w:0,sp:0,v:0,c:0}));
+  for(const G of TU.games){if(G.w>=0){R[G.w].w++;R[G.a].sp++;R[G.b].sp++}for(const [,x,y] of Object.values(G.l)){R[G.a].v+=x[0];R[G.a].c+=x[1];R[G.b].v+=y[0];R[G.b].c+=y[1]}}
+  for(const p of R){p.d=TU.games.filter(G=>G.w===p.i&&R[G.a].w===R[G.b].w).length;p.s=p.c?p.v/p.c*3:0}
+  return R.sort((x,y)=>y.w-x.w||y.d-x.d||y.s-x.s||x.i-y.i)}
+const tourOver=()=>TU.games.every(G=>G.w>=0),tourWin=()=>!tourOver()?-1:TU.fin?TU.f?.w??-1:tourTable()[0].i;
+const tourNext=()=>{const k=TU?TU.games.findIndex(G=>G.w<0):-1;return k>=0?k:TU&&TU.fin&&tourWin()<0?'f':null};
+function tourPlay(k){
+  const live=tourNow()&&S.tur.k===k&&tourGame(k)?.w===-1; // schon angefangen: einfach weiterspielen
+  if(!live){
+    if(k==='f'){const [x,y]=tourTable();TU.f={a:x.i,b:y.i,w:-1,l:{}}}
+    const G=tourGame(k);G.l={};G.w=-1;const names=[TU.names[G.a],TU.names[G.b]];
+    S={...S,names,team:false,tur:{id:TU.id,k},mode:TU.mode,start:TU.start,dbl:TU.dbl,hc:null,dp:null,bot:null,match:TU.match,darts:[],wins:[0,0],first:0,gid:newId()};memo={};tapped=0;botN=-1;pend='';keepTour()}
+  hush();$('heard').textContent='';$('tur').close();if($('set').open)$('set').close();draw();scrollTo(0,0);if(!live)speakOut(play(),(k==='f'?'Das Finale: ':'')+S.names[0]+' gegen '+S.names[1]+'. '+S.names[0]+' fängt an.')}
+let tourAsk=false;
+function tourUI(){
+  $('turb').textContent=TU&&tourWin()<0?'Turnier fortsetzen':'Turnierabend, 3 bis 8 Personen';$('tuf').hidden=!!TU;if(!TU){$('tuv').innerHTML='';tourForm();return}
+  const T=tourTable(),nx=tourNext(),ch=tourWin(),live=tourNow()&&nx!==null&&S.tur.k!==undefined&&tourGame(S.tur.k)?.w===-1&&S.darts.length>0?S.tur.k:null,go=live??nx,N=i=>esc(TU.names[i]);
+  const res=G=>{const L=Object.values(G.l),x=L.filter(l=>l[0]===0).length,y=L.length-x;return TU.match?x+' : '+y:N(G.w)};
+  const pair=k=>k==='f'?(TU.f&&live==='f'?[TU.f.a,TU.f.b]:[T[0].i,T[1].i]):[TU.games[k].a,TU.games[k].b];
+  const li=(G,k)=>`<li><span>${k==='f'?'Finale: ':''}${N(G.a)} gegen ${N(G.b)}</span>${G.w>=0?`<b>${TU.match?res(G):'Sieg '+res(G)}</b>`:`<button data-tk="${k}">${live===k?'Weiter':'Spielen'}</button>`}</li>`;
+  $('tuv').innerHTML=(ch>=0?`<h3 class="tw">${N(ch)} gewinnt das Turnier!</h3>`:`<button class="go" data-tk="${go}">${go==='f'?'Finale':live!==null?'Weiterspielen':'Nächstes Spiel'}: ${pair(go).map(N).join(' gegen ')}</button>`)+
+    `<table><thead><tr><th>Platz</th><th>Name</th><th>Siege</th><th>Spiele</th><th>Schnitt</th></tr></thead><tbody>${T.map((p,i)=>`<tr><td>${i+1}</td><td>${esc(p.n)}</td><td>${p.w}</td><td>${p.sp}</td><td>${p.c?de(p.s):'–'}</td></tr>`).join('')}</tbody></table><p class="hint">Bei gleich vielen Siegen zählt der direkte Vergleich, danach der Schnitt pro Aufnahme.</p>`+
+    `<h3>Spielplan</h3><ol>${TU.games.map(li).join('')}${TU.f&&(TU.f.w>=0||live==='f')?li(TU.f,'f'):''}</ol><button id="tuo">${tourAsk?'Wirklich? Der Spielplan wird gelöscht':ch>=0?'Neues Turnier':'Turnier beenden'}</button>`}
+function openTour(say){tourAsk=false;tourUI();if(!$('tur').open)$('tur').showModal();$('tur').scrollTop=0;if(!say||!TU)return;
+  const c=tourWin(),k=tourNext();if(c>=0){confetti($('tur'),160);speakOut(play(),TU.names[c]+' gewinnt das Turnier! Herzlichen Glückwunsch.');return}
+  const [x,y]=k==='f'?tourTable().map(p=>p.n):[TU.names[TU.games[k].a],TU.names[TU.games[k].b]];speakOut(play(),(k==='f'?'Jetzt kommt das Finale: ':'Als Nächstes: ')+x+' gegen '+y+'.')}
+$('tuv').addEventListener('click',e=>{const k=e.target.dataset.tk;if(k)return tourPlay(k==='f'?'f':+k);
+  if(e.target.id!=='tuo')return;if(!tourAsk&&tourWin()<0){tourAsk=true;tourUI();return}
+  const N=TU.names;TU=null;S.tur=null;tourAsk=false;keepTour();draw();tuNames=[...N];tourUI()});
+let tuNames=null;
+function tourRows(){ // Namensfelder zeichnen
+  $('tun').innerHTML=tuNames.map((n,i)=>`<div class="pl"><span>${i+1}</span><input data-tn="${i}" maxlength="16" aria-label="Name ${i+1}" placeholder="Name" autocomplete="off" value="${esc(n)}"><button type="button" data-tr="${i}" aria-label="Person ${i+1} entfernen"${tuNames.length>3?'':' style="visibility:hidden"'}>×</button></div>`).join('');$('tua').hidden=tuNames.length>7;tourInfo()}
+function tourInfo(){const n=tuNames.length,k=n*(n-1)/2+($('tue').value?1:0);$('tudl').hidden=!!MODES[$('tum').value];$('tuq').textContent=`Das werden ${k} Spiele${$('tue').value?' mit Finale':''}.`}
+function tourForm(){if(!tuNames){tuNames=S.names.filter((n,i)=>S.bot?.i!==i&&!/^Spieler \d$/.test(n));while(tuNames.length<3)tuNames.push('');$('tum').value='501';$('tud').value=S.dbl?'1':''}tourRows()}
+$('tun').addEventListener('input',e=>{const i=e.target.dataset.tn;if(i)tuNames[i]=e.target.value});
+$('tun').addEventListener('click',e=>{const i=e.target.dataset.tr;if(i){tuNames.splice(+i,1);tourRows()}});
+$('tua').onclick=()=>{tuNames.push('');tourRows();$('tun').querySelector('.pl:last-child input').focus()};
+$('tum').onchange=$('tue').onchange=tourInfo;
+$('tuf').addEventListener('submit',e=>{e.preventDefault();const N=tuNames.map(n=>n.trim()).filter(Boolean),m=$('tum').value;
+  if(N.length<3){$('tuq').textContent='Ein Turnier braucht mindestens 3 Namen.';return}
+  if(new Set(N.map(nkey)).size<N.length){$('tuq').textContent='Zwei Personen heißen gleich. Bitte gib ihnen verschiedene Namen.';return}
+  TU={id:newId(),names:N,mode:MODES[m]?m:'x01',start:+m||501,dbl:!!$('tud').value,match:+$('tul').value,fin:!!$('tue').value,games:tourPlan(N.length),f:null};keepTour();openTour()});
+$('turx').onclick=()=>$('tur').close();
+$('turb').onclick=()=>{$('set').close();openTour()};
 /* ---------- Bildschirm bleibt an, bis 15 Minuten nichts passiert ---------- */
 let lamp=null,lampT=0,lampOn=false;
 async function awake(){
@@ -1522,7 +1594,7 @@ async function voices(){
 $('svg').addEventListener('click',hit);$('keys').addEventListener('click',hit);
 $('slots').addEventListener('click',e=>{if(e.target.id==='undo'){hush();tapped=0;pend='';$('heard').textContent='';if(dropBot())S.darts.pop();draw()}});
 $('tip').addEventListener('click',e=>{if(e.target.id!=='again')return;
-  $('heard').textContent='';const w=play();if(matchWon(w))S.wins=S.names.map(()=>0);else if(!w.tie)mates(w.win).forEach(i=>S.wins[i]++);S.first=(S.first+1)%S.names.length;S.darts=[];botN=-1;S.gid=newId();draw()});
+  $('heard').textContent='';const w=play();if(tourDone(w)){hush();$('win').close();openTour(true);return}if(matchWon(w))S.wins=S.names.map(()=>0);else if(!w.tie)mates(w.win).forEach(i=>S.wins[i]++);S.first=(S.first+1)%S.names.length;S.darts=[];botN=-1;S.gid=newId();draw()});
 // Die Knoepfe stehen ganz unten, Scheibe und Tasten oben: nach dem Umschalten dorthin springen
 $('t0').onclick=()=>{S.view=0;draw();scrollTo(0,0)};$('t1').onclick=()=>{S.view=1;draw();scrollTo(0,0)};
 let rows=1; // sichtbare Namensfelder
@@ -1533,7 +1605,7 @@ $('f').addEventListener('submit',e=>{e.preventDefault();
   const ds=dpOn()?[0,1,2,3].filter(i=>$('n'+i).value.trim()).slice(0,lv?3:4).map(i=>dpBox(i).checked):null;if(lv)ds?.push(dpBox(4).checked);
   if(lv){names.push($('bn').value.trim()||'Bot');hs?.push(+$('hb').value)}
   if(v==='killer'&&names.length<2){$('kq').hidden=false;$('kq').scrollIntoView({block:'center'});if(rows<2){rows=2;rowUI()}return}
-  S={...S,names,team,mode:MODES[v]?v:'x01',kd:!!$('kds').value,dset:$('dset').value,start:+v||S.start,hc:hs&&hs.length===names.length&&hs.some(x=>x!==+v)?hs:null,dbl:ds?ds.length!==names.length||ds.some(Boolean):!!$('dbl').value,dp:ds&&ds.length===names.length&&new Set(ds).size>1?ds:null,darts:[],wins:names.map(()=>0),first:0,gid:newId(),bot:lv?{i:names.length-1,lv:+lv}:null,match:names.length>1?+$('mt').value:0};
+  S={...S,names,team,tur:null,mode:MODES[v]?v:'x01',kd:!!$('kds').value,dset:$('dset').value,start:+v||S.start,hc:hs&&hs.length===names.length&&hs.some(x=>x!==+v)?hs:null,dbl:ds?ds.length!==names.length||ds.some(Boolean):!!$('dbl').value,dp:ds&&ds.length===names.length&&new Set(ds).size>1?ds:null,darts:[],wins:names.map(()=>0),first:0,gid:newId(),bot:lv?{i:names.length-1,lv:+lv}:null,match:names.length>1?+$('mt').value:0};
   hush();memo={};tapped=0;botN=-1;talk=[];$('heard').textContent='';$('set').close();const du=duelSay();draw();scrollTo(0,0);if(team)$('heard').textContent='Ihr werft in dieser Reihenfolge: '+names.join(', ')+'.';if(du){$('heard').textContent=du;speakOut(play(),du)}});
 const botUI=()=>{const on=!$('lbot').hidden&&!!$('bot').value;$('lbn').hidden=!on;if(on&&rows>3){rows=3}rowUI()};
 $('bot').onchange=()=>{ // allein gegen den Bot: den leeren oder zweiten Platz gleich freimachen
@@ -1587,7 +1659,7 @@ $('rsb').onclick=()=>{
   rstUI(true);$('rsn').focus()};
 $('rsn').onclick=()=>rstUI();
 $('rsy').onclick=()=>{freeMic();hush();clearTimeout(timer);clearTimeout(botT);botT=0;botN=-1;pend='';S.darts=[];S.draft=seen=$('txt').value='';draw();$('set').close();$('heard').textContent='Zurückgesetzt. '+S.names[play().cur]+' fängt an.'};
-$('newb').onclick=()=>{fillForm();openSet('f')};
+$('newb').onclick=()=>{fillForm();$('turb').textContent=TU&&tourWin()<0?'Turnier fortsetzen':'Turnierabend, 3 bis 8 Personen';openSet('f')};
 $('gear').onclick=()=>{openSet('stats');syncSoon(0)};
 $('shut').onclick=()=>$('set').close();
 $('set').addEventListener('click',e=>{const b=$('set').getBoundingClientRect();if(e.target===$('set')&&e.detail&&(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom))$('set').close()});
@@ -1605,7 +1677,7 @@ try{navigator.storage?.persist?.()}catch(e){}
 /* ---------- Selbst aktualisieren ---------- */
 const BUILD=+document.querySelector('meta[name=build]').content,verText=s=>$('ver').textContent='Stand: '+new Date(BUILD*1000).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'})+' Uhr. '+s;
 let lastCheck=0,updTimer=0;
-const busyNow=()=>listening||free||$('set').open||!!$('txt').value.trim()||document.activeElement===$('txt')||!!synth?.speaking||!!talking||reading||K.state==='load';
+const busyNow=()=>listening||free||$('set').open||$('tur').open||!!$('txt').value.trim()||document.activeElement===$('txt')||!!synth?.speaking||!!talking||reading||K.state==='load';
 function swap(force){ // neu laden, sobald niemand mitten in etwas steckt. Spielstand liegt schon im Speicher.
   clearTimeout(updTimer);if(!force&&busyNow()){updTimer=setTimeout(swap,20000);return}location.reload()}
 async function checkUpdate(byHand){
