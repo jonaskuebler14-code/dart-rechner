@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Dart-Rechner</title>
-<meta name="build" content="1798639935">
+<meta name="build" content="1798643890">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-title" content="Dart-Rechner">
 <meta name="theme-color" content="#b01c2e">
@@ -48,7 +48,7 @@ svg{display:block;width:100%;max-width:600px;margin:auto;touch-action:manipulati
 svg [data-s]{cursor:pointer}
 @media(hover:hover){svg path[data-s]:hover,svg circle[data-m]:hover{opacity:.75}}
 svg text{font:700 27px "Avenir Next Condensed","Arial Narrow",sans-serif;fill:#fff;text-anchor:middle;dominant-baseline:central;pointer-events:none}
-#hits circle{fill:#fff;stroke:#17130f;stroke-width:3;pointer-events:none}#hits circle:last-child{fill:var(--aim)}.bigv .nm{display:flex;justify-content:center;align-items:center}.bigv .nm>span:first-child{overflow:hidden;text-overflow:ellipsis;min-width:0}.mp{flex:none;display:inline-flex;gap:5px;margin-left:8px;vertical-align:middle}.mp b{display:none}.bigv .mp i{display:none}.bigv .mp b{display:block;min-width:1.5em;padding:0 .3em;box-sizing:border-box;border-radius:1em;background:var(--aim);color:#17130f;text-align:center;line-height:1.5;font-size:.85em}.mp i{width:10px;height:10px;border-radius:50%;border:2px solid #fff;box-sizing:border-box}.mp i.y{background:var(--aim);border-color:var(--aim)}#lbot{display:grid;gap:12px}#stt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}#stt[hidden],#lbot[hidden],#lmt[hidden],#lkd[hidden],#lhc[hidden],#lbh[hidden],#pls select[hidden],#lbn[hidden],#ldp [hidden]{display:none}#ldp label{display:flex;align-items:center;gap:12px;min-height:44px;font-weight:400}#ldp input{width:24px;height:24px;min-height:0;margin:0;flex:none;accent-color:var(--aim)}#stt [aria-pressed=true]{background:var(--aim);color:#17130f}
+#hits circle{fill:#fff;stroke:#17130f;stroke-width:3;pointer-events:none}#hits circle:last-child{fill:var(--aim)}.bigv .nm{display:flex;justify-content:center;align-items:center}.bigv .nm>span:first-child{overflow:hidden;text-overflow:ellipsis;min-width:0}.mp{flex:none;display:inline-flex;gap:5px;margin-left:8px;vertical-align:middle}.mp b{display:none}.bigv .mp i,.mp.n i{display:none}.bigv .mp b,.mp.n b{display:block;min-width:1.5em;padding:0 .3em;box-sizing:border-box;border-radius:1em;background:var(--aim);color:#17130f;text-align:center;line-height:1.5;font-size:.85em}.mp i{width:10px;height:10px;border-radius:50%;border:2px solid #fff;box-sizing:border-box}.mp i.y{background:var(--aim);border-color:var(--aim)}#lbot{display:grid;gap:12px}#stt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}#stt[hidden],#lbot[hidden],#lmt[hidden],#lkd[hidden],#lhc[hidden],#lbh[hidden],#pls select[hidden],#lbn[hidden],#ldp [hidden]{display:none}#ldp label{display:flex;align-items:center;gap:12px;min-height:44px;font-weight:400}#ldp input{width:24px;height:24px;min-height:0;margin:0;flex:none;accent-color:var(--aim)}#stt [aria-pressed=true]{background:var(--aim);color:#17130f}
 #aim *{fill:var(--aim);stroke:#17130f;stroke-width:3;pointer-events:none;animation:a 1.1s infinite alternate}
 @keyframes a{to{opacity:.6}}
 @media(prefers-reduced-motion:reduce){#aim *{animation:none}}
@@ -168,7 +168,7 @@ label{display:grid;gap:4px}input,select{width:100%;background:#fff;color:#17130f
 <form id="tuf"><fieldset><legend>Wer spielt mit? 3 bis 8 Personen</legend><div id="tun"></div><button type="button" id="tua">Person hinzufügen</button></fieldset>
 <label>Spiel<select id="tum"><option value="301">301</option><option value="501">501</option><option value="701">701</option><option value="cricket">Cricket</option><option value="shanghai">Shanghai</option></select></label>
 <label id="tudl">Letzter Wurf<select id="tud"><option value="1">muss ein Doppel sein</option><option value="">beliebiges Feld (leichter)</option></select></label>
-<label>Eine Begegnung gewinnt<select id="tul"><option value="0">wer eine Runde gewinnt</option><option value="2">wer zuerst 2 Runden gewinnt</option><option value="3">wer zuerst 3 Runden gewinnt</option></select></label>
+<label>Eine Begegnung gewinnt<select id="tul"><option value="0">wer ein Leg gewinnt</option><option value="2">wer zuerst 2 Legs gewinnt</option><option value="3">wer zuerst 3 Legs gewinnt</option><option value="5">wer zuerst 5 Legs gewinnt</option></select></label>
 <label>Am Ende<select id="tue"><option value="1">Finale zwischen Platz 1 und 2</option><option value="">Kein Finale, die Tabelle entscheidet</option></select></label>
 <p id="tuq" role="status"></p><button class="go">Turnier starten</button></form><div id="tuv"></div></dialog>
 <dialog id="set" aria-labelledby="seth">
@@ -182,7 +182,7 @@ label{display:grid;gap:4px}input,select{width:100%;background:#fff;color:#17130f
 <div id="lbot"><label>Bot als Gegner<select id="bot"><option value="">Kein Bot</option><option value="0">Anfänger, wirft etwa 25 pro Aufnahme</option><option value="1">Hobbyspieler, etwa 40</option><option value="2">Vereinsspieler, etwa 60</option><option value="3">Profi, etwa 90</option><option value="4">Passt sich an, so stark wie ihr zuletzt</option></select></label><label id="lbn">Name des Bots<input id="bn" maxlength="16" placeholder="Bot" autocomplete="off"></label><label id="lbh">Der Bot startet bei<select id="hb"></select></label></div>
 <label id="ltm">Teams<select id="tm"><option value="">Jeder spielt für sich</option><option value="1">Spieler 1 und 2 gegen Spieler 3 und 4</option></select></label>
 <label id="lhc">Vorsprung<select id="hc1"><option value="">Alle starten gleich</option><option value="1">Jeder hat eine eigene Startzahl</option></select></label>
-<label id="lmt">Match<select id="mt"><option value="0">Kein Match, einzelne Runden</option><option value="2">Wer zuerst 2 Runden gewinnt</option><option value="3">Wer zuerst 3 Runden gewinnt</option><option value="5">Wer zuerst 5 Runden gewinnt</option></select></label>
+<label id="lmt">Match<select id="mt"><option value="0">Kein Match, einzelne Runden</option><option value="2">Wer zuerst 2 Legs gewinnt</option><option value="3">Wer zuerst 3 Legs gewinnt</option><option value="4">Wer zuerst 4 Legs gewinnt</option><option value="5">Wer zuerst 5 Legs gewinnt</option><option value="6">Wer zuerst 6 Legs gewinnt</option><option value="7">Wer zuerst 7 Legs gewinnt</option><option value="10">Wer zuerst 10 Legs gewinnt</option></select><small>Ein Leg ist eine Runde, zum Beispiel einmal 501 auf 0.</small></label>
 <button id="go">Spiel starten</button><p id="warn">Das laufende Spiel wird dabei beendet.</p></form>
 <section id="stats" class="pane" hidden><div id="stt" hidden><button data-st="0">Unter uns</button><button data-st="1">Gegen Bot</button></div><div id="sc"></div><ul id="games"></ul><p id="sn"></p>
 <h3>Geräte verbinden</h3><div id="syoff"><p>So seht ihr dieselbe Statistik auf Handy und Tablet. Namen und Ergebnisse liegen dann zusätzlich online bei Google Firebase.</p>
@@ -644,14 +644,14 @@ function matchSay(g){ // Zwischenstand nach einer Runde
   const w=S.names.map((_,i)=>won(g,i)),a=Math.max(...w),n=side(g.win);
   return S.names.length>2?` ${n} hat jetzt ${w[g.win]} von ${S.match} Siegen.`:w[0]===w[1]?` Im Match steht es ${a} zu ${a}.`:` Im Match steht es ${a} zu ${Math.min(...w)} für ${S.names[w.indexOf(a)]}.`;
 }
-const endText=g=>S.names.length===1?'Geschafft, '+S.names[0]+'!':g.tie?'Unentschieden!':side(g.win)+(matchWon(g)?' gewinnt das Match!':' gewinnt!');
-const dots=(g,i)=>inMatch()?`<span class="mp" role="img" aria-label="${won(g,i)} von ${S.match} Runden">${Array.from({length:S.match},(_,k)=>k<won(g,i)?'<i class="y"></i>':'<i></i>').join('')}<b>${won(g,i)}</b></span>`:'';
+const endText=g=>S.names.length===1?'Geschafft, '+S.names[0]+'!':g.tie?'Unentschieden!':side(g.win)+(matchWon(g)?' gewinnt das Match!':inMatch()?' gewinnt das Leg!':' gewinnt!');
+const dots=(g,i)=>inMatch()?`<span class="mp${S.match>5?' n':''}" role="img" aria-label="${won(g,i)} von ${S.match} Legs">${Array.from({length:S.match},(_,k)=>k<won(g,i)?'<i class="y"></i>':'<i></i>').join('')}<b>${won(g,i)}</b></span>`:'';
 const teamCard=(g,wide)=>u=>{ // eine Karte je Team, der Name dessen, der gerade wirft, ist gelb
   const on=u.includes(g.cur),Q=u.map(i=>g.P[i]),c=Q[0].cnt+Q[1].cnt,l=[...u].sort((a,b)=>(g.P[b].at||0)-(g.P[a].at||0))[0],av=p=>p.cnt?de(p.pts/p.cnt*3):'–';
   return`<div class="p${on?' on':''}"${on?' aria-current="true"':''}><div class="pi"><span class="nm"><span>${u.map(i=>`<span class="${i===g.cur&&g.win<0?'now':''}">${esc(S.names[i])}</span>`).join(' &amp; ')}</span>${dots(g,u[0])}</span><span class="big" style="--n:${wide}">${Q[0].score}</span><span class="av"><s>Average </s><b>${c?de((Q[0].pts+Q[1].pts)/c*3):'–'}</b></span><small>${g.P[l].last?'Zuletzt: '+esc(S.names[l])+', '+g.P[l].last:'Erste Runde'}</small><small>${u.map(i=>esc(S.names[i])+' '+av(g.P[i])).join(', ')}${inMatch()?'':'<br>Siege '+won(g,u[0])}</small></div></div>`};
 function draw(){
   const g=play(),me=g.P[g.cur];
-  $('mode').textContent=(tourNow()?tourName(S.tur.k)+', ':'')+mode().label()+(inMatch()?', Match':'');
+  $('mode').textContent=(tourNow()?tourName(S.tur.k)+', ':'')+mode().label()+(inMatch()?', bis '+S.match+' Legs':'');
   const wide=Math.max(3,...g.P.map(p=>String(mode().card(p)[0]).length)); // gleiche Schriftgroesse fuer alle
   $('players').innerHTML=S.team?units().map(teamCard(g,wide)).join(''):S.names.map((n,i)=>{const p=g.P[i],[big,info,av='']=mode().card(p,i);return`<div class="p${i===g.cur?' on':''}"${i===g.cur?' aria-current="true"':''}><div class="pi"><span class="nm"><span>${esc(n)}</span>${dots(g,i)}</span><span class="big" style="--n:${wide}">${big}</span>${av}<small>${p.last?'Zuletzt: '+p.last:'Erste Runde'}</small><small>${[info,inMatch()?'':'Siege '+won(g,i)].filter(Boolean).join(', ')}</small></div></div>`}).join('');
   $('marks').hidden=!cricket()&&!killer();document.body.classList.toggle('cricket',cricket()||killer());
@@ -691,7 +691,7 @@ function party(g){
   else if(!o||!o.win||o.id!==S.gid){
     $('winn').textContent=nextBtn(g);$('winh').textContent=endText(g);$('wind').textContent=mode().done(g.P[g.cur]);
     $('recs').innerHTML=newRecs(g).map(([n,t])=>`<li>Neuer Rekord für ${esc(n)}: ${t}</li>`).join('');
-    $('wins').innerHTML=S.names.length>1?units().map(u=>[both(u),u[0]]).map(([n,i])=>`<li><span>${esc(n)}</span><strong>${(c=>c+(inMatch()?' von '+S.match:c===1?' Sieg':' Siege'))(won(g,i))}</strong></li>`).join(''):'';
+    $('wins').innerHTML=S.names.length>1?units().map(u=>[both(u),u[0]]).map(([n,i])=>`<li><span>${esc(n)}</span><strong>${(c=>c+(inMatch()?' von '+S.match+' Legs':c===1?' Sieg':' Siege'))(won(g,i))}</strong></li>`).join(''):'';
     if(!$('win').open)$('win').showModal();$('win').scrollTop=0;
     if(o&&!g.tie&&g.win!==S.bot?.i)confetti($('win'),160);
   }
@@ -717,7 +717,7 @@ let TU=null;try{TU=JSON.parse(localStorage.getItem('dart1t'))}catch(e){}
 const keepTour=()=>{try{TU?localStorage.setItem('dart1t',JSON.stringify(TU)):localStorage.removeItem('dart1t')}catch(e){}};
 const tourNow=()=>!!TU&&!!S.tur&&S.tur.id===TU.id,tourGame=k=>k==='f'?TU.f:TU.games[k],tourName=k=>k==='f'?'Turnier, Finale':`Turnier, Spiel ${k+1} von ${TU.games.length}`;
 const tourDone=g=>tourNow()&&g.win>=0&&!g.tie&&(!S.match||matchWon(g));
-const nextBtn=g=>tourDone(g)?'Zur Turniertabelle':g.tie&&tourNow()?'Noch einmal spielen':matchWon(g)?'Neues Match':'Nächste Runde';
+const nextBtn=g=>tourDone(g)?'Zur Turniertabelle':g.tie&&tourNow()?'Noch einmal spielen':matchWon(g)?'Neues Match':inMatch()?'Nächstes Leg':'Nächste Runde';
 function tourPlan(n){ // jeder gegen jeden, Runde fuer Runde, damit alle regelmaessig drankommen
   const L=Array.from({length:n+n%2},(_,i)=>i),G=[];
   for(let r=0;r<L.length-1;r++){for(let i=0;i<L.length/2;i++){const x=L[i],y=L[L.length-1-i];if(x<n&&y<n)G.push((r+i)%2?{a:y,b:x,w:-1,l:{}}:{a:x,b:y,w:-1,l:{}})}L.splice(1,0,L.pop())}
