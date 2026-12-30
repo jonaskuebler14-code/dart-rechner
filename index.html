@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Dart-Rechner</title>
-<meta name="build" content="1798635344">
+<meta name="build" content="1798635756">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-title" content="Dart-Rechner">
 <meta name="theme-color" content="#b01c2e">
@@ -174,7 +174,7 @@ label{display:grid;gap:4px}input,select{width:100%;background:#fff;color:#17130f
 <p id="kia" aria-live="polite"></p><div id="kio" hidden><button id="kir">Vorlesen</button><button id="kis">Vorlesen stoppen</button></div>
 <p id="kiv" role="status" style="margin:8px 0 0"></p>
 <small>Die Antwort schreibt eine KI, sie kann sich irren. </small></div><h2>Kurz erklärt</h2><div id="help"></div>
-<p><strong>Einsprechen:</strong> 301 bis 701: „113“ oder „20, Triple 19, daneben“. Cricket: „Triple 20, Rest daneben“. Rund um die Uhr und Doppeltraining: „2 Treffer“. Überall: „zurück“. Redet der Ansager im Freihändig-Modus gerade, hält „Moment“ oder „Stopp“ ihn an.</p>
+<p><strong>Einsprechen:</strong> 301 bis 701: „113“ oder „20, Triple 19, daneben“. Cricket: „Triple 20, Rest daneben“. Rund um die Uhr und Doppeltraining: „2 Treffer“. Überall: „zurück“. Redet der Ansager im Freihändig-Modus gerade, hält „Moment“ oder „Stopp“ ihn an. Danach reicht „zurück“, und du kannst neu eintragen.</p>
 <p><strong>Anfänger-Ziele:</strong> Die App schlägt Felder vor, bei denen auch ungenaue Würfe etwas bringen.</p></section>
 <section id="cfg" class="pane" hidden>
 <button id="easy" role="switch" aria-checked="false"><span><b>Anfänger-Ziele</b><small>Leichtere Felder bei 301, 501, 701 und Cricket</small></span><i></i></button>
@@ -305,14 +305,14 @@ const plain=()=>!SAY[S.who];
    Neuer Ansager = neuer Eintrag hier und eine Zeile in der Auswahl "who". */
 const SAY={
   dry:{
-    max:['Hundertachtzig. Mehr geht nicht. Ich bin fast ein bisschen gerührt.','Hundertachtzig. Gut, dann kann ich ja jetzt nach Hause gehen.','Hundertachtzig. Das glaubt {n} morgen keiner.','Hundertachtzig. Ich hätte gern einen Zeugen.','Hundertachtzig. Ich setze mich kurz hin.','Hundertachtzig. Bitte nicht zur Gewohnheit machen, ich habe nur begrenzt Lob dabei.','Hundertachtzig. Der Nachbar hat bestimmt geklatscht.','Hundertachtzig. Ab jetzt geht es nur noch bergab, {n}.','Hundertachtzig. Das war dann wohl der Höhepunkt des Abends.','Hundertachtzig. Ich lasse das einrahmen.','Hundertachtzig. {n}, wer bist du, und was hast du mit {n} gemacht?','Hundertachtzig. Dreimal dasselbe Feld. Etwas einfallslos, aber gut.'],
-    top:['{v}. Das war tatsächlich gut. Ich notiere mir das Datum.','{v} für {n}. Ich hatte mit weniger gerechnet.','{v}. War das Absicht?','{v}. Einen Augenblick, ich muss kurz meine Erwartungen anpassen.','{v}. Beeindruckend. Jetzt bloß nicht daran gewöhnen.','{v}. {n} kann das also doch.','{v}. Das nennt man wohl einen Lauf. Oder Zufall.','{v}. Ich nehme alles zurück. Vorerst.','{v}. Ich habe kurz die Augenbraue gehoben.','{v}. Das hätte ich gern in Zeitlupe gesehen.','{v}. {n} meint es heute offenbar ernst.','{v}. Schön. Und jetzt bitte noch einmal, zum Beweis.','{v}. Da war Können dabei. Oder ein Magnet.','{v}. Das erzählst du bestimmt noch wochenlang, {n}.','{v}. Die anderen schauen schon ganz blass.','{v}. Ich bin beeindruckt. Man hört es nur nicht.','{v}. Gut, das zählt als Aufwärmen.','{v}. Heimlich geübt, {n}?','{v}. So sieht es aus, wenn es klappt.','{v}. Das war fast schon Sport.','{v}. Ich korrigiere meine Prognose für {n} leicht nach oben.','{v}. Jemand sollte die Zeitung anrufen. Die kleine.','{v}. Hervorragend. Mehr Begeisterung ist in meinem Vertrag nicht vorgesehen.','{v}. Da könnte man fast Eintritt verlangen.'],
-    good:['{v}. Solide. Man will ja nicht übertreiben.','{v}. Das kann man so machen.','{v}. Ich habe schon Schlechteres gesehen. Vorhin zum Beispiel.','{v}. Fast hätte ich geklatscht.','{v}. Da hat jemand gezielt.','{v}. Ordentlich. Weitere Gefühle habe ich dazu nicht.','{v}. Das darf {n} gern wiederholen.','{v}. Ich nicke anerkennend. Innerlich.','{v}. Ganz passabel, wenn man ein Auge zudrückt.','{v}. Das geht als Leistung durch.','{v}. Bodenständig.','{v}. Nicht schlecht. Das ist bei mir ein großes Lob.','{v}. {n} hat also doch zugehört.','{v}. Damit kann man sich sehen lassen. Kurz.','{v}. Handwerklich in Ordnung.','{v}. Das war keine Kunst, aber sauber.','{v}. Ich hätte es nicht besser gekonnt. Ich habe aber auch keine Arme.','{v}. Erfreulich. Weiter im Text.','{v}. Das nehmen wir.','{v}. Da ist Luft nach oben, aber auch nach unten.','{v}. Ein Wurf wie ein Butterbrot. Verlässlich.','{v}. Ich streiche einen meiner Zweifel.','{v}. Das gibt ein Bienchen ins Heft, {n}.','{v}. Genau so. Nur eben mehr.','{v}. Man merkt, dass {n} schon einmal eine Scheibe gesehen hat.','{v}. Angenehm unaufgeregt.'],
-    ok:['{v}. Hat stattgefunden.','{v}. Kein Grund, die Nachbarn zu wecken.','{v}. Ja. Gut.','{v}. Durchschnitt ist auch ein Schnitt.','{v}. Darüber wird man keine Lieder schreiben.','{v}. Das trage ich mal kommentarlos ein.','{v}. Weder Fisch noch Fleisch.','{v}. Es hätte schlimmer kommen können. Besser auch.','{v}. Ich bin wach geblieben.','{v}. Das Protokoll nimmt es zur Kenntnis.','{v}. Das ist die Raufaser unter den Würfen.','{v}. Geht so.','{v}. Ich habe es gesehen. Mehr will ich dazu nicht sagen.','{v}. Die Scheibe zuckt mit den Schultern.','{v}. Statistisch gesehen war das ein Wurf.','{v}. Niemand wurde verletzt. Das ist doch was.','{v}. Lauwarm.','{v}. Das war das Knäckebrot der Aufnahmen.','{v}. Es ist angekommen. Irgendwo.','{v}. Mittelmaß muss auch jemand machen, {n}.','{v}. Ich blättere mal weiter.','{v}. Das fällt unter ferner liefen.','{v}. Solide Kreisliga. Zweite Mannschaft.','{v}. Man kann nicht immer glänzen. Manche nie.','{v}. Schön, dass wir darüber gesprochen haben.','{v}. Das reißt keinen vom Hocker, aber es sitzt ja auch keiner.','{v}. Ich habe schon spannendere Kochrezepte gehört.','{v}. {n} bleibt sich treu.','{v}. Wie ein Montag, nur mit Darts.','{v}. Nehme ich zu den Akten.','{v}. Das war nichts Halbes, aber auch nichts Ganzes.','{v}. Ein klares Vielleicht.'],
-    low:['{v}. Nun ja. Die Richtung hat gestimmt.','{v}. Die Scheibe ist übrigens das runde Ding.','{v}. Auch das ist eine Zahl.','{v}. Sparsam. Sehr sparsam.','{v}. Ich sage dazu lieber nichts.','{v}. Dabei sein ist alles.','{v}. {n} hebt sich das Beste offenbar auf.','{v}. Das war bestimmt der Wind.','{v}. Man muss auch mal klein anfangen. Immer wieder.','{v}. Vielleicht liegt es an den Darts. Bestimmt sogar.','{v}. Die gute Nachricht: Es kann nur besser werden.','{v}. Bescheidenheit ist eine Tugend.','{v}. Ich runde das innerlich auf.','{v}. Das war eher ein Vorschlag.','{v}. Hat jemand das Licht ausgemacht?','{v}. Kleinvieh macht auch Mist.','{v}. Der Wille war erkennbar. Fast.','{v}. {n} spielt offenbar auf Zeit.','{v}. Das war Taktik. Hoffe ich.','{v}. Vielleicht hilft es, die Augen aufzumachen.','{v}. Andere sammeln Briefmarken.','{v}. Ich habe extra nicht gelacht.','{v}. Das unterbiete mal einer.','{v}. Man könnte es auch mit der anderen Hand versuchen, {n}.','{v}. Der Anlauf war gut.','{v}. Die Gegner bedanken sich herzlich.','{v}. Für den Anfang. Wir sind aber nicht mehr am Anfang.','{v}. Das steht so nicht im Lehrbuch.','{v}. Mehr war wohl gerade nicht da.','{v}. Ich schaue kurz weg, dann ist es nicht passiert.','{v}. Mut zur Lücke.','{v}. Auch ein blindes Huhn hätte da mehr gefunden.','{v}. Ein Wurf für Liebhaber.','{v}. Schwamm drüber.'],
+    max:['Hundertachtzig. Mehr geht nicht. Ich bin fast ein bisschen gerührt.','Hundertachtzig. Gut, dann kann ich ja jetzt nach Hause gehen.','Hundertachtzig. Das glaubt {n} morgen keiner.','Hundertachtzig. Ich hätte gern einen Zeugen.','Hundertachtzig. Ich setze mich kurz hin.','Hundertachtzig. Bitte nicht zur Gewohnheit machen, ich habe nur begrenzt Lob dabei.','Hundertachtzig. Der Nachbar hat bestimmt geklatscht.','Hundertachtzig. Ab jetzt geht es nur noch bergab, {n}.','Hundertachtzig. Das war dann wohl der Höhepunkt des Abends.','Hundertachtzig. Ich lasse das einrahmen.','Hundertachtzig. {n}, wer bist du, und was hast du mit {n} gemacht?','Hundertachtzig. Dreimal dasselbe Feld. Etwas einfallslos, aber gut.','Hundertachtzig. Ich habe nichts auszusetzen. Das ist mir auch neu.','Hundertachtzig. Dafür wurde die Scheibe erfunden.','Hundertachtzig. Perfekt. Ich muss mir ein neues Wort für besser suchen.','Hundertachtzig. {n}, das war Weltklasse. Ich sage das ganz ruhig, aber ich meine es laut.','Hundertachtzig. Drei Darts, ein Gedanke.','Hundertachtzig. Das war so gut, ich habe kurz vergessen zu nörgeln.'],
+    top:['{v}. Das war tatsächlich gut. Ich notiere mir das Datum.','{v} für {n}. Ich hatte mit weniger gerechnet.','{v}. War das Absicht?','{v}. Einen Augenblick, ich muss kurz meine Erwartungen anpassen.','{v}. Beeindruckend. Jetzt bloß nicht daran gewöhnen.','{v}. {n} kann das also doch.','{v}. Das nennt man wohl einen Lauf. Oder Zufall.','{v}. Ich nehme alles zurück. Vorerst.','{v}. Ich habe kurz die Augenbraue gehoben.','{v}. Das hätte ich gern in Zeitlupe gesehen.','{v}. {n} meint es heute offenbar ernst.','{v}. Schön. Und jetzt bitte noch einmal, zum Beweis.','{v}. Da war Können dabei. Oder ein Magnet.','{v}. Das erzählst du bestimmt noch wochenlang, {n}.','{v}. Die anderen schauen schon ganz blass.','{v}. Ich bin beeindruckt. Man hört es nur nicht.','{v}. Gut, das zählt als Aufwärmen.','{v}. Heimlich geübt, {n}?','{v}. So sieht es aus, wenn es klappt.','{v}. Das war fast schon Sport.','{v}. Ich korrigiere meine Prognose für {n} leicht nach oben.','{v}. Jemand sollte die Zeitung anrufen. Die kleine.','{v}. Hervorragend. Mehr Begeisterung ist in meinem Vertrag nicht vorgesehen.','{v}. Da könnte man fast Eintritt verlangen.','{v}. Richtig stark, {n}. Ich sage das ohne Hintergedanken.','{v}. So wirft jemand, der weiß, was er tut.','{v}. Das war Präzision. Uhrmacher werden neidisch.','{v}. Ich ziehe den Hut. Ich habe keinen, aber die Geste zählt.','{v}. Da passt alles. Sogar mir fällt nichts ein.','{v}. Sauber, sauber. Da kann man vom Boden essen.','{v}. Wunderbar. Ich habe Gänsehaut, soweit das technisch möglich ist.','{v}. Das war große Klasse, {n}. Ende der Durchsage.','{v}. Die Darts wussten genau, wo sie hinwollten.','{v}. Ganz stark. Ich bin heimlich Fan.','{v}. Das läuft wie geschmiert.','{v}. Treffen sich drei Darts. Genau da, wo sie sollen.','{v}. Wer so wirft, muss heute nicht abwaschen.','{v}. Das war Kino, {n}. Mit Popcorn.','{v}. Sehr schön. Bei mir fliegt innerlich Konfetti. Sehr wenig, aber immerhin.','{v}. Ich würde aufstehen und klatschen, wenn ich könnte.','{v}. Das sah leicht aus. War es nicht. Respekt.','{v}. Was macht ein Dart im Urlaub? Er steckt fest. Und zwar genau richtig.'],
+    good:['{v}. Solide. Man will ja nicht übertreiben.','{v}. Das kann man so machen.','{v}. Ich habe schon Schlechteres gesehen. Vorhin zum Beispiel.','{v}. Fast hätte ich geklatscht.','{v}. Da hat jemand gezielt.','{v}. Ordentlich. Weitere Gefühle habe ich dazu nicht.','{v}. Das darf {n} gern wiederholen.','{v}. Ich nicke anerkennend. Innerlich.','{v}. Ganz passabel, wenn man ein Auge zudrückt.','{v}. Das geht als Leistung durch.','{v}. Bodenständig.','{v}. Nicht schlecht. Das ist bei mir ein großes Lob.','{v}. {n} hat also doch zugehört.','{v}. Damit kann man sich sehen lassen. Kurz.','{v}. Handwerklich in Ordnung.','{v}. Das war keine Kunst, aber sauber.','{v}. Ich hätte es nicht besser gekonnt. Ich habe aber auch keine Arme.','{v}. Erfreulich. Weiter im Text.','{v}. Das nehmen wir.','{v}. Da ist Luft nach oben, aber auch nach unten.','{v}. Ein Wurf wie ein Butterbrot. Verlässlich.','{v}. Ich streiche einen meiner Zweifel.','{v}. Das gibt ein Bienchen ins Heft, {n}.','{v}. Genau so. Nur eben mehr.','{v}. Man merkt, dass {n} schon einmal eine Scheibe gesehen hat.','{v}. Angenehm unaufgeregt.','{v}. Schön geworfen, {n}. Ganz ohne Aber.','{v}. Sauber gemacht.','{v}. Das hat Hand und Fuß. Vor allem Hand.','{v}. Gefällt mir. Ich sage das nicht oft.','{v}. Ein richtig ordentlicher Wurf. Darauf kann man aufbauen.','{v}. Gute Arbeit, {n}. Weitermachen.','{v}. Das sitzt. Im wahrsten Sinne.','{v}. Da freut sich die Scheibe.','{v}. Prima. Ich habe kurz gelächelt. Das bleibt unter uns.','{v}. Schön ruhig, schön sauber. Wie ein Sonntagmorgen.','{v}. Das ist gut für die Punkte und gut für die Laune.','{v}. Ein Wurf mit Charakter.','{v}. {n} ist im Spiel angekommen. Herzlich willkommen.','{v}. Das nenne ich zielstrebig.','{v}. Warum sind Darts so höflich? Sie kommen immer auf den Punkt.','{v}. Was sagt die Scheibe dazu? Volltreffer.','{v}. Stabil. Darauf könnte man ein Regal hängen.','{v}. Stimmt so. Der Rest ist Trinkgeld.','{v}. Das war gut, {n}. Punkt. Mehrere Punkte sogar.'],
+    ok:['{v}. Hat stattgefunden.','{v}. Kein Grund, die Nachbarn zu wecken.','{v}. Ja. Gut.','{v}. Durchschnitt ist auch ein Schnitt.','{v}. Darüber wird man keine Lieder schreiben.','{v}. Das trage ich mal kommentarlos ein.','{v}. Weder Fisch noch Fleisch.','{v}. Es hätte schlimmer kommen können. Besser auch.','{v}. Ich bin wach geblieben.','{v}. Das Protokoll nimmt es zur Kenntnis.','{v}. Das ist die Raufaser unter den Würfen.','{v}. Geht so.','{v}. Ich habe es gesehen. Mehr will ich dazu nicht sagen.','{v}. Die Scheibe zuckt mit den Schultern.','{v}. Statistisch gesehen war das ein Wurf.','{v}. Niemand wurde verletzt. Das ist doch was.','{v}. Lauwarm.','{v}. Das war das Knäckebrot der Aufnahmen.','{v}. Es ist angekommen. Irgendwo.','{v}. Mittelmaß muss auch jemand machen, {n}.','{v}. Ich blättere mal weiter.','{v}. Das fällt unter ferner liefen.','{v}. Solide Kreisliga. Zweite Mannschaft.','{v}. Man kann nicht immer glänzen. Manche nie.','{v}. Schön, dass wir darüber gesprochen haben.','{v}. Das reißt keinen vom Hocker, aber es sitzt ja auch keiner.','{v}. Ich habe schon spannendere Kochrezepte gehört.','{v}. {n} bleibt sich treu.','{v}. Wie ein Montag, nur mit Darts.','{v}. Nehme ich zu den Akten.','{v}. Das war nichts Halbes, aber auch nichts Ganzes.','{v}. Ein klares Vielleicht.','{v}. Alles in Ordnung, {n}. Es geht voran.','{v}. Auch das bringt dich weiter.','{v}. Kleine Schritte sind auch Schritte.','{v}. Grundsolide. Wie ein Paar Hausschuhe.','{v}. Das war der Anlauf. Gleich kommt der Sprung.','{v}. Ich habe ein gutes Gefühl für die nächste Runde. Ein leises.','{v}. Nicht spektakulär, aber sympathisch.','{v}. Ein Dart kommt in eine Kneipe und bleibt hängen. So in etwa war das.'],
+    low:['{v}. Nun ja. Die Richtung hat gestimmt.','{v}. Die Scheibe ist übrigens das runde Ding.','{v}. Auch das ist eine Zahl.','{v}. Sparsam. Sehr sparsam.','{v}. Ich sage dazu lieber nichts.','{v}. Dabei sein ist alles.','{v}. {n} hebt sich das Beste offenbar auf.','{v}. Das war bestimmt der Wind.','{v}. Man muss auch mal klein anfangen. Immer wieder.','{v}. Vielleicht liegt es an den Darts. Bestimmt sogar.','{v}. Die gute Nachricht: Es kann nur besser werden.','{v}. Bescheidenheit ist eine Tugend.','{v}. Ich runde das innerlich auf.','{v}. Das war eher ein Vorschlag.','{v}. Hat jemand das Licht ausgemacht?','{v}. Kleinvieh macht auch Mist.','{v}. Der Wille war erkennbar. Fast.','{v}. {n} spielt offenbar auf Zeit.','{v}. Das war Taktik. Hoffe ich.','{v}. Vielleicht hilft es, die Augen aufzumachen.','{v}. Andere sammeln Briefmarken.','{v}. Ich habe extra nicht gelacht.','{v}. Das unterbiete mal einer.','{v}. Man könnte es auch mit der anderen Hand versuchen, {n}.','{v}. Der Anlauf war gut.','{v}. Die Gegner bedanken sich herzlich.','{v}. Für den Anfang. Wir sind aber nicht mehr am Anfang.','{v}. Das steht so nicht im Lehrbuch.','{v}. Mehr war wohl gerade nicht da.','{v}. Ich schaue kurz weg, dann ist es nicht passiert.','{v}. Mut zur Lücke.','{v}. Auch ein blindes Huhn hätte da mehr gefunden.','{v}. Ein Wurf für Liebhaber.','{v}. Schwamm drüber.','{v}. Kopf hoch, {n}. Die nächsten sitzen.','{v}. Das passiert den Besten. Und den anderen auch.','{v}. Abhaken, durchatmen, weiter.','{v}. Ich weiß, dass du das besser kannst, {n}.','{v}. Die Scheibe war in Bewegung. Ich habe es genau gesehen.','{v}. Das war nur zum Vermessen.','{v}. Das holst du wieder auf. Ich habe Zeit.'],
     zero:['Nichts. Immerhin konsequent.','Null. Die Wand bedankt sich.','Kein Treffer. Der Scheibe geht es gut.','Nichts. Das muss man auch erst mal schaffen.','Null. Ich habe trotzdem mitgezählt.','Kein Treffer. Hatte {n} die Augen offen?','Nichts. Kegeln soll auch ein schönes Hobby sein.','Null. Eine runde Sache.','Kein Treffer. Wir tun einfach so, als wäre das nie passiert.','Nichts. Die Spannung war trotzdem kaum auszuhalten.','Null. Das spart immerhin das Rechnen.','Nichts. Ein sehr leiser Beitrag von {n}.','Kein Treffer. Die Scheibe hängt übrigens weiter links. Oder rechts.','Null. Minimalismus ist ja gerade modern.','Nichts. Der Putz hatte es sowieso hinter sich.','Kein Treffer. Drei Darts, null Probleme. Für die anderen.','Null. Ich habe zweimal nachgesehen.','Nichts. Das war sehr großzügig, {n}.','Kein Treffer. Aber schön geworfen. Ach nein, auch nicht.','Null. Weniger geht nicht, wir haben es geprüft.','Nichts. Vielleicht erst einmal etwas trinken. Wasser.','Kein Treffer. Die Darts wollten offenbar nicht.','Null. Das nenne ich Zurückhaltung.','Nichts. Dafür war die Haltung ganz ordentlich.','Kein Treffer. Ich sage der Versicherung Bescheid.','Null. Wir reden einfach nicht mehr darüber.'],
     bust:['Überworfen. Zu viel ist eben auch nicht genug.','Überworfen. Rechnen war wohl heute nicht dran.','Überworfen. Gierig.','Überworfen. Einmal gut getroffen, und dann das.','Überworfen. Alles umsonst. Wie so vieles.','Überworfen. Das war zu gut, um zu zählen.','Überworfen. Zurück auf Anfang, {n}.','Überworfen. Weniger wäre mehr gewesen. Wörtlich.','Überworfen. Knapp daneben ist auch zu viel.','Überworfen. Ein klassischer Fall von übermotiviert.','Überworfen. Das Ziel war näher, als {n} dachte.','Überworfen. Schade um die schönen Darts.','Überworfen. Kopfrechnen, sechste Klasse. Lange her.','Überworfen. Wir drehen die Zeit kurz zurück.','Überworfen. Der Sieg läuft ja nicht weg. {n} offenbar auch nicht hin.','Überworfen. Das war großzügig bemessen.','Überworfen. Ich tue so, als hätte ich es nicht kommen sehen.','Überworfen. Gut für die Spannung, schlecht für {n}.','Überworfen. Alles auf Anfang, wie bei meiner Laune.'],
-    win:['{n} gewinnt. Es war ein Abend, und jetzt ist er vorbei.','{n} hat gewonnen. Bitte jetzt nicht ausflippen.','{n} gewinnt. Irgendwer musste ja.','Sieg für {n}. Der Pokal ist leider gerade aus.','{n} gewinnt. Ich gratuliere, so begeistert ich eben kann.','Das war es. {n} gewinnt, der Rest hat auch teilgenommen.','{n} gewinnt. Ich habe es natürlich die ganze Zeit gewusst.','{n} gewinnt. Der Applaus ist bitte selbst zu organisieren.','Aus, vorbei. {n} gewinnt. Man darf jetzt wieder atmen.','{n} hat gewonnen. Das wird jetzt den ganzen Abend Thema sein.','Sieg für {n}. Ich hatte auf jemand anderen gesetzt.','{n} gewinnt. Bitte Autogramme erst nach dem Aufräumen.','Das Spiel ist aus. {n} gewinnt, und die Scheibe hat Pause.','{n} gewinnt. Verdient. Oder jedenfalls gewonnen.','Sieg für {n}. Bescheidenheit wäre jetzt angebracht, aber damit rechne ich nicht.','{n} macht den Deckel drauf. Endlich.'],
+    win:['{n} gewinnt. Es war ein Abend, und jetzt ist er vorbei.','{n} hat gewonnen. Bitte jetzt nicht ausflippen.','{n} gewinnt. Irgendwer musste ja.','Sieg für {n}. Der Pokal ist leider gerade aus.','{n} gewinnt. Ich gratuliere, so begeistert ich eben kann.','Das war es. {n} gewinnt, der Rest hat auch teilgenommen.','{n} gewinnt. Ich habe es natürlich die ganze Zeit gewusst.','{n} gewinnt. Der Applaus ist bitte selbst zu organisieren.','Aus, vorbei. {n} gewinnt. Man darf jetzt wieder atmen.','{n} hat gewonnen. Das wird jetzt den ganzen Abend Thema sein.','Sieg für {n}. Ich hatte auf jemand anderen gesetzt.','{n} gewinnt. Bitte Autogramme erst nach dem Aufräumen.','Das Spiel ist aus. {n} gewinnt, und die Scheibe hat Pause.','{n} gewinnt. Verdient. Oder jedenfalls gewonnen.','Sieg für {n}. Bescheidenheit wäre jetzt angebracht, aber damit rechne ich nicht.','{n} macht den Deckel drauf. Endlich.','{n} gewinnt. Das war richtig gut gespielt. Ich meine das ernst.','Sieg für {n}. Hochverdient. Ich klatsche innerlich im Stehen.','{n} gewinnt. Ein schöner Schluss für ein schönes Spiel.','{n} hat gewonnen. Starke Leistung, da gibt es nichts zu meckern. Leider.','Sieg für {n}. Die Darts dürfen heute im Bett schlafen.','{n} gewinnt. Glückwunsch. Das war ein Vergnügen, und ich bin schwer zu vergnügen.'],
     solo:['Geschafft, {n}. Gegner waren allerdings auch keine da.','Fertig, {n}. Erster und Letzter zugleich.','Geschafft, {n}. Ein ungefährdeter Sieg.','Geschafft, {n}. Der zweite Platz bleibt heute leer.','Fertig, {n}. Gegen dich selbst gewonnen, und auch verloren.','Geschafft, {n}. Die Konkurrenz war überschaubar.'],
     tie:['Unentschieden. Alle Mühe umsonst.','Unentschieden. Gleich gut oder gleich schlecht, das lasse ich offen.','Unentschieden. Das hätten wir uns auch sparen können.','Unentschieden. Beide gewinnen, also keiner.','Unentschieden. Ich bin so aufgeregt wie immer.']},
 };
@@ -553,7 +553,7 @@ function drawHits(){if(S.darts.length!==botN)botPts=[];$('hits').innerHTML=botPt
 function botWake(g,ms){if(!botOn(g))return clearTimeout(botT),botT=0;if(!botT)botT=setTimeout(botStep,ms)}
 async function botStep(){
   botT=0;let g=play();if(!botOn(g))return;
-  if(talking||reading||$('set').open||document.hidden||synth?.speaking||ear&&!ear.open)return botWake(g,250); // erst ausreden lassen
+  if(talking||reading||$('set').open||document.hidden||synth?.speaking||ear&&!ear.open||fixing())return botWake(g,250); // erst ausreden lassen
   if(ear){const n=S.darts.length;await freeMic();g=play();if(!botOn(g))return;if(n!==S.darts.length)return botWake(g,500)}
   const [s,m,x,y]=botDart(g);if(!g.turn.length||botN!==S.darts.length)botPts=[];
   botPts.push([x,y]);S.darts.push([s,m]);botN=S.darts.length;tapped=0;draw();
@@ -1214,8 +1214,9 @@ const TALK='wir wird warum war was wo wer wie wort durch dort darf auf auch ich 
 // "Eintragen" wird deutlich besser erkannt als das kurze "Wurf", das alte Wort gilt aber weiter
 const START=['eintragen','wurf'];
 function order(text){ // null: kein Startwort. Sonst der Befehl dahinter, bis zum ersten Alltagswort
-  const w=text.split(/\s+/),i=Math.max(...START.map(x=>w.lastIndexOf(x)));if(i<0)return null;
-  const c=w.slice(i+1);if(c[0]==='nein'&&c[1]==='treffer')c[0]='ein'; // "Eintragen ein" klingt wie "Eintrage nein"
+  const w=text.split(/\s+/),i=Math.max(...START.map(x=>w.lastIndexOf(x))),z=fixing()?w.indexOf('zurück'):-1;if(i<0&&z<0)return null;
+  const c=i<0?w.slice(z):[...(z>=0&&z<i?['zurück']:[]),...w.slice(i+1)]; // nach "Moment" zaehlt "zurueck" auch ohne Startwort
+  if(c[0]==='nein'&&c[1]==='treffer')c[0]='ein'; // "Eintragen ein" klingt wie "Eintrage nein"
   const j=c.findIndex((x,k)=>TALK.includes(x)&&!(x==='eine'&&c[k+1]==='treffer'));return(j<0?c:c.slice(0,j)).join(' ');
 }
 // Nur Woerter, die beim Dart vorkommen: So verhoert sich die Erkennung seltener
@@ -1226,8 +1227,9 @@ function words(open){
   w.push('ei','mitte'); // Eye klingt wie "ei". Mehr solche Woerter (eye, ai, auge) ziehen nur "Bull" an sich
   if(clock()||doubles())w.push('treffer','getroffen','keiner','kein','nicht','ein','eine','einen','alle');
   w.push('eintragen'); // auch beim Antippen erlaubt, falls es jemand aus Gewohnheit sagt
-  if(open)w.push(...START,'weiter',...TALK);
-  return JSON.stringify([...new Set(w),'bull','bull']); // mehrfach = wahrscheinlicher
+  // Nach "Moment" wird vor allem "zurueck" erwartet: Woerter, die aehnlich klingen, bleiben dann weg
+  if(open)w.push(...START,'weiter',...TALK.filter(x=>!fixing()||!/^(so|wo|wenn|durch|durfte|dürfen|dorf|dort|wort)$/.test(x)));
+  return JSON.stringify([...new Set(w),'bull','bull',...(open&&fixing()?['moment','stopp','zurück','zurück']:[])]); // mehrfach = wahrscheinlicher
 }
 const clean=t=>t.replace(/(^| )eintragen(?= |$)/g,' ').replace(/bulls?( \[unk\])? (eye|ei|ai|auge)(?![a-zäöü])/g,'bulls eye').replace(/\[unk\](?=\s+\S)/g,(_,i,s)=>/^\s+\[unk\]/.test(s.slice(i+5))?'':'unklar').replace(/\[unk\]/g,'').replace(/\s+/g,' ').trim();
 function book(text){
@@ -1265,6 +1267,7 @@ const sample1=()=>isX()?'Eintragen 113':cricket()?'Eintragen Triple 20':killer()
 function setFree(on,note){
   free=on;freeRun++;freeT=Date.now();$('freeb').textContent=on?'Freihändig an':'Freihändig aus';$('freeb').setAttribute('aria-pressed',on);$('winf').hidden=!on;
   if(note!=null)$('heard').textContent=note;if(!ear)micUI(false);else ear.drop=true;
+  if(!on){fixT=0;dropKept()}
   if(on)freeLoop();
 }
 $('freeb').onclick=()=>{
@@ -1274,11 +1277,11 @@ $('freeb').onclick=()=>{
   setFree(true,'Freihändig ist an. Sag zum Beispiel „'+sample1()+'“ oder „Eintragen zurück“.'+(S.cut&&S.say?' Mit „Moment“ hältst du eine Ansage an.':''));
 };
 async function freeLoop(){
-  const run=freeRun,on=()=>free&&run===freeRun,calm=()=>!talking&&!reading&&!synth?.speaking&&!synth?.pending&&!$('set').open&&!document.hidden&&!ear&&!warm&&!botOn(play());
+  const run=freeRun,on=()=>free&&run===freeRun,calm=()=>!talking&&!reading&&!synth?.speaking&&!synth?.pending&&!$('set').open&&!document.hidden&&!ear&&!warm&&(!botOn(play())||fixing());
   let bad=0;
   while(on()){
     if(!calm()){await nap(150);continue}
-    await nap(300);if(!on()||!calm())continue; // kurz warten, falls gleich eine Ansage kommt
+    await nap(fixing()?0:300);if(!on()||!calm())continue; // kurz warten, falls gleich eine Ansage kommt
     const x=await listen(true);if(!on())return;
     if(x==='ok')bad=0;
     else if(x==='idle')setFree(false,'Freihändig ist aus, weil 15 Minuten nichts kam.');
@@ -1290,10 +1293,15 @@ async function freeLoop(){
    Die uebrigen Woerter stehen nur in der Liste, damit die Stimme des Ansagers nicht selbst als Zwischenruf gilt.
    Liefert null, wenn das Mikrofon nicht schnell genug aufgeht: Dann laeuft die Ansage wie ohne Zwischenruf. */
 const CUT=['moment','stopp','stop'];
+// Nach dem Zwischenruf: 8 Sekunden lang reicht "zurueck" ohne Startwort, und der Bot wartet so lange.
+// kept = Mikrofon und Ton seit dem Zwischenruf fuer das naechste Zuhoeren, damit ein schnelles "Moment, zurueck" nicht verloren geht
+let fixT=0,kept=null;
+const fixing=()=>Date.now()<fixT;
+function dropKept(){const k=kept;kept=null;k?.end()}
 async function guard(){
   if(ear||earState!=='ready'||!tone||tone.state==='closed')return null;
-  let shut,rec=null,src=null,node=null,stream=null,ready;const me=ear={cut:true,open:true,drop:false,closed:new Promise(ok=>shut=ok)},up=new Promise(ok=>ready=ok);
-  const close=()=>{if(node){node.onaudioprocess=null;node.disconnect()}src?.disconnect();stream?.getTracks().forEach(x=>x.stop());try{rec?.remove()}catch(e){}if(ear===me)ear=null;shut();if(!listening)micText()};
+  let shut,rec=null,src=null,node=null,stream=null,ready,buf=[];const me=ear={cut:true,open:true,drop:false,closed:new Promise(ok=>shut=ok)},up=new Promise(ok=>ready=ok);
+  const end=()=>{if(node){node.onaudioprocess=null;node.disconnect()}src?.disconnect();stream?.getTracks().forEach(x=>x.stop())},close=()=>{if(kept?.me!==me)end();try{rec?.remove()}catch(e){}if(ear===me)ear=null;shut();if(!listening)micText()};
   (async()=>{
     try{
       micUsed=true;sound('auto');
@@ -1303,11 +1311,12 @@ async function guard(){
       if(tone.state!=='running')await within(tone.resume(),1000);
       rec=new model.KaldiRecognizer(tone.sampleRate,JSON.stringify([...new Set([...JSON.parse(words(true)).filter(w=>w!=='ei'),...CUT])]));
       const heard=t=>{const w=(t||'').split(' ').find(x=>CUT.includes(x));if(!w||me.drop)return;
-        me.drop=true;freeT=Date.now();hush();$('heard').textContent='Ansage angehalten. Sag zum Beispiel „Eintragen zurück“.';
+        dropKept();const k=kept={me,stream,buf,end,hand:()=>{node.onaudioprocess=null;node.disconnect();src.disconnect()}};setTimeout(()=>{if(kept===k)dropKept()},4000);
+        me.drop=true;freeT=Date.now();fixT=freeT+8000;hush();$('heard').textContent='Ansage angehalten. Sag „zurück“, um zu korrigieren.';
         HEAR.push(['Zwischenruf',w,'Ansage angehalten']);HEAR=HEAR.slice(-30);try{localStorage.setItem('dart1h',JSON.stringify(HEAR))}catch(e){}showHear()};
       rec.on('partialresult',m=>heard(m.result.partial));rec.on('result',m=>heard(m.result.text));
       src=tone.createMediaStreamSource(stream);node=tone.createScriptProcessor(4096,1,1);
-      node.onaudioprocess=e=>{if(me.drop)return;rec.acceptWaveformFloat(e.inputBuffer.getChannelData(0).slice(),tone.sampleRate)};
+      node.onaudioprocess=e=>{const d=e.inputBuffer.getChannelData(0).slice(),mine=kept?.me===me;if(me.drop&&!mine)return;buf.push(d);if(!mine){while(buf.length*d.length>tone.sampleRate*.8)buf.shift();rec.acceptWaveformFloat(d.slice(),tone.sampleRate)}};
       src.connect(node);node.connect(tone.destination);micText('Sag „Moment“ zum Anhalten');ready(me);
       while(!me.drop)await nap(80);
     }catch(e){}finally{me.drop=true;close();ready(null)}
@@ -1346,18 +1355,20 @@ async function listen(open){
 }
 async function hear(me){
   micUsed=true;sound('auto');
-  const ask=navigator.mediaDevices.getUserMedia({audio:true}),stream=await within(ask,me.open&&freeT<Date.now()-60000?8000:40000,null);
+  const old=me.open?kept:null;if(!old)dropKept(); // kept bleibt, bis die neue Erkennung laeuft
+  const ask=old?Promise.resolve(old.stream):navigator.mediaDevices.getUserMedia({audio:true}),stream=await within(ask,me.open&&freeT<Date.now()-60000?8000:40000,null);
   if(!stream){ask.then(s=>s.getTracks().forEach(x=>x.stop())).catch(()=>{});throw Error('keine Antwort')}
   let rec=null,src=null,node=null;
   try{
     if(tone.state!=='running')await within(tone.resume(),3000);
     micNote('offen '+tone.state+' '+tone.sampleRate);
     rec=new model.KaldiRecognizer(tone.sampleRate,words(me.open));
-    let done='',part='',peak=0,last=0,packs=0,packT=Date.now(),said='',ending=false,finish;const over=new Promise(ok=>finish=ok),t=Date.now(),all=()=>(done+' '+part).trim();
+    const fix=me.open&&fixing(),heardNow=()=>{const c=order(all());return me.back&&c!==null?c.replace(/^zurück( |$)/,'')||null:c};let done='',part='',peak=0,last=0,packs=0,packT=Date.now(),said='',ending=false,finish;const over=new Promise(ok=>finish=ok),t=Date.now(),all=()=>(done+' '+part).trim();
     rec.on('partialresult',m=>{const p=m.result.partial;if(!ending&&p&&p!==part){part=p;if(me.open)return;last=Date.now();if(!me.drop)$('heard').textContent='Höre: '+all().replace(/\[unk\]/g,'…')}});
     rec.on('result',m=>{if(m.result.text){done=(done+' '+m.result.text).trim();part='';if(me.open){if(order(done)===null)done=''}else if(!ending)last=Date.now()}if(ending)finish()}); // Gespraeche ohne Startwort gleich wieder vergessen
     src=tone.createMediaStreamSource(stream);node=tone.createScriptProcessor(4096,1,1);
     node.onaudioprocess=e=>{if(ending)return;packT=Date.now();if(!packs++)micText(me.open?'Sag „'+sample1()+'“':'Sprich jetzt');const d=e.inputBuffer.getChannelData(0);for(const x of d)peak=Math.max(peak,Math.abs(x));rec.acceptWaveformFloat(d.slice(),tone.sampleRate)};
+    if(old){for(const d of old.buf){for(const x of d)peak=Math.max(peak,Math.abs(x));rec.acceptWaveformFloat(d.slice(),tone.sampleRate)}kept=null;old.hand()}
     src.connect(node);node.connect(tone.destination);
     while(!me.drop&&!me.enough){
       await nap(80);const now=Date.now();
@@ -1365,8 +1376,11 @@ async function hear(me){
         if($('set').open){me.drop=true;break}
         if(now-freeT>9e5)return{text:'',peak,idle:true};
         if(now-packT>4000)throw Error('kein Ton mehr');
-        const c=order(all());
-        if(c===null){last=0;said='';if(peak<1e-5&&now-t>20000)return{text:'',peak,still:true};continue}
+        const c=heardNow();
+        if(fix&&!me.back&&c==='zurück'&&c===said&&now-last>500){ // gleich zuruecknehmen und mit offenem Mikrofon auf die Korrektur warten
+          me.back=true;last=0;said='';fixT=now+8000;freeT=now;pend='';undoSaid();draw();$('heard').textContent='Zurückgenommen. Sag zum Beispiel „'+sample1()+'“.';noteHear('zurück');continue}
+        if(c===null){last=0;said='';if(fix&&!fixing()){me.drop=true;break} // wieder mit allen Woertern zuhoeren
+          if(peak<1e-5&&now-t>20000)return{text:'',peak,still:true};continue}
         if(!last||c!==said){said=c;last=now;$('heard').textContent='Höre: '+c.replace(/\[unk\]/g,'…')}
         const x=clean(c)?parse(clean(c)):null,full=x&&!x.err&&!x.pend&&((x.total!=null&&!field(x.total))||x.fill||x.undo||x.darts.length>=3-play().turn.length)||/(^| )weiter( |$)/.test(c);
         if(now-last>(full?1200:c?(x?.darts.length&&!x.pend&&!x.err&&inFinish(play())?1500:2300):4000))break;
@@ -1379,12 +1393,12 @@ async function hear(me){
       if(now-t>(last?15000:8000)||(peak<1e-5&&now-t>2500))break;
     }
     ending=true;if(!me.drop){micText('Moment …');rec.retrieveFinalResult();await within(over,2500)}
-    const text=me.open?order(all())??said:all();micNote('zu, Pegel '+peak.toFixed(4)+', gehört „'+text+'“');return{text,peak};
+    const text=me.open?heardNow()??said:all();micNote('zu, Pegel '+peak.toFixed(4)+', gehört „'+text+'“');return{text,peak};
   }finally{
     if(node){node.onaudioprocess=null;node.disconnect()}src?.disconnect();stream.getTracks().forEach(x=>x.stop());try{rec?.remove()}catch(e){}
   }
 }
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&ear)ear.drop=true}); // im Hintergrund hoert nichts zu
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(ear)ear.drop=true;dropKept()}}); // im Hintergrund hoert nichts zu
 async function voices(){
   const use=n=>window.claude?.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
   use('tts').then(setupVoice);use('sample').then(s=>{sample=s;kiWait=false});
