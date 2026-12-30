@@ -1,6 +1,6 @@
 # Dart-Rechner
 
-Dart-Zähler für 301, 501, 701, Cricket, Rund um die Uhr und Doppeltraining, mit Spracheingabe und Ansage.
+Dart-Zähler für 301, 501, 701, Cricket, Rund um die Uhr (1 bis 20, dann Bull oder Eye), Killer, Shanghai und Doppeltraining, mit Spracheingabe und Ansage.
 
 - `index.html` ist die ganze App, `icon.png` das Symbol für den Home-Bildschirm.
 - Die Webseite kommt über GitHub Pages aus dem Zweig `main`.
