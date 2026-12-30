@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Dart-Rechner</title>
-<meta name="build" content="1798588490">
+<meta name="build" content="1798632572">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-title" content="Dart-Rechner">
 <meta name="theme-color" content="#b01c2e">
@@ -533,13 +533,15 @@ function aim(d,whole){
 
 /* ---------- Bot ----------
    Er zielt auf das, was die App empfiehlt, und trifft mit Streuung (Standardabweichung in mm). S.bot={i,lv}: Platz und Staerke. */
-const LEVELS=[['Anfänger',40],['Hobbyspieler',21],['Vereinsspieler',13.5],['Profi',8]];
+const LEVELS=[['Anfänger',40],['Hobbyspieler',22],['Vereinsspieler',13.5],['Profi',8]];
 const botOn=g=>!!S.bot&&g.win<0&&g.cur===S.bot.i;
 const toSvg=r=>{const A=[0,6.35,15.9,99,107,162,170,230],B=[0,19,40,105,132,183,214,250];if(r>=230)return 250;const i=A.findIndex(x=>x>r);return B[i-1]+(r-A[i-1])/(A[i]-A[i-1])*(B[i]-B[i-1])};
+// Der Hobbyspieler soll keinen Lauf wie ein Profi haben: liegt sein Schnitt in dieser Runde ueber 42, streut er mehr, darunter etwas weniger
+const calmBot=g=>{const p=g.P[S.bot.i];return S.bot.lv===1&&isX()&&p.cnt>2?Math.min(1.6,Math.max(.9,1+(p.pts/p.cnt*3-42)*.03)):1};
 function botDart(g){ // liefert [Feld, Ring, x, y]
   const lv=S.bot.lv,easy=S.easy;let d;try{S.easy=lv<1;d=mode().advise(g).plan[0]||[20,1]}finally{S.easy=easy}
   const [s,m]=d,a=s===25?0:ORDER.indexOf(s)*Math.PI/10,R=s===25?(m===2?0:11):m===3?103:m===2?166:134;
-  const f=LEVELS[lv][1]*Math.sqrt(-2*Math.log(1-Math.random())),w=Math.random()*2*Math.PI,x=R*Math.sin(a)+f*Math.cos(w),y=R*Math.cos(a)+f*Math.sin(w);
+  const f=LEVELS[lv][1]*calmBot(g)*Math.sqrt(-2*Math.log(1-Math.random())),w=Math.random()*2*Math.PI,x=R*Math.sin(a)+f*Math.cos(w),y=R*Math.cos(a)+f*Math.sin(w);
   return[...where(x,y),x,y];
 }
 let botT=0,botPts=[],botN=-1; // botPts: Treffer auf der Scheibe, solange noch kein Mensch geworfen hat (botN Wuerfe)
@@ -816,9 +818,10 @@ function showStats(){
     (a.k?`<h3>Cricket</h3><dl>${row('Runden',a.k)+row('Treffer pro Aufnahme',a.kcnt?de(a.mk/a.kcnt*3):'–')+row('Beste Runde',de(a.kbest))}</dl>${curve(a,'cricket')}`:'')+
     (a.q?`<h3>Killer</h3><dl>${row('Runden',a.q)+row('Überlebt',a.qc)+row('Leben geholt',a.qk)+row('Beste Runde',a.qb+' Leben')}</dl>`:'')+
     (a.dr?`<h3>Doppeltraining</h3><dl>${row('Runden',a.dr)+row('Trefferquote',quote(a.dh,a.dcnt))+(a.dr>5?row('Letzte 5 Runden',quote(a.d5h,a.d5)):'')+row('Beste Runde',quote(a.dbest,1))+fields(a)}</dl>${curve(a,'doubles')}`:'')+'</div>').join('');
+  const avgs=g=>g.bot&&(g.mode||'x01')==='x01'?'<br>Schnitt: '+g.names.map((n,i)=>esc(n)+' '+(num(g.p[i]?.cnt)?de(num(g.p[i].pts)/num(g.p[i].cnt)*3):'–')).join(', '):'';
   $('games').innerHTML=G.slice(0,10).map(([id,g])=>{
     const w=g.names[g.win]??g.names[0],o=g.names.filter((_,i)=>i!==Math.max(0,num(g.win)));
-    return`<li><span>${new Date(num(g.at)).toLocaleDateString('de-DE',{day:'numeric',month:'numeric',year:'2-digit'})}, ${{clock:'Rund um die Uhr',cricket:'Cricket',killer:'Killer',doubles:'Doppeltraining'}[g.mode]||num(g.start)}: ${esc(w)} ${o.length?(num(g.win)<0?'unentschieden gegen ':'gewinnt gegen ')+esc(o.join(', ')):'allein'}${Array.isArray(g.hc)?', mit Vorsprung':''}${g.match?', Match gewonnen':''}${g.bot&&LEVELS[num(g.bot.lv)]?' ('+LEVELS[num(g.bot.lv)][0]+')':''}</span><button data-del="${esc(id)}">${ask===id?'Wirklich löschen?':'Löschen'}</button></li>`}).join('');
+    return`<li><span>${new Date(num(g.at)).toLocaleDateString('de-DE',{day:'numeric',month:'numeric',year:'2-digit'})}, ${{clock:'Rund um die Uhr',cricket:'Cricket',killer:'Killer',doubles:'Doppeltraining'}[g.mode]||num(g.start)}: ${esc(w)} ${o.length?(num(g.win)<0?'unentschieden gegen ':'gewinnt gegen ')+esc(o.join(', ')):'allein'}${Array.isArray(g.hc)?', mit Vorsprung':''}${g.match?', Match gewonnen':''}${g.bot&&LEVELS[num(g.bot.lv)]?' ('+LEVELS[num(g.bot.lv)][0]+')':''}${avgs(g)}</span><button data-del="${esc(id)}">${ask===id?'Wirklich löschen?':'Löschen'}</button></li>`}).join('');
   $('sn').textContent=(!G.length&&every.length?'Hier gibt es noch keine beendete Runde. ':G.length?(G.length>10?'Die Liste zeigt die letzten 10 Runden, gerechnet wird mit allen. ':''):'Noch keine Runde beendet. Sobald jemand gewinnt, erscheint hier eure Statistik. ')+
     (dbState==='none'?(SY.code?'':'Hier wird nur auf diesem Gerät gespeichert.'):dbState==='error'?'Der Speicher ist gerade nicht erreichbar, neue Runden werden auf diesem Gerät gemerkt und beim nächsten Öffnen nachgetragen.':dbState==='wait'?'Gespeicherte Runden werden geladen …':'');
 }
