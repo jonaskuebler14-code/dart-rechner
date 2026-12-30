@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Dart-Rechner</title>
-<meta name="build" content="1798663470">
+<meta name="build" content="1798663955">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-title" content="Dart-Rechner">
 <meta name="theme-color" content="#b01c2e">
@@ -90,10 +90,10 @@ svg text{font:700 27px "Avenir Next Condensed","Arial Narrow",sans-serif;fill:#f
 #fix{min-height:80px;margin-bottom:8px}#fix p{margin:0 0 6px;font-size:15px}#fix div{display:flex;gap:8px}#fix button{flex:1;padding:0 6px}
 #vo h2{font-size:26px;margin-bottom:8px}#vo button{background:#fff;color:#17130f}#vo small{display:block;font-size:14px;margin-top:10px}
 #exm{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}#exm button{min-height:52px;padding:4px 6px;line-height:1.2;font-size:15px}#exm button[aria-pressed=true]{background:var(--aim)}
-.ex{background:var(--deep);border-radius:10px;padding:16px;margin-top:12px}.ex h2{font-size:30px}.ex h3{font-size:17px;margin:18px 0 4px}.ex p{margin:6px 0 0}.ex .lead{font-size:18px;margin-top:8px}
-.ex figure{margin:14px 0 0;display:grid;gap:8px;justify-items:center}.ex figure svg{width:min(100%,250px);display:block}.ex figure text{font:700 26px "Avenir Next Condensed","Arial Narrow",sans-serif;fill:#fff;text-anchor:middle;dominant-baseline:central}.ex .hi{fill:var(--aim);fill-opacity:.85;stroke:#17130f;stroke-width:3}.ex figcaption{font-size:14px;text-align:center}
-.ex ol,.ex ul{list-style:none;margin:6px 0 0;padding:0}.ex li{border-top:1px solid #ffffff30;padding:9px 0}.ex ol{counter-reset:n}.ex ol li{counter-increment:n;display:grid;grid-template-columns:28px 1fr}.ex ol li::before{content:counter(n);color:var(--aim);font:700 24px/1.1 "Avenir Next Condensed","Arial Narrow",sans-serif}.ex .say li{display:flex;justify-content:space-between;gap:14px}.ex .say b{font:600 16px/1.45 system-ui,sans-serif}.ex .say span{text-align:right;opacity:.85}
-.ex.tipp{background:none;box-shadow:inset 0 0 0 1.5px var(--aim)}.ex.tipp h2{font-size:22px}#exb{display:grid;grid-template-columns:1fr 1fr;gap:8px}#exb button{background:#fff;color:#17130f;padding:0 8px}#kiv{margin:8px 0 0}#kiv:empty{display:none}
+.ex{background:var(--deep);border-radius:10px;padding:12px 16px;margin-top:10px}.ex h2{font-size:28px}.ex h3{font-size:17px;margin:0 0 4px}.ex h4{font-size:14px;font-weight:500;opacity:.8;margin:12px 0 2px}.ex p{margin:0}
+.exh{display:grid;grid-template-columns:1fr 124px;gap:12px;align-items:center}.exh p{margin-top:6px}.exh svg{width:100%;display:block}.exh text{font:700 50px "Avenir Next Condensed","Arial Narrow",sans-serif;fill:#fff;text-anchor:middle;dominant-baseline:central}.ex .hi{fill:var(--aim);fill-opacity:.9;stroke:#17130f;stroke-width:3}
+.ex ol,.ex ul{list-style:none;margin:0;padding:0}.ex ol{margin-top:10px}.ex li{border-top:1px solid #ffffff30;padding:7px 0}.ex ul li:first-child{border:0}.ex ol{counter-reset:n}.ex ol li{counter-increment:n;display:grid;grid-template-columns:24px 1fr}.ex ol li::before{content:counter(n);color:var(--aim);font:700 20px/1.2 "Avenir Next Condensed","Arial Narrow",sans-serif}.ex .tp{border-top:1px solid #ffffff30;padding-top:8px}.ex .say li{display:flex;justify-content:space-between;gap:14px;padding:5px 0}.ex .say b{font:600 16px/1.45 system-ui,sans-serif}.ex .say span{text-align:right;opacity:.85}
+.ex.tipp{background:none;box-shadow:inset 0 0 0 1.5px var(--aim)}#exb{display:grid;grid-template-columns:1fr 1fr;gap:8px}#exb button{background:#fff;color:#17130f;padding:0 8px}#kiv{margin:8px 0 0}#kiv:empty{display:none}
 #snh{margin:8px 0 0;font-size:15px;color:var(--aim)}
 #vo{display:grid;gap:10px}#vo p{margin:0}#vo p:empty{display:none}#vo h2{margin:0}
 #tabs{margin-top:8px}#opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}#opts button{flex:1 1 calc(50% - 8px);font-size:14px;line-height:1.2;padding:4px 8px}
@@ -195,7 +195,7 @@ label{display:grid;gap:4px}input,select{width:100%;background:#fff;color:#17130f
 <label>Am Ende<select id="tue"><option value="1">Finale zwischen Platz 1 und 2</option><option value="">Kein Finale, die Tabelle entscheidet</option></select></label>
 <p id="tuq" role="status"></p><button class="go">Turnier starten</button></form><div id="tuv"></div></dialog>
 <dialog id="set" aria-labelledby="seth">
-<div id="top"><h2 id="seth">Neues Spiel</h2><button id="rsb" hidden aria-label="Spiel zurücksetzen">Zurücksetzen</button><button id="shut" aria-label="Schließen">×</button><nav id="nav" aria-label="Menü"><button data-pane="stats">Statistik</button><button data-pane="hlp">Erklären</button><button data-pane="cfg">Einstellungen</button></nav></div>
+<div id="top"><h2 id="seth">Neues Spiel</h2><button id="rsb" hidden aria-label="Spiel zurücksetzen">Zurücksetzen</button><button id="shut" aria-label="Schließen">×</button><nav id="nav" aria-label="Menü"><button data-pane="stats">Statistik</button><button data-pane="hlp">Erklären</button><button data-pane="inp">Eingabe</button><button data-pane="cfg">Einstellungen</button></nav></div>
 <div id="rsq" hidden><p>Alle Würfe dieser Runde löschen? Modus, Spieler und Siege bleiben.</p><button id="rsy">Ja, zurücksetzen</button><button id="rsn">Abbrechen</button></div>
 <form id="f"><button type="button" id="turb"></button><fieldset><legend>Was spielt ihr?</legend><div id="modes"><label class="m"><input type="radio" name="mo" id="mo-301" value="301"><span><b>301</b><small>kurz</small></span></label><label class="m"><input type="radio" name="mo" id="mo-501" value="501"><span><b>501</b><small>klassisch</small></span></label><label class="m"><input type="radio" name="mo" id="mo-701" value="701"><span><b>701</b><small>lang</small></span></label><label class="m w"><input type="radio" name="mo" id="mo-cricket" value="cricket"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M8 16L16 8M8 8L16 16"/></svg><b>Cricket</b><small>15 bis 20 und Bull zumachen</small></span></label><label class="m w"><input type="radio" name="mo" id="mo-clock" value="clock"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 6.5V12l3.8 2.4"/></svg><b>Rund um die Uhr</b><small>von 1 bis 20, dann Bull oder Eye</small></span></label><label class="m w"><input type="radio" name="mo" id="mo-killer" value="killer"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5 15.6 2.5 12.3 2.5 8.6A5 5 0 0 1 12 6.4a5 5 0 0 1 9.5 2.2c0 3.7-2.5 7-9.5 11.9Z"/></svg><b>Killer</b><small>nehmt euch die Leben ab, ab 2 Spielern</small></span></label><label class="m w"><input type="radio" name="mo" id="mo-shanghai" value="shanghai"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14L13 20M8 12.5h9"/></svg><b>Shanghai</b><small>sieben Runden, von der 1 bis zur 7</small></span></label><label class="m w"><input type="radio" name="mo" id="mo-doubles" value="doubles"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1"/></svg><b>Doppeltraining</b><small>Trefferquote auf die Doppel</small></span></label></div></fieldset>
 <label id="lds">Umfang<select id="dset"><option value="short">Kurz: 7 wichtige Doppel, 21 Würfe</option><option value="all">Alle Doppel und Eye, 63 Würfe</option></select></label>
@@ -212,7 +212,8 @@ label{display:grid;gap:4px}input,select{width:100%;background:#fff;color:#17130f
 <h3>Geräte verbinden</h3><div id="syoff"><p>So seht ihr dieselbe Statistik auf Handy und Tablet. Namen und Ergebnisse liegen dann zusätzlich online bei Google Firebase.</p>
 <button id="synew">Code erstellen</button><p>Hast du schon einen Code vom anderen Gerät?</p><form id="syf"><input id="syc" aria-label="Code vom anderen Gerät" placeholder="Code einfügen" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false"><button>Verbinden</button></form></div>
 <div id="syon" hidden><p>Gib diesen Code auf dem anderen Gerät ein. Wer ihn hat, sieht eure Statistik und kann sie ändern.</p><output id="syo"></output><div class="syb"><button id="sycp">Code kopieren</button><button id="syx">Trennen</button></div></div><p id="sys" role="status"></p></section>
-<section id="hlp" class="pane" hidden><div id="exm" role="group" aria-label="Spiel auswählen"></div><div id="exb"><button id="exr">Regeln vorlesen</button><button id="exs">Vorlesen stoppen</button></div><p id="kiv" role="status"></p><div id="ex"></div><div id="ex2"></div></section>
+<section id="hlp" class="pane" hidden><div id="exm" role="group" aria-label="Spiel auswählen"></div><div id="exb"><button id="exr">Vorlesen</button><button id="exs">Stopp</button></div><p id="kiv" role="status"></p><div id="ex"></div></section>
+<section id="inp" class="pane" hidden></section>
 <section id="cfg" class="pane" hidden>
 <button id="easy" role="switch" aria-checked="false"><span><b>Anfänger-Ziele</b><small>Leichtere Felder bei 301, 501, 701 und Cricket</small></span><i></i></button>
 <h3>Ansager</h3><div id="vo"><label>Stil<select id="who"><option value="normal">Normal</option><option value="dry">Trockener Kommentator</option></select></label>
@@ -1140,48 +1141,46 @@ $('ans').onclick=()=>{S.say=!S.say;draw();if(S.say)announce(play());else hush()}
 /* ---------- Spiele erklaeren ----------
    hi: gelb markierte Felder auf der kleinen Scheibe, [Zahl, Ring], Ring 0 = ganzes Feld. say: Beispiele zum Einsprechen */
 const EXPL={
-  x01:{n:'301 bis 701',t:'301, 501 und 701',lead:'Wer seine Punkte zuerst genau auf 0 bringt, gewinnt.',hi:[[20,3],[20,2],[25,2]],cap:'Zum Punktesammeln die Triple 20, zum Ausmachen ein Doppel oder das Eye',
-    steps:['Alle starten mit derselben Zahl, zum Beispiel mit 501. Mit Vorsprung startet jeder mit seiner eigenen.','Jeder wirft drei Darts. Die Punkte werden abgezogen.','Zum Schluss muss es genau aufgehen. Je nach Einstellung muss der letzte Dart ein Doppel treffen, das Eye gilt auch als Doppel.'],
-    know:['Zu viel geworfen heißt überworfen: Dann zählt die ganze Aufnahme nicht, und du bleibst bei deinem alten Rest.','Mit Doppel am Ende darf auch keine 1 übrig bleiben.'],
-    tip:'Ziel am Anfang ruhig auf die linke Seite, um 16 und 19 herum. Da bringen auch ungenaue Würfe etwas.',say:[['113','ganze Aufnahme'],['20, Triple 19, daneben','drei einzelne Würfe'],['Bull','25 Punkte'],['Eye','50 Punkte']]},
-  cricket:{n:'Cricket',t:'Cricket',lead:'Mach 15 bis 20 und das Bull zu, und hab am Ende nicht weniger Punkte als die anderen.',hi:[[15,0],[16,0],[17,0],[18,0],[19,0],[20,0],[25,0]],cap:'Nur diese Felder zählen',
-    steps:['Jeder wirft drei Darts. Triff jedes der sieben Felder dreimal, dann ist es zu.','Einfach zählt als 1 Treffer, Doppel als 2, Triple als 3. Beim Bull zählt der Ring 1 und das Eye 2.','Ist ein Feld bei dir zu und bei jemand anderem noch offen, bringt dir jeder weitere Treffer Punkte.'],
-    know:['Punkte gibt es in Höhe des Feldes, also 20 für die 20 und 25 für das Bull.','Hast du alles zu, aber weniger Punkte, geht es weiter, bis du aufgeholt hast.'],
-    tip:'Fang bei der 20 an und arbeite dich nach unten. Hohe Felder bringen später mehr Punkte.',say:[['Triple 20, Rest daneben','drei Treffer auf die 20'],['20, 19, Bull','drei einzelne Würfe']]},
-  clock:{n:'Rund um die Uhr',t:'Rund um die Uhr',lead:'Triff der Reihe nach 1 bis 20, zum Schluss Bull oder Eye.',hi:[[1,0]],cap:'Los geht es mit der 1, das ganze Feld zählt',
-    steps:['Jeder wirft drei Darts auf die Zahl, die gerade dran ist.','Getroffen? Dann ist gleich die nächste Zahl dran, auch in derselben Aufnahme.','Nach der 20 reicht ein Treffer in die Mitte, egal ob Ring oder Eye.'],
-    know:['Doppel und Triple bringen dich auch nur eine Zahl weiter.','Triffst du mit allen drei Darts, darfst du gleich noch einmal werfen.'],
-    tip:'Ziel auf den breiten Teil des Feldes außen, zwischen Triple und Doppel.',say:[['2 Treffer','zwei Felder weiter'],['null','kein Treffer'],['Bull oder Eye','der letzte Wurf']]},
-  killer:{n:'Killer',t:'Killer',lead:'Nimm den anderen die Leben ab. Wer als Letzter übrig ist, gewinnt.',hi:[[6,0],[11,0]],cap:'Zum Beispiel: Die 6 gehört dir, die 11 jemand anderem',
-    steps:['Jeder bekommt ein eigenes Zahlenfeld, das die App auslost.','Triff zuerst dein eigenes Feld. Dann bist du Killer.','Ab jetzt kostet jeder Treffer auf ein fremdes Feld dort ein Leben. Wer keins mehr hat, ist raus.'],
-    know:['Zählt das ganze Feld, hat jeder 5 Leben. Zählt nur das Doppel, sind es 3.','Ein Treffer kostet immer genau ein Leben. Dein eigenes Feld kostet dich nichts.'],
-    tip:'Nimm zuerst die aufs Korn, die schon Killer sind. Die anderen können dir noch nichts tun.',say:[['20, 5, daneben','drei einzelne Würfe'],['Doppel 20','wenn nur Doppel zählt']]},
-  shanghai:{n:'Shanghai',t:'Shanghai',lead:'Sieben Runden, sieben Zahlen. Die meisten Punkte gewinnen.',hi:[[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[7,0]],cap:'Runde für Runde, von der 1 bis zur 7',
-    steps:['In Runde 1 zählt nur die 1, in Runde 2 nur die 2, und so weiter bis zur 7.','Jeder wirft drei Darts pro Runde. Doppel zählt zweifach, Triple dreifach.','Nach sieben Runden gewinnt, wer die meisten Punkte hat.'],
-    know:['Triffst du Einfach, Doppel und Triple in einer Aufnahme, ist das ein Shanghai, und du gewinnst sofort.','Bei gleich vielen Punkten geht es unentschieden aus.'],
-    tip:'Die späten Runden bringen am meisten. Ein schlechter Start ist also nicht schlimm.',say:[['Triple, Einfach, null','drei einzelne Würfe'],['2 Treffer','zweimal einfach getroffen']]},
-  doubles:{n:'Doppel­training',t:'Doppeltraining',lead:'Übe die Doppel und schau, wie oft du triffst.',hi:[[20,2],[18,2],[16,2],[12,2],[10,2],[8,2],[4,2]],cap:'Diese Doppel kommen in der kurzen Runde dran',
-    steps:['Du wirfst drei Darts auf das Doppel, das gerade dran ist.','Danach kommt das nächste, egal ob du getroffen hast.','Am Ende siehst du deine Trefferquote. Zu mehreren gewinnt, wer öfter trifft.'],
-    know:['Die lange Runde geht über alle Doppel von 1 bis 20 und das Eye.','In der Statistik siehst du dein stärkstes und dein schwächstes Doppel.'],
-    tip:'Landest du knapp außerhalb, ist das nicht schlimm. Innen daneben kostet im echten Spiel dagegen Punkte.',say:[['2 Treffer','zweimal getroffen'],['null','kein Treffer']]}};
+  x01:{n:'301 bis 701',t:'301, 501 und 701',lead:'Wer zuerst genau auf 0 kommt, gewinnt.',hi:[[20,3],[20,2],[25,2]],
+    steps:['Drei Darts pro Aufnahme, die Punkte werden abgezogen.','Je nach Einstellung muss der letzte Dart ein Doppel oder das Eye sein.','Zu viel geworfen? Dann zählt die Aufnahme nicht.'],
+    tip:'Ziel am Anfang auf 16 und 19, da bringen auch ungenaue Würfe etwas.',say:[['113','ganze Aufnahme'],['20 5 19','drei Würfe'],['20, Triple 19, daneben','einzelne Würfe']]},
+  cricket:{n:'Cricket',t:'Cricket',lead:'Mach 15 bis 20 und das Bull zu.',hi:[[15,0],[16,0],[17,0],[18,0],[19,0],[20,0],[25,0]],
+    steps:['Drei Treffer, und ein Feld ist zu. Doppel und Eye zählen 2, Triple zählt 3.','Ist es nur bei dir zu, bringen weitere Treffer Punkte.','Alles zu und niemand hat mehr Punkte? Gewonnen.'],
+    tip:'Fang bei der 20 an, hohe Felder bringen mehr Punkte.',say:[['Triple 20, Rest daneben','drei Treffer'],['20, 19, Bull','einzelne Würfe']]},
+  clock:{n:'Rund um die Uhr',t:'Rund um die Uhr',lead:'Triff der Reihe nach 1 bis 20, dann Bull oder Eye.',hi:[[1,0]],
+    steps:['Nach jedem Treffer ist gleich die nächste Zahl dran.','Doppel und Triple bringen dich auch nur eine Zahl weiter.','Alle drei Darts getroffen? Dann wirfst du gleich noch einmal.'],
+    tip:'Ziel auf den breiten Teil zwischen Triple und Doppel.',say:[['2 Treffer','zwei Felder weiter'],['Bull oder Eye','letzter Wurf']]},
+  killer:{n:'Killer',t:'Killer',lead:'Wer als Letzter noch Leben hat, gewinnt.',hi:[[6,0],[11,0]],
+    steps:['Die App lost jedem ein eigenes Feld aus.','Triff zuerst dein Feld, dann bist du Killer.','Ab dann kostet jeder Treffer auf ein fremdes Feld dort ein Leben.'],
+    tip:'Wirf zuerst auf die, die schon Killer sind.',say:[['20, 5, daneben','einzelne Würfe'],['Doppel 20','wenn nur Doppel zählt']]},
+  shanghai:{n:'Shanghai',t:'Shanghai',lead:'Sieben Runden, die meisten Punkte gewinnen.',hi:[[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[7,0]],
+    steps:['In Runde 1 zählt nur die 1, in Runde 2 nur die 2, bis zur 7.','Doppel zählt zweifach, Triple dreifach.','Einfach, Doppel und Triple in einer Aufnahme? Sofort gewonnen.'],
+    tip:'Die späten Runden bringen am meisten Punkte.',say:[['Triple, Einfach, null','einzelne Würfe'],['2 Treffer','zweimal einfach']]},
+  doubles:{n:'Doppel­training',t:'Doppeltraining',lead:'Triff möglichst viele Doppel.',hi:[[20,2],[18,2],[16,2],[12,2],[10,2],[8,2],[4,2]],
+    steps:['Drei Darts auf jedes Doppel, dann kommt das nächste.','Am Ende siehst du deine Trefferquote.'],
+    tip:'Ziel lieber etwas zu weit außen als zu weit innen.',say:[['2 Treffer','zweimal getroffen']]}};
 let exM='x01';
-const exBoard=hi=>'<svg viewBox="-252 -252 504 504" aria-hidden="true"><circle r="250" fill="#17130f"/>'+ORDER.map((s,i)=>RINGS.map(([a,b,m])=>`<path d="${seg(i,a,b)}" fill="${m===1?(i%2?'#f3e3bd':'#17130f'):(i%2?GRN:RED)}" stroke="#b9b3a6" stroke-width="1.2"/>`).join('')+`<text x="${(232*Math.sin(i*Math.PI/10)).toFixed(1)}" y="${(-232*Math.cos(i*Math.PI/10)).toFixed(1)}">${s}</text>`).join('')+
+const exBoard=hi=>'<svg viewBox="-272 -272 544 544" aria-hidden="true"><circle r="270" fill="#17130f"/>'+ORDER.map((s,i)=>RINGS.map(([a,b,m])=>`<path d="${seg(i,a,b)}" fill="${m===1?(i%2?'#f3e3bd':'#17130f'):(i%2?GRN:RED)}" stroke="#b9b3a6" stroke-width="1.2"/>`).join('')+(hi.some(h=>h[0]===s)?`<text x="${(240*Math.sin(i*Math.PI/10)).toFixed(1)}" y="${(-240*Math.cos(i*Math.PI/10)).toFixed(1)}">${s}</text>`:'')).join('')+
   `<circle r="40" fill="${GRN}" stroke="#b9b3a6"/><circle r="19" fill="${RED}" stroke="#b9b3a6"/>`+hi.map(([s,m])=>s===25?`<circle class="hi" r="${m?19:40}"/>`:`<path class="hi" d="${m===2?seg(ORDER.indexOf(s),183,214):m===3?seg(ORDER.indexOf(s),105,132):seg(ORDER.indexOf(s),40,214)}"/>`).join('')+'</svg>';
 function exNow(){ // Hilfe zum laufenden Spiel: wer dran ist, wie es steht und worauf er zielen soll
   const g=play();if(g.win>=0||botOn(g))return'';
-  const p=g.P[g.cur],a=mode().advise(g),L=(a.plan||[]).map(d=>g.t&&shang()?'Triple '+g.t:long(d).replace(/^Die/,'die')),same=L.every(x=>x===L[0]),n=3-g.turn.length;
+  const p=g.P[g.cur],a=mode().advise(g),L=(a.plan||[]).map(d=>g.t&&shang()?'Triple '+g.t:long(d).replace(/^Die/,'die')),same=L.every(x=>x===L[0]);
   const st=isX()?`hat noch ${p.score} Punkte`:cricket()?`hat ${p.mk.filter(x=>x===3).length} von 7 Feldern zu und ${p.pts} Punkte`:killer()?(p.kill?`ist Killer und hat noch ${p.l} Leben`:`braucht zuerst die ${p.f}, um Killer zu werden`):clock()?`hat ${p.t} von 21 Feldern`:shang()?`hat ${p.pts} Punkte, gerade zählt nur die ${g.t}`:`hat ${p.h} Treffer`;
-  return`${S.names[g.cur]} ist dran, ${st}. Noch ${n===1?'ein Dart':n===2?'zwei Darts':'drei Darts'} in dieser Aufnahme.`+(L.length?` Mein Vorschlag: ${same?L[0]:L.join(', dann ')}.`:'')+(isX()&&a.text?' '+a.text:'')}
+  return`${S.names[g.cur]} ist dran, ${st}.`+(L.length?` Ziel jetzt auf ${same?L[0]:L.join(', dann ')}.`:'')}
 function exUI(){
   const e=EXPL[exM],now=exM===S.mode?exNow():'';
   $('exm').innerHTML=Object.entries(EXPL).map(([k,e])=>`<button data-ex="${k}" aria-pressed="${k===exM}">${e.n}</button>`).join('');
-  $('ex').innerHTML=(now?`<div class="ex tipp"><h2>Gerade bei euch</h2><p>${esc(now)}</p></div>`:'')+
-    `<div class="ex"><h2>${e.t}</h2><p class="lead">${e.lead}</p><figure>${exBoard(e.hi)}<figcaption>${e.cap}</figcaption></figure><h3>So geht es</h3><ol>${e.steps.map(x=>`<li><span>${x}</span></li>`).join('')}</ol><h3>Gut zu wissen</h3><ul>${e.know.map(x=>`<li>${x}</li>`).join('')}</ul><h3>Tipp für den Anfang</h3><p>${e.tip}</p></div>`;
-  $('ex2').innerHTML=`<div class="ex"><h2>Einsprechen und schreiben</h2><p>Tippe auf das Mikrofon oder schreib ins Feld daneben. Bei Freihändig sagst du vorher „Eintragen“.</p><ul class="say">${[...e.say,['zurück','letzte Eingabe weg'],['Moment','hält die Ansage an, bei Freihändig']].map(([a,b])=>`<li><b>„${a}“</b><span>${b}</span></li>`).join('')}</ul></div>`+
-    `<div class="ex"><h2>Die Scheibe</h2><ul class="say">${[['Doppel','schmaler Ring ganz außen, zählt zweifach'],['Triple','schmaler Ring innen, zählt dreifach'],['Bull','Ring um die Mitte, 25 Punkte'],['Eye','genau die Mitte, 50 Punkte']].map(([a,b])=>`<li><b>${a}</b><span>${b}</span></li>`).join('')}</ul></div>`;
+  $('ex').innerHTML=(now?`<div class="ex tipp"><p><strong>Gerade bei euch:</strong> ${esc(now)}</p></div>`:'')+
+    `<div class="ex"><div class="exh"><div><h2>${e.t}</h2><p>${e.lead}</p></div>${exBoard(e.hi)}</div><ol>${e.steps.map(x=>`<li><span>${x}</span></li>`).join('')}</ol><p class="tp"><strong>Tipp:</strong> ${e.tip}</p></div>`;
 }
+// Reiter Eingabe: einmal fuer alle Spiele, die Beispiele stehen bei EXPL unter say
+const sayList=L=>`<ul class="say">${L.map(([a,b])=>`<li><b>${a}</b><span>${b}</span></li>`).join('')}</ul>`,quoted=L=>sayList(L.map(([a,b])=>['„'+a+'“',b]));
+$('inp').innerHTML=`<div class="ex">${sayList([['Mikrofon','antippen und Würfe sagen'],['Freihändig','vorher „Eintragen“ sagen'],['Textfeld','schreiben, dann Haken antippen']])}</div>
+<div class="ex"><h3>Geht immer</h3>${quoted([['null','daneben'],['zurück','letzte Eingabe weg'],['Moment','stoppt die Ansage (Freihändig)']])}</div>
+<div class="ex"><h3>Je nach Spiel</h3>${Object.values(EXPL).map(e=>`<h4>${e.t}</h4>${quoted(e.say)}`).join('')}</div>
+<div class="ex"><h3>Felder</h3>${sayList([['Doppel','Ring ganz außen, zählt zweifach'],['Triple','Ring innen, zählt dreifach'],['Bull','Ring um die Mitte, 25'],['Eye','die Mitte, 50']])}</div>`;
 $('exm').onclick=e=>{const k=e.target.closest('[data-ex]')?.dataset.ex;if(!k)return;endTalk();exM=k;exUI();$('exm').querySelector('[aria-pressed=true]').focus()};
-$('exr').onclick=()=>{const e=EXPL[exM];readOut([e.t+'.',e.lead,...e.steps,...e.know,'Ein Tipp:',e.tip].join(' ').replaceAll('Eye','Ai'),$('kiv'))};
+$('exr').onclick=()=>{const e=EXPL[exM];readOut([e.t+'.',e.lead,...e.steps,'Ein Tipp:',e.tip].join(' ').replaceAll('Eye','Ai'),$('kiv'))};
 $('exs').onclick=()=>{hush();$('kiv').textContent=''};
 async function readOut(text,box){ // Vorlesen auf Knopfdruck, mit Rueckmeldung
   const where='Schließe das Menü und tippe oben auf den Lautsprecher';
@@ -1722,7 +1721,7 @@ function fillForm(){
   hcReset();$('hc1').value=S.hc&&isX()?'1':'';if(S.hc){S.hc.filter((_,i)=>i!==S.bot?.i).forEach((x,i)=>HC[i].value=x);if(S.bot)$('hb').value=S.hc[S.bot.i]}
   modeUI();
 }
-const TITLE={f:'Neues Spiel',stats:'Statistik',hlp:'Spiel erklären',cfg:'Einstellungen'};
+const TITLE={f:'Neues Spiel',stats:'Statistik',hlp:'Spiel erklären',inp:'Eingabe',cfg:'Einstellungen'};
 function endTalk(){if($('kiv').textContent.startsWith('Liest')||$('vos').textContent.startsWith('Liest'))hush();$('kiv').textContent=$('vos').textContent=''}
 function pane(id){
   endTalk();for(const k in TITLE)$(k).hidden=k!==id;$('seth').textContent=id==='f'?TITLE.f:'Menü';
