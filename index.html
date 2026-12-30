@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Dart-Rechner</title>
-<meta name="build" content="1798633332">
+<meta name="build" content="1798633948">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-title" content="Dart-Rechner">
 <meta name="theme-color" content="#b01c2e">
@@ -900,7 +900,7 @@ const RULES={
   doubles:'Doppeltraining: Man wirft drei Darts auf jedes Doppel, egal ob man trifft, dann kommt das nächste. Kurz sind es die Doppel 20, 18, 16, 12, 10, 8 und 4, lang alle Doppel von 1 bis 20 und das Eye. Am Ende zählt die Trefferquote, zu mehreren gewinnt, wer öfter trifft.'};
 const SHORT={ // Kurzfassung zum Anzeigen, RULES oben ist die genaue Fassung fuer die KI
   x01:['301, 501 und 701','Drei Darts pro Runde, die Punkte werden abgezogen. Wer genau auf 0 kommt, gewinnt. Zu viel geworfen? Dann zählt die Runde nicht.'],
-  cricket:['Cricket','Triff 15 bis 20 und Bull je dreimal, dann ist das Feld zu. Doppel zählt 2, Triple 3. Ist es nur bei dir zu, bringen weitere Treffer Punkte. Alles zu und niemand hat mehr Punkte: gewonnen.'],
+  cricket:['Cricket','Triff 15 bis 20 und Bull je dreimal, dann ist das Feld zu. Doppel zählt 2, Triple 3. Für das Eye sag „Doppel Bull“. Ist es nur bei dir zu, bringen weitere Treffer Punkte. Alles zu und niemand hat mehr Punkte: gewonnen.'],
   clock:['Rund um die Uhr','Triff der Reihe nach 1 bis 20, dann Bull (Ring), dann Eye (Mitte). Triffst du mit allen drei Darts, bekommst du drei neue.'],
   killer:['Killer','Jeder hat ein eigenes Feld. Triff zuerst deins, dann bist du Killer. Danach kostet jeder Treffer auf ein fremdes Feld dort ein Leben. Wer keine mehr hat, ist raus, der Letzte gewinnt.'],
   doubles:['Doppeltraining','Drei Darts auf jedes Doppel, dann kommt das nächste. Am Ende siehst du deine Quote.']};
@@ -1228,7 +1228,11 @@ function words(open){
   if(open)w.push(...START,'weiter',...TALK);
   return JSON.stringify([...new Set(w)]);
 }
-const clean=t=>t.replace(/(^| )eintragen(?= |$)/g,' ').replace(/bulls?( \[unk\])? (eye|ei|ai|auge)(?![a-zäöü])/g,'bulls eye').replace(/\[unk\](?=\s+\S)/g,(_,i,s)=>/^\s+\[unk\]/.test(s.slice(i+5))?'':'unklar').replace(/\[unk\]/g,'').replace(/\s+/g,' ').trim();
+// Ein gesprochenes "Bull" kommt oft als "ei" an, "ein Bull" als "ei bull". Ein einzelnes "ei" gilt darum als Bull, ausser wenn nur das Eye dran sein kann.
+// Das Eye sagt man als "Doppel Bull", "Bulls Eye" oder "Mitte". Getipptes "Eye" bleibt Eye.
+const soloEye=()=>doubles()||clock()&&(g=>g.P[g.cur].t===21)(play())?'eye':'bull';
+const clean=t=>t.replace(/(^| )eintragen(?= |$)/g,' ').replace(/bulls?( \[unk\])? (eye|ei|ai|auge)(?![a-zäöü])/g,'bulls eye')
+  .replace(/(?<![a-zäöü]|bulls )(eye|ei|ai)( mal)?(?= bull)/g,' ').replace(/(?<![a-zäöü]|bulls )(eye|ei|ai)( mal)?(?![a-zäöü])/g,soloEye).replace(/\[unk\](?=\s+\S)/g,(_,i,s)=>/^\s+\[unk\]/.test(s.slice(i+5))?'':'unklar').replace(/\[unk\]/g,'').replace(/\s+/g,' ').trim();
 function book(text){
   pend='';const x=clean(text);if(!x){$('heard').textContent='Das habe ich nicht verstanden. Versuch es noch einmal.';return}
   if((clock()||doubles())&&!botOn(play())){ // Zahl verloren gegangen: nachfragen statt die Aufnahme offen zu lassen, sonst zaehlen die naechsten Treffer noch hier mit
