@@ -115,30 +115,39 @@ function findDarts(B,d,max){
 /* ---------- Ablauf ---------- */
 const v=$('v'),low=document.createElement('canvas'),wc=document.createElement('canvas');low.width=low.height=96;wc.width=wc.height=S;
 const lx=low.getContext('2d',{willReadFrequently:true}),wx=wc.getContext('2d',{willReadFrequently:true});
-let B=null,cal=null,empty=null,last=null,cur=[],pull=false,prev=null,calm=0,dirty=false,busy=false,stream=null,img0='',imgL='',edit=-1,art='',warned=false;
+let B=null,cal=null,empty=null,last=null,cur=[],pull=false,prev=null,calm=0,dirty=false,busy=false,stream=null,img0='',imgL='',edit=-1,art='',warned=false,Z=1,nat=null;
 const N={ok:0,fix:0,miss:0},LOG=[],PICS=[];
 const say=t=>{$('st').textContent=t};
 const name=f=>f==='daneben'?'Daneben':f.replace(/^T(?=\d)/,'Triple ').replace(/^D(?=\d)/,'Doppel ');
 const pts=f=>f==='Eye'?50:f==='Bull'?25:f==='daneben'?0:/^T/.test(f)?3*f.slice(1):/^D/.test(f)?2*f.slice(1):+f;
 function speak(t){if($('ton').getAttribute('aria-pressed')!=='true'||!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';speechSynthesis.speak(u)}
+// Ausschnitt des Kamerabilds: nat = Zoom der Kamera selbst, Z = Rest als Ausschnitt
+const vw=()=>Math.round(v.videoWidth/Z),vh=()=>Math.round(v.videoHeight/Z);
+const cam=(x,X,Y,W,H)=>x.drawImage(v,(v.videoWidth-vw())/2,(v.videoHeight-vh())/2,vw(),vh(),X,Y,W,H);
 const shot=()=>wc.toDataURL('image/jpeg',.8);
-function grab(){wx.fillStyle='#000';wx.fillRect(0,0,S,S);wx.drawImage(v,B.ox,B.oy,cal.w*B.k,cal.h*B.k);return planes(wx.getImageData(0,0,S,S).data)}
+function grab(){wx.fillStyle='#000';wx.fillRect(0,0,S,S);cam(wx,B.ox,B.oy,cal.w*B.k,cal.h*B.k);return planes(wx.getImageData(0,0,S,S).data)}
 async function start(){
   if(!navigator.mediaDevices){say('Dieser Browser gibt die Kamera nicht frei.');return}
-  try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:2560},height:{ideal:1440}}})}
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:3840},height:{ideal:2160}}})}
   catch(e){say(e.name==='NotAllowedError'?'Die Kamera ist nicht erlaubt. Bitte in den Einstellungen des Browsers für diese Seite erlauben.':'Die Kamera lässt sich nicht starten: '+e.name);return}
   v.srcObject=stream;await v.play();stream.getVideoTracks()[0].addEventListener('ended',()=>{B=null;stream=null;$('los').hidden=false;say('Die Kamera wurde beendet. Bitte neu starten.')});
   try{await navigator.wakeLock.request('screen')}catch(e){}
   if(window.speechSynthesis)speechSynthesis.speak(new SpeechSynthesisUtterance(''));
+  let c={};try{c=stream.getVideoTracks()[0].getCapabilities()}catch(e){}nat=c.zoom&&c.zoom.max>1?c.zoom:null;$('zoom').value=1;await zoom();$('zr').hidden=false;
   $('los').hidden=true;$('neu').hidden=$('ton').hidden=false;say('Alle Pfeile raus, die ganze Scheibe ins Bild, dann „Leere Scheibe merken“.')}
+async function zoom(){ // Stufe einstellen; danach muss die Scheibe neu gemerkt werden
+  const w=+$('zoom').value,n=nat?Math.min(nat.max,Math.max(nat.min,w)):1;$('zt').textContent=w.toFixed(1).replace('.',',')+'-fach';
+  if(B){if(cur.length)close();B=null;draw();$('neu').classList.add('gold');say('Zoom geändert. Pfeile raus und „Scheibe neu merken“.')}
+  Z=Math.max(1,w/n);v.style.transform=Z>1?`scale(${Z})`:'';
+  if(nat)try{await stream.getVideoTracks()[0].applyConstraints({advanced:[{zoom:n}]})}catch(e){nat=null;return zoom()}}
 async function learn(){
   if(busy)return;busy=true;say('Ich suche die Scheibe …');await new Promise(r=>setTimeout(r,60));
-  try{const f=Math.min(1,1800/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement('canvas');c.width=Math.round(v.videoWidth*f);c.height=Math.round(v.videoHeight*f);
-    const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(v,0,0,c.width,c.height);const r=findBoard(x.getImageData(0,0,c.width,c.height).data,c.width,c.height);
+  try{const f=Math.min(1,1800/Math.max(vw(),vh())),c=document.createElement('canvas');c.width=Math.round(vw()*f);c.height=Math.round(vh()*f);
+    const x=c.getContext('2d',{willReadFrequently:true});cam(x,0,0,c.width,c.height);const r=findBoard(x.getImageData(0,0,c.width,c.height).data,c.width,c.height);
     if(!r){B=null;draw();say('Scheibe nicht gefunden. Ganze Scheibe ins Bild, mehr Licht, dann noch einmal.');return}
     B=setup(r.h,c.width,c.height);cal={w:c.width,h:c.height,vw:v.videoWidth,vh:v.videoHeight,hh:r.h};empty=last=mkRef(grab());img0=imgL=shot();cur=[];pull=false;prev=null;calm=0;dirty=false;
     $('neu').textContent='Scheibe neu merken';$('neu').classList.remove('gold');$('w').hidden=$('next').hidden=false;draw();slots();
-    const q=v.videoWidth/(cal.w*B.k);say(B.len<95?'Scheibe gefunden. Stell das iPad noch etwas schräger, sonst verdecken die Pfeile ihre Spitzen.':q<.6?'Scheibe gefunden, aber klein im Bild. Näher ran wird es genauer.':'Scheibe gefunden. Liegen die Linien richtig? Dann wirf.')}
+    const q=vw()/(cal.w*B.k);say(B.len<95?'Scheibe gefunden. Stell das iPad noch etwas schräger, sonst verdecken die Pfeile ihre Spitzen.':q<.6?'Scheibe gefunden, aber klein im Bild. Näher ran oder mit mehr Zoom wird es genauer.':'Scheibe gefunden. Liegen die Linien richtig? Dann wirf.')}
   finally{busy=false}}
 function draw(){const o=$('o'),W=v.videoWidth||16,H=v.videoHeight||9;o.width=W;o.height=H;o.style.objectFit='contain';if(!B)return;const x=o.getContext('2d'),f=W/cal.w,L=(P,c,w)=>{x.beginPath();P.forEach((p,i)=>x[i?'lineTo':'moveTo'](p[0]*f,p[1]*f));x.strokeStyle=c;x.lineWidth=w*W/1300;x.stroke()};
   for(const r of[.0635,.159,.99,1.07,1.62,1.7]){const P=[];for(let q=0;q<=360;q+=4)P.push(pr(cal.hh,r*Math.sin(q*RAD),r*Math.cos(q*RAD)));L(P,'#ffe14acc',1.5)}
@@ -165,7 +174,7 @@ function look(){ // ein ruhiges Bild auswerten
   say(t+(cur.length===3?'. Stimmt alles? Dann Pfeile ziehen.':'. Falsch? Unten antippen.'))}
 function tick(){
   if(!B||busy||!stream)return;if(v.videoWidth!==cal.vw||v.videoHeight!==cal.vh){B=null;draw();$('neu').classList.add('gold');say('Das Bild hat sich gedreht. Bitte die Scheibe neu merken.');return}
-  const f=96/S;lx.drawImage(v,B.ox*f,B.oy*f,cal.w*B.k*f,cal.h*B.k*f);const q=lx.getImageData(0,0,96,96).data;let n=0;
+  const f=96/S;cam(lx,B.ox*f,B.oy*f,cal.w*B.k*f,cal.h*B.k*f);const q=lx.getImageData(0,0,96,96).data;let n=0;
   if(prev)for(let i=0;i<q.length;i+=4)if(Math.abs(q[i]-prev[i])+Math.abs(q[i+1]-prev[i+1])+Math.abs(q[i+2]-prev[i+2])>48)n++;prev=q;
   if(n>2){calm=0;dirty=true;return}
   if(dirty&&++calm>=4&&!$('k').open){dirty=false;busy=true;try{look()}finally{busy=false;prev=null;calm=0}}}
@@ -177,7 +186,7 @@ function fix(f){const d=cur[edit];if(d){if(!d.von&&d.f===f)delete d.ist;else{if(
 $('k').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.a!==undefined){art=t.dataset.a;kind();return}
   if(t.dataset.weg){cur.splice(edit,1);draw();slots();say('Entfernt.')}else if(t.dataset.f)fix(/^\d/.test(t.dataset.f)?art+t.dataset.f:t.dataset.f);$('k').close()});
 $('w').addEventListener('click',e=>{const t=e.target.closest('button');if(t)ask(+t.dataset.i)});
-$('los').addEventListener('click',start);$('neu').addEventListener('click',()=>{if(cur.length)close();learn()});
+$('los').addEventListener('click',start);$('zoom').addEventListener('input',zoom);$('neu').addEventListener('click',()=>{if(cur.length)close();learn()});
 $('next').addEventListener('click',()=>{close();pull=true;dirty=true;say('Zieh die Pfeile raus. Sobald die Scheibe leer ist, geht es weiter.')});
 $('ton').addEventListener('click',e=>e.target.setAttribute('aria-pressed',e.target.getAttribute('aria-pressed')!=='true'));
 $('teil').addEventListener('click',async()=>{const n=N.ok+N.fix+N.miss+cur.length,k=N.ok+cur.filter(d=>!d.ist).length,text=`Kamera-Test: ${k} von ${n} richtig\n`+LOG.map((l,i)=>`${i+1}. ${l}`).join('\n')+(cur.length?'\nläuft noch: '+cur.map(d=>name(d.f)+(d.ist?', war '+name(d.ist):'')).join(' | '):'')+(PICS.length?'\nBilder: '+PICS.map((p,i)=>`${i+1} ${p.t}`).join('; '):'');
