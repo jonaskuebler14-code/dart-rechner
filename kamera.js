@@ -2,6 +2,8 @@
 // Kamera-Test: findet die Scheibe, vergleicht nach jedem Wurf mit dem Bild davor und liest den neuen Pfeil aus.
 const NUM=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5],S=1300,PM=2.5,RAD=Math.PI/180;
 const $=id=>document.getElementById(id);
+// Ringkanten der Scheibe in mm, an echten Bildern gemessen (Winmau Blade 6: Doppel und Triple etwa 10 mm breit)
+const BULL=16.9,T0=97.7,T1=107.9,D0=160.9,D1=171.1;
 /* ---------- Bildhelfer ---------- */
 function blur(a,w,h,sg){
   const r=Math.ceil(sg*3),k=[];let s=0;for(let i=-r;i<=r;i++){const v=Math.exp(-i*i/2/sg/sg);k.push(v);s+=v}
@@ -52,21 +54,30 @@ function findBoard(px,W,H){
     const score=h=>{let v=0,k=0;for(const r of[1.03,1.66])for(let q=0;q<360;q+=1.5){const g=Math.round(q/18)%20%2===1,[x,y]=pr(h,r*Math.sin(q*RAD),-r*Math.cos(q*RAD)),z=bil(Gs,W,H,x,y)-bil(Rs,W,H,x,y);v+=g?z:-z;k++}return v/k};
     let h,top=-9;for(let q=-17.5;q<18;q+=.5){const x=h0(q*RAD),v=score(x);if(v>top){top=v;h=x}}
     if(top<.25)continue;
-    const CC=new Float32Array(n);for(let i=0;i<n;i++)CC[i]=Math.min(1,Gs[i]+Rs[i]);
-    let O,err;for(const w of[.09,.06,.04,.03,.03]){O=[];
-      const probe=(I,sg,lim,at,to)=>{let bv=lim,bi=-1,prev=[],P=[];for(let i=0;i<61;i++){const p=at(-w+2*w*i/60);P.push(p);prev.push(bil(I,W,H,p[0],p[1]))}
-        for(let i=3;i<58;i++){const g=sg*(prev[i+1]-prev[i-1])/2;if(g>bv){bv=g;bi=i}}if(bi>0)O.push([...to,...P[bi]])};
-      for(const[r,sg]of[[.99,1],[1.07,-1],[1.62,1],[1.7,-1]])for(let q=.7;q<360;q+=3){const s=Math.sin(q*RAD),c=-Math.cos(q*RAD);probe(CC,sg,.03,d=>pr(h,(r+d)*s,(r+d)*c),[r*s,r*c])}
-      for(let i=0;i<20;i++){const q=(18*i+9)*RAD,sg=i%2?-1:1;for(let r=.3;r<1.6;r+=.06)if(r<.95||r>1.12)probe(gr,sg,1.5,d=>pr(h,r*Math.sin(q+d/r),-r*Math.cos(q+d/r)),[r*Math.sin(q),-r*Math.cos(q)])}
-      if(O.length<150)break;
-      for(let it=0;it<12;it++){const A=Array.from({length:8},()=>Array(8).fill(0)),B=Array(8).fill(0);
-        for(const[X,Y,u,v]of O){const w=h[6]*X+h[7]*Y+1,[x,y]=pr(h,X,Y),ex=u-x,ey=v-y,wt=1/Math.sqrt(1+(ex*ex+ey*ey)/2.25);
-          for(const[J,e]of[[[X/w,Y/w,1/w,0,0,0,-x*X/w,-x*Y/w],ex],[[0,0,0,X/w,Y/w,1/w,-y*X/w,-y*Y/w],ey]])for(let i=0;i<8;i++){B[i]+=wt*J[i]*e;for(let j=0;j<8;j++)A[i][j]+=wt*J[i]*J[j]}}
-        for(let i=0;i<8;i++)A[i][i]*=1+1e-6;const d=solve(A,B);if(!d)break;h=h.map((v,i)=>v+d[i])}}
-    if(O.length<150)continue;
+    let CC=new Float32Array(n);for(let i=0;i<n;i++)CC[i]=Math.abs(px[4*i]-px[4*i+1])/100;CC=blur(CC,W,H,1.2);
+    const fit=refine(h,CC,gr,W,H,[.09,.06,.04,.03,.03,.03,.03,.03,.03]);if(!fit)continue;h=fit.h;const O=fit.O;let err;
     const I=inv(h);err=O.map(o=>{const p=pr(I,o[2],o[3]);return 100*Math.hypot(p[0]-o[0],p[1]-o[1])}).sort((a,b)=>a-b);
     const r={h,err:err[err.length>>1],n:O.length,score:score(h)};if(!best||r.score>best.score)best=r}
   return best&&best.score>.5&&best.err<2.5?best:null}
+// Lage der Scheibe an Ringkanten und Draehten genau einpassen
+function refine(h,CC,gr,W,H,ws){
+  let O;for(const w of ws){O=[];
+    const probe=(I,sg,lim,at,to)=>{let bv=lim,bi=-1,prev=[],P=[];for(let i=0;i<61;i++){const p=at(-w+2*w*i/60);P.push(p);prev.push(bil(I,W,H,p[0],p[1]))}
+      for(let i=3;i<58;i++){const g=sg*(prev[i+1]-prev[i-1])/2;if(g>bv){bv=g;bi=i}}if(bi>0)O.push([...to,...P[bi]])};
+    for(const[r,sg]of[[T0/100,1],[T1/100,-1],[D0/100,1],[D1/100,-1]])for(let i=0;i<120;i++){const q=18*(i/6|0)-6+12*(i%6)/5,s=Math.sin(q*RAD),c=-Math.cos(q*RAD);probe(CC,sg,.03,d=>pr(h,(r+d)*s,(r+d)*c),[r*s,r*c])}
+    for(let i=0;i<20;i++){const q=(18*i+9)*RAD,sg=i%2?-1:1;for(let r=.3;r<1.58;r+=.06)if(r<.94||r>1.12)probe(gr,sg,1.5,d=>pr(h,r*Math.sin(q+d/r),-r*Math.cos(q+d/r)),[r*Math.sin(q),-r*Math.cos(q)])}
+    if(O.length<150)return null;
+    for(let it=0;it<12;it++){const A=Array.from({length:8},()=>Array(8).fill(0)),B=Array(8).fill(0);
+      for(const[X,Y,u,v]of O){const w=h[6]*X+h[7]*Y+1,[x,y]=pr(h,X,Y),ex=u-x,ey=v-y,wt=1/Math.sqrt(1+(ex*ex+ey*ey)/2.25);
+        for(const[J,e]of[[[X/w,Y/w,1/w,0,0,0,-x*X/w,-x*Y/w],ex],[[0,0,0,X/w,Y/w,1/w,-y*X/w,-y*Y/w],ey]])for(let i=0;i<8;i++){B[i]+=wt*J[i]*e;for(let j=0;j<8;j++)A[i][j]+=wt*J[i]*J[j]}}
+      for(let i=0;i<8;i++)A[i][i]*=1+1e-6;const d=solve(A,B);if(!d)return null;h=h.map((v,i)=>v+d[i])}}
+  return{h,O}}
+// Lage im aktuellen Arbeitsbild nachfuehren: das iPad sinkt auf dem Stativ langsam ab
+function follow(B,p){
+  const CC=new Float32Array(S*S);for(let i=0;i<CC.length;i++)CC[i]=Math.abs(p[0][i]-p[1][i])/100;
+  const q=refine(B.h,CC,p[1],S,S,[.05,.03,.03,.03,.03,.03,.03]);if(!q)return null;
+  const I=inv(q.h),e=q.O.map(o=>{const p=pr(I,o[2],o[3]);return 100*Math.hypot(p[0]-o[0],p[1]-o[1])}).sort((a,b)=>a-b);
+  const c=pr(q.h,0,0),c0=pr(B.h,0,0);return e[e.length>>1]<1.2&&Math.hypot(c[0]-c0[0],c[1]-c0[1])<20?{h:q.h,I}:null}
 /* ---------- Arbeitsbild: Ausschnitt um die Scheibe, 2,5 Bildpunkte je mm ---------- */
 function setup(h,W,H){
   const c=pr(h,0,0);let s=0;for(let q=0;q<360;q+=30){const p=pr(h,1.7*Math.sin(q*RAD),1.7*Math.cos(q*RAD));s=Math.max(s,Math.hypot(p[0]-c[0],p[1]-c[1]))}
@@ -82,31 +93,34 @@ function setup(h,W,H){
   const p0=out(0,0,0),p1=out(0,0,150);
   return{h:g,I:inv(g),k,ox,oy,out,f:f/Math.max(W,H),len:Math.hypot(p1[0]-p0[0],p1[1]-p0[1]),dir:Math.atan2(p1[0]-p0[0],-(p1[1]-p0[1]))/RAD}}
 function field(B,x,y){const p=pr(B.I,x,y),r=100*Math.hypot(...p),a=(Math.atan2(p[0],-p[1])/RAD+369)%360,n=NUM[(a/18)|0];
-  const wire=Math.min(...[6.35,15.9,99,107,162,170].map(v=>Math.abs(v-r)),r>15.9&&r<170?r*Math.sin(Math.min(a%18,18-a%18)*RAD):99);
-  return{f:r<6.35?'Eye':r<15.9?'Bull':r>170?'daneben':(r>99&&r<107?'T':r>162?'D':'')+n,r,wire}}
+  const wire=Math.min(...[6.35,BULL,T0,T1,D0,D1].map(v=>Math.abs(v-r)),r>BULL&&r<D1?r*Math.sin(Math.min(a%18,18-a%18)*RAD):99);
+  return{f:r<6.35?'Eye':r<BULL?'Bull':r>D1?'daneben':(r>T0&&r<T1?'T':r>D0?'D':'')+n,r,wire}}
 const planes=px=>{const c=[0,1,2].map(()=>new Float32Array(S*S));for(let i=0;i<S*S;i++){c[0][i]=px[4*i];c[1][i]=px[4*i+1];c[2][i]=px[4*i+2]}return c.map(a=>blur(a,S,S,1.2))};
 const mkRef=p=>({p,lo:p.map(a=>ext(a,S,S,2,false)),hi:p.map(a=>ext(a,S,S,2,true))});
 function change(ref,p){ // Unterschied zum Bild davor, Licht und kleines Wackeln ausgeglichen
   const g=[0,1,2].map(c=>{const q=[];for(let i=0;i<S*S;i+=97)if(ref.p[c][i]>90&&p[c][i]>20)q.push(p[c][i]/ref.p[c][i]);q.sort((a,b)=>a-b);return q.length>50?q[q.length>>1]:1});
-  let bs=1e18,dx=0,dy=0;for(let y=-6;y<=6;y++)for(let x=-6;x<=6;x++){let s=0;for(let j=160;j<S-160;j+=9)for(let i=160;i<S-160;i+=9)s+=Math.min(30,Math.abs(p[1][(j+y)*S+i+x]/g[1]-ref.p[1][j*S+i]));s*=1+.002*(x*x+y*y);if(s<bs){bs=s;dx=x;dy=y}}
-  const d=new Float32Array(S*S);for(let j=8;j<S-8;j++)for(let i=8;i<S-8;i++){const k=j*S+i,q=k+dy*S+dx;let m=0;for(let c=0;c<3;c++){const v=p[c][q]/g[c],u=Math.max(v-ref.hi[c][k],ref.lo[c][k]-v);if(u>m)m=u}d[k]=m}
-  return{d,dx,dy,g}}
+  let bs=1e18,dx=0,dy=0;const test=(x,y)=>{let s=0;for(let j=160;j<S-160;j+=9)for(let i=160;i<S-160;i+=9)s+=Math.min(30,Math.abs(p[1][(j+y)*S+i+x]/g[1]-ref.p[1][j*S+i]));s*=1+.0005*(x*x+y*y);if(s<bs){bs=s;dx=x;dy=y}};
+  for(let y=-14;y<=14;y+=2)for(let x=-14;x<=14;x+=2)test(x,y);const X=dx,Y=dy;for(let y=-1;y<=1;y++)for(let x=-1;x<=1;x++)test(X+x,Y+y);
+  const d=new Float32Array(S*S),w=new Float32Array(S*S);for(let j=16;j<S-16;j++)for(let i=16;i<S-16;i++){const k=j*S+i,q=k+dy*S+dx;let m=0;for(let c=0;c<3;c++){const v=p[c][q]/g[c],u=Math.max(v-ref.hi[c][k],ref.lo[c][k]-v);if(u>m)m=u}d[k]=m;w[k]=Math.max(0,m-.17*Math.max(0,ref.p[1][k]-40))}
+  return{d,w,dx,dy,g}}
 const share=(B,d)=>{let n=0,k=0;for(let j=0;j<S;j+=5)for(let i=0;i<S;i+=5){const p=pr(B.I,i,j);if(p[0]*p[0]+p[1]*p[1]<2.89){k++;if(d[j*S+i]>22)n++}}return n/k};
 /* ---------- Pfeil finden ---------- */
-function findDarts(B,d,max){
-  let e=new Float32Array(S*S);for(let i=0;i<e.length;i++)e[i]=Math.min(1,Math.max(0,(d[i]-8)/20));e=blur(e,S,S,1.5);
+function findDarts(B,d,max,w=d){ // w: Unterschied ohne weiche Schatten, zum Suchen; d: voller Unterschied, fuer die Spitze
+  let e=new Float32Array(S*S);for(let i=0;i<e.length;i++)e[i]=Math.min(1,Math.max(0,(w[i]-8)/20));e=blur(e,S,S,1.5);
   const at=(x,y)=>{x=Math.round(x);y=Math.round(y);return x<0||y<0||x>=S||y>=S?0:e[y*S+x]},F=Math.min(1.3,Math.max(.45,B.len/250)),out=[];
   const dirAt=(x,y)=>{const p=pr(B.I,x,y),a=B.out(p[0],p[1],0),b=B.out(p[0],p[1],150);return Math.atan2(b[0]-a[0],a[1]-b[1])};
   const area=()=>{let n=0;for(let i=0;i<e.length;i+=7)if(e[i]>.5)n++;return n};let one=0;
   while(out.length<max){const a0=area();if(out.length&&a0<.45*one)break;let bs=-9,X=0,Y=0,T=0;
     for(let y=12;y<S-12;y+=3)for(let x=12;x<S-12;x+=3){if(at(x,y)+at(x-5,y-5)+at(x+5,y-5)+at(x-5,y+5)+at(x+5,y+5)<.5)continue;
       const t0=dirAt(x,y);let fan=0;for(const a of[-50,-25,0,25,50])for(const l of[12,20,28]){const t=t0+a*RAD;fan+=at(x-Math.sin(t)*l,y+Math.cos(t)*l)/15}fan=1.3*Math.min(.6,fan);
+      // steckt weiter vorn noch ein Stueck Pfeil, ist das hier nicht die Spitze
+      let vorn=0;for(const a of[-25,-12,0,12,25])for(const l of[40,55,70]){const t=t0+a*RAD;vorn+=at(x-Math.sin(t)*l,y+Math.cos(t)*l)}fan+=.3*Math.min(1,vorn/3);
       for(let a=-33;a<=33;a+=3){const t=t0+a*RAD,u=Math.sin(t),v=-Math.cos(t);let s=0;for(let l=4;l<150;l+=6)s+=at(x+u*l*F,y+v*l*F)/25;for(let l=2;l<20;l+=4)s+=.07*at(x+u*l,y+v*l);s-=fan+.0015*Math.abs(a);if(s>bs){bs=s;X=x;Y=y;T=t}}}
     if(bs<.6)break;
     let b=-1,t2=T,q0=0;for(let a=-8;a<=8;a++)for(let q=-10;q<=10;q++){const t=T+a*RAD,u=Math.sin(t),v=-Math.cos(t);let s=0,n=0;for(let l=5;l<125;l+=2){const x=X-v*q+u*l*F,y=Y+u*q+v*l*F;s+=at(x,y)+.25*(at(x-v*5,y+u*5)+at(x+v*5,y-u*5));n++}s/=n;if(s>b){b=s;t2=t;q0=q}}
-    const u=Math.sin(t2),v=-Math.cos(t2),cx=X-v*q0,cy=Y+u*q0,D=(l,z)=>bil(d,S,S,cx+u*l-v*z,cy+v*l+u*z);let tip=40,gap=0;
-    for(let l=40;l>-60;l--){const core=Math.max(D(l,-3),D(l,-1.5),D(l,0),D(l,1.5),D(l,3)),sd=[D(l,-16),D(l,-12),D(l,12),D(l,16)].sort((a,b)=>a-b);if(core-(sd[1]+sd[2])/2>7){tip=l;gap=0}else if(++gap>7)break}
-    tip-=3; // Weichzeichnen und Nachbarvergleich schneiden etwa 3 Bildpunkte der Spitze ab
+    const u=Math.sin(t2),v=-Math.cos(t2),cx=X-v*q0,cy=Y+u*q0,D=(l,z)=>bil(d,S,S,cx+u*l-v*z,cy+v*l+u*z);let tip=40,gap=0,run=0;
+    for(let l=40;l>-60;l--){const core=Math.max(D(l,-3),D(l,-1.5),D(l,0),D(l,1.5),D(l,3)),sd=[D(l,-16),D(l,-12),D(l,12),D(l,16)].sort((a,b)=>a-b);if(core-(sd[1]+sd[2])/2>7){run++;if(gap<=7||run>=4){tip=l;gap=0}}else{run=0;if(++gap>16)break}}
+    tip-=2.5; // Weichzeichnen und Nachbarvergleich schneiden etwa 2,5 Bildpunkte der Spitze ab
     const x=cx+u*tip,y=cy+v*tip;out.push({x,y,ux:u,uy:v,s:bs,...field(B,x,y)});
     const l1=B.len*1.25;for(let j=0;j<S;j++)for(let i=0;i<S;i++){const l=(i-x)*u+(j-y)*v,q=Math.abs((i-x)*v-(j-y)*u);if(l>-14&&l<l1&&q<(l<.5*B.len?13:48))e[j*S+i]=0}
     if(out.length===1)one=a0-area()}
@@ -148,33 +162,34 @@ async function learn(){
   try{const f=Math.min(1,1800/Math.max(vw(),vh())),c=document.createElement('canvas');c.width=Math.round(vw()*f);c.height=Math.round(vh()*f);
     const x=c.getContext('2d',{willReadFrequently:true});cam(x,0,0,c.width,c.height);const r=findBoard(x.getImageData(0,0,c.width,c.height).data,c.width,c.height);
     if(!r){B=null;draw();say('Scheibe nicht gefunden. Ganze Scheibe ins Bild, mehr Licht, dann noch einmal.');return}
-    B=setup(r.h,c.width,c.height);cal={w:c.width,h:c.height,vw:v.videoWidth,vh:v.videoHeight,hh:r.h};empty=last=mkRef(await grab());img0=imgL=shot();thr=Math.min(.004,Math.max(.0012,.0005+2.5*share(B,change(empty,await grab()).d)));seen=performance.now();hist=[];cur=[];pull=false;prev=null;calm=0;dirty=false;
+    B=setup(r.h,c.width,c.height);cal={w:c.width,h:c.height,vw:v.videoWidth,vh:v.videoHeight};{const p=await grab();adjust(p);empty=last=mkRef(p)}img0=imgL=shot();thr=Math.min(.004,Math.max(.0012,.0005+2.5*share(B,change(empty,await grab()).d)));seen=performance.now();hist=[];cur=[];pull=false;prev=null;calm=0;dirty=false;
     $('neu').textContent='Scheibe neu merken';$('neu').classList.remove('gold');$('w').hidden=$('next').hidden=$('jetzt').hidden=$('teil').hidden=false;draw();slots();
     const q=vw()/(cal.w*B.k);say(B.len<95?'Scheibe gefunden. Stell das iPad noch etwas schräger, sonst verdecken die Pfeile ihre Spitzen.':q<.6?'Scheibe gefunden, aber klein im Bild. Näher ran oder mit mehr Zoom wird es genauer.':'Scheibe gefunden. Liegen die Linien richtig? Dann wirf.')}
   catch(e){B=null;say('Fehler beim Merken: '+e.message)}finally{busy=false}}
-function draw(){const o=$('o'),W=v.videoWidth||16,H=v.videoHeight||9;o.width=W;o.height=H;o.style.objectFit='contain';if(!B)return;const x=o.getContext('2d'),f=W/cal.w,L=(P,c,w)=>{x.beginPath();P.forEach((p,i)=>x[i?'lineTo':'moveTo'](p[0]*f,p[1]*f));x.strokeStyle=c;x.lineWidth=w*W/1300;x.stroke()};
-  for(const r of[.0635,.159,.99,1.07,1.62,1.7]){const P=[];for(let q=0;q<=360;q+=4)P.push(pr(cal.hh,r*Math.sin(q*RAD),r*Math.cos(q*RAD)));L(P,'#ffe14acc',1.5)}
-  for(let i=0;i<20;i++){const q=(18*i+9)*RAD;L([.159,1.7].map(r=>pr(cal.hh,r*Math.sin(q),r*Math.cos(q))),'#ffe14a88',1)}
-  cur.forEach((d,i)=>{if(d.x===undefined)return;const P=[[d.x,d.y],[d.x+d.ux*B.len*.6,d.y+d.uy*B.len*.6]].map(p=>[(p[0]-B.ox)/B.k,(p[1]-B.oy)/B.k]);L(P,'#ff4fd8',3);x.beginPath();x.arc(P[0][0]*f,P[0][1]*f,W/110,0,7);x.strokeStyle='#ff4fd8';x.lineWidth=W/450;x.stroke();x.fillStyle='#fff';x.strokeStyle='#000';x.lineWidth=W/200;x.font=`700 ${W/34}px system-ui`;const t=[i+1+': '+name(d.ist||d.f),P[0][0]*f+W/70,P[0][1]*f+W/60];x.strokeText(...t);x.fillText(...t)})}
+function draw(){const o=$('o'),W=v.videoWidth||16,H=v.videoHeight||9;o.width=W;o.height=H;o.style.objectFit='contain';if(!B)return;const x=o.getContext('2d'),f=W/cal.w,L=(P,c,w)=>{x.beginPath();P.forEach((p,i)=>x[i?'lineTo':'moveTo'](p[0]*f,p[1]*f));x.strokeStyle=c;x.lineWidth=w*W/1300;x.stroke()},roh=p=>[(p[0]-B.ox)/B.k,(p[1]-B.oy)/B.k];
+  for(const r of[6.35,BULL,T0,T1,D0,D1].map(v=>v/100)){const P=[];for(let q=0;q<=360;q+=4)P.push(roh(pr(B.h,r*Math.sin(q*RAD),r*Math.cos(q*RAD))));L(P,'#ffe14acc',1.5)}
+  for(let i=0;i<20;i++){const q=(18*i+9)*RAD;L([BULL/100,D1/100].map(r=>roh(pr(B.h,r*Math.sin(q),r*Math.cos(q)))),'#ffe14a88',1)}
+  cur.forEach((d,i)=>{if(d.x===undefined)return;const P=[[d.x,d.y],[d.x+d.ux*B.len*.6,d.y+d.uy*B.len*.6]].map(roh);L(P,'#ff4fd8',3);x.beginPath();x.arc(P[0][0]*f,P[0][1]*f,W/110,0,7);x.strokeStyle='#ff4fd8';x.lineWidth=W/450;x.stroke();x.fillStyle='#fff';x.strokeStyle='#000';x.lineWidth=W/200;x.font=`700 ${W/34}px system-ui`;const t=[i+1+': '+name(d.ist||d.f),P[0][0]*f+W/70,P[0][1]*f+W/60];x.strokeText(...t);x.fillText(...t)})}
 function slots(){$('w').innerHTML=[0,1,2].map(i=>{const d=cur[i];return `<button data-i="${i}" class="${d&&i===cur.length-1?'neu':''}"><small>Pfeil ${i+1}</small><b>${d?name(d.ist||d.f):'–'}</b><small>${!d?'antippen zum Eintragen':d.ist?'berichtigt':d.wire<2?'knapp am Draht, stimmt das?':'antippen zum Korrigieren'}</small></button>`}).join('');
   const n=N.ok+N.fix+N.miss+cur.length,k=N.ok+cur.filter(d=>!d.ist).length;$('z').textContent=n?`Ohne Korrektur: ${k} von ${n} Würfen`:'';}
 function close(){if(cur.length){for(const d of cur)N[d.von?'miss':d.ist?'fix':'ok']++;LOG.push(cur.map(d=>d.von?`nicht gesehen, war ${name(d.ist)}`:d.ist?`${name(d.f)}, war ${name(d.ist)}`:name(d.f)).join(' | '))}cur=[];pull=false;draw();slots()}
+const adjust=p=>{const q=follow(B,p);if(q){B.h=q.h;B.I=q.I}return !!q};
 async function look(hand){ // Bild auswerten; hand = Taste „Jetzt auslesen“
   const p=await grab(),cE=change(empty,p),cL=change(last,p),sE=share(B,cE.d),sL=share(B,cL.d);
-  dia={sE,sL,dx:cE.dx,dy:cE.dy};
+  dia={sE,sL,dx:cE.dx,dy:cE.dy,mitte:pr(B.h,0,0).map(Math.round)};
   const warn=t=>{warned=true;say(t)};
-  if(Math.max(Math.abs(cE.dx),Math.abs(cE.dy))>5){warn('Das iPad hat sich bewegt. Pfeile raus und „Scheibe neu merken“.');return}
+  if(Math.max(Math.abs(cE.dx),Math.abs(cE.dy))>13){warn('Das iPad hat sich bewegt. Pfeile raus und „Scheibe neu merken“.');return}
   if(sE>.3){warn('Da steht etwas vor der Scheibe.');return}
   const was0=warned;warned=false;
   const free=sE<thr,take=()=>{last=mkRef(p);imgL=shot()};
-  if(free&&(cur.length||pull)){const t=cur.length?'Aufnahme fertig, '+cur.reduce((a,d)=>a+pts(d.ist||d.f),0)+' Punkte. ':'';close();empty=last=mkRef(p);img0=imgL=shot();say(t+'Die Scheibe ist frei, du kannst werfen.');return}
+  if(free&&(cur.length||pull)){const t=cur.length?'Aufnahme fertig, '+cur.reduce((a,d)=>a+pts(d.ist||d.f),0)+' Punkte. ':'';adjust(p);close();empty=last=mkRef(p);img0=imgL=shot();say(t+'Die Scheibe ist frei, du kannst werfen.');return}
   if(pull||sL<thr){if(hand&&!pull)say('Ich sehe keinen neuen Pfeil. Bei Bedarf unten ins Kästchen tippen.');else if(was0)say(pull?'Pfeile werden gezogen …':'Alles wieder frei, weiter geht es.');return}
   let n=0,b=0;for(let i=0;i<S*S;i+=5)if(cL.d[i]>22){n++;if(cE.d[i]<12)b++}
   if(cur.length&&b>.6*n){pull=true;say('Pfeile werden gezogen …');return}
   if(cur.length>=3){say('Drei Pfeile stecken. Zieh sie raus, dann geht es weiter.');return}
-  const F=findDarts(B,cL.d,3-cur.length),was=imgL;
+  const F=findDarts(B,cL.d,3-cur.length,cL.w),was=imgL;
   if(!F.length){if(sL<.05)take();say('Etwas hat sich geändert, aber ich erkenne keinen Pfeil. Bei Bedarf unten eintragen.');return}
-  take();for(const d of F){d.vor=was;d.nach=imgL;cur.push(d)}draw();slots();const t=F.map(d=>name(d.f)).join(', ');speak(t);
+  take();dia.lage=adjust(p);for(const d of F){d.x+=cL.dx;d.y+=cL.dy;Object.assign(d,field(B,d.x,d.y));d.vor=was;d.nach=imgL;cur.push(d)}draw();slots();const t=F.map(d=>name(d.f)).join(', ');speak(t);
   say(t+(cur.length===3?'. Stimmt alles? Dann Pfeile ziehen.':'. Falsch? Unten antippen.'))}
 function tick(){
   if(!B||busy||!stream||$('k').open)return;if(v.videoWidth!==cal.vw||v.videoHeight!==cal.vh){B=null;draw();$('neu').classList.add('gold');say('Das Bild hat sich gedreht. Bitte die Scheibe neu merken.');return}
