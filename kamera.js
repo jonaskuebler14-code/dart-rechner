@@ -110,22 +110,26 @@ function findDarts(B,d,max){
     const x=cx+u*tip,y=cy+v*tip;out.push({x,y,ux:u,uy:v,s:bs,...field(B,x,y)});
     const l1=B.len*1.25;for(let j=0;j<S;j++)for(let i=0;i<S;i++){const l=(i-x)*u+(j-y)*v,q=Math.abs((i-x)*v-(j-y)*u);if(l>-14&&l<l1&&q<(l<.5*B.len?13:48))e[j*S+i]=0}
     if(out.length===1)one=a0-area()}
-  return out}
+  // zwei Funde auf einer Linie sind meist ein Pfeil mit unsichtbarem Mittelteil: der vordere zaehlt
+  return out.filter((a,i)=>!out.some((b,j)=>{if(i===j||a.s>1)return false;const x=a.x-b.x,y=a.y-b.y,l=x*b.ux+y*b.uy;return l>0&&l<B.len&&Math.abs(x*b.uy-y*b.ux)<30&&a.ux*b.ux+a.uy*b.uy>.85}))}
 
 /* ---------- Ablauf ---------- */
 const v=$('v'),low=document.createElement('canvas'),wc=document.createElement('canvas');low.width=low.height=96;wc.width=wc.height=S;
 const lx=low.getContext('2d',{willReadFrequently:true}),wx=wc.getContext('2d',{willReadFrequently:true});
-let B=null,cal=null,empty=null,last=null,cur=[],pull=false,prev=null,calm=0,dirty=false,busy=false,stream=null,img0='',imgL='',edit=-1,art='',warned=false,Z=1,nat=null;
+let B=null,cal=null,empty=null,last=null,cur=[],pull=false,prev=null,calm=0,dirty=false,busy=false,stream=null,img0='',imgL='',edit=-1,art='',warned=false,Z=1,thr=.0012,seen=0,hist=[],dia={};
 const N={ok:0,fix:0,miss:0},LOG=[],PICS=[];
 const say=t=>{$('st').textContent=t};
 const name=f=>f==='daneben'?'Daneben':f.replace(/^T(?=\d)/,'Triple ').replace(/^D(?=\d)/,'Doppel ');
 const pts=f=>f==='Eye'?50:f==='Bull'?25:f==='daneben'?0:/^T/.test(f)?3*f.slice(1):/^D/.test(f)?2*f.slice(1):+f;
 function speak(t){if($('ton').getAttribute('aria-pressed')!=='true'||!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';speechSynthesis.speak(u)}
-// Ausschnitt des Kamerabilds: nat = Zoom der Kamera selbst, Z = Rest als Ausschnitt
+// Zoom Z: Ausschnitt aus der Mitte des Kamerabilds (die Kamera selbst zoomt nicht ueberall zuverlaessig)
 const vw=()=>Math.round(v.videoWidth/Z),vh=()=>Math.round(v.videoHeight/Z);
 const cam=(x,X,Y,W,H)=>x.drawImage(v,(v.videoWidth-vw())/2,(v.videoHeight-vh())/2,vw(),vh(),X,Y,W,H);
 const shot=()=>wc.toDataURL('image/jpeg',.8);
-function grab(){wx.fillStyle='#000';wx.fillRect(0,0,S,S);cam(wx,B.ox,B.oy,cal.w*B.k,cal.h*B.k);return planes(wx.getImageData(0,0,S,S).data)}
+const nap=t=>new Promise(r=>setTimeout(r,t));
+async function grab(){ // vier Bilder mitteln: weniger Rauschen, leichtes Wackeln faellt weniger auf
+  const sum=new Float32Array(S*S*4);for(let i=0;i<4;i++){if(i)await nap(70);wx.fillStyle='#000';wx.fillRect(0,0,S,S);cam(wx,B.ox,B.oy,cal.w*B.k,cal.h*B.k);const q=wx.getImageData(0,0,S,S).data;for(let j=0;j<q.length;j++)sum[j]+=q[j]/4}
+  return planes(sum)}
 async function start(){
   if(!navigator.mediaDevices){say('Dieser Browser gibt die Kamera nicht frei.');return}
   try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:3840},height:{ideal:2160}}})}
@@ -133,38 +137,38 @@ async function start(){
   v.srcObject=stream;await v.play();stream.getVideoTracks()[0].addEventListener('ended',()=>{B=null;stream=null;$('los').hidden=false;say('Die Kamera wurde beendet. Bitte neu starten.')});
   try{await navigator.wakeLock.request('screen')}catch(e){}
   if(window.speechSynthesis)speechSynthesis.speak(new SpeechSynthesisUtterance(''));
-  let c={};try{c=stream.getVideoTracks()[0].getCapabilities()}catch(e){}nat=c.zoom&&c.zoom.max>1?c.zoom:null;$('zoom').value=1;await zoom();$('zr').hidden=false;
+  zoom(1);$('zr').hidden=false;
   $('los').hidden=true;$('neu').hidden=$('ton').hidden=false;say('Alle Pfeile raus, die ganze Scheibe ins Bild, dann „Leere Scheibe merken“.')}
-async function zoom(){ // Stufe einstellen; danach muss die Scheibe neu gemerkt werden
-  const w=+$('zoom').value,n=nat?Math.min(nat.max,Math.max(nat.min,w)):1;$('zt').textContent=w.toFixed(1).replace('.',',')+'-fach';
-  if(B){if(cur.length)close();B=null;draw();$('neu').classList.add('gold');say('Zoom geändert. Pfeile raus und „Scheibe neu merken“.')}
-  Z=Math.max(1,w/n);v.style.transform=Z>1?`scale(${Z})`:'';
-  if(nat)try{await stream.getVideoTracks()[0].applyConstraints({advanced:[{zoom:n}]})}catch(e){nat=null;return zoom()}}
+function zoom(w){ // Stufe einstellen; danach muss die Scheibe neu gemerkt werden
+  w=Math.round(Math.min(4,Math.max(1,w))*20)/20;$('zoom').value=w;$('zt').textContent=w.toFixed(1).replace('.',',')+'-fach';if(w===Z)return;
+  Z=w;v.style.transform=Z>1?`scale(${Z})`:'';
+  if(B){if(cur.length)close();B=null;draw();$('neu').classList.add('gold');say('Zoom geändert. Pfeile raus und „Scheibe neu merken“.')}}
 async function learn(){
   if(busy)return;busy=true;say('Ich suche die Scheibe …');await new Promise(r=>setTimeout(r,60));
   try{const f=Math.min(1,1800/Math.max(vw(),vh())),c=document.createElement('canvas');c.width=Math.round(vw()*f);c.height=Math.round(vh()*f);
     const x=c.getContext('2d',{willReadFrequently:true});cam(x,0,0,c.width,c.height);const r=findBoard(x.getImageData(0,0,c.width,c.height).data,c.width,c.height);
     if(!r){B=null;draw();say('Scheibe nicht gefunden. Ganze Scheibe ins Bild, mehr Licht, dann noch einmal.');return}
-    B=setup(r.h,c.width,c.height);cal={w:c.width,h:c.height,vw:v.videoWidth,vh:v.videoHeight,hh:r.h};empty=last=mkRef(grab());img0=imgL=shot();cur=[];pull=false;prev=null;calm=0;dirty=false;
-    $('neu').textContent='Scheibe neu merken';$('neu').classList.remove('gold');$('w').hidden=$('next').hidden=false;draw();slots();
+    B=setup(r.h,c.width,c.height);cal={w:c.width,h:c.height,vw:v.videoWidth,vh:v.videoHeight,hh:r.h};empty=last=mkRef(await grab());img0=imgL=shot();thr=Math.min(.004,Math.max(.0012,.0005+2.5*share(B,change(empty,await grab()).d)));seen=performance.now();hist=[];cur=[];pull=false;prev=null;calm=0;dirty=false;
+    $('neu').textContent='Scheibe neu merken';$('neu').classList.remove('gold');$('w').hidden=$('next').hidden=$('jetzt').hidden=$('teil').hidden=false;draw();slots();
     const q=vw()/(cal.w*B.k);say(B.len<95?'Scheibe gefunden. Stell das iPad noch etwas schräger, sonst verdecken die Pfeile ihre Spitzen.':q<.6?'Scheibe gefunden, aber klein im Bild. Näher ran oder mit mehr Zoom wird es genauer.':'Scheibe gefunden. Liegen die Linien richtig? Dann wirf.')}
-  finally{busy=false}}
+  catch(e){B=null;say('Fehler beim Merken: '+e.message)}finally{busy=false}}
 function draw(){const o=$('o'),W=v.videoWidth||16,H=v.videoHeight||9;o.width=W;o.height=H;o.style.objectFit='contain';if(!B)return;const x=o.getContext('2d'),f=W/cal.w,L=(P,c,w)=>{x.beginPath();P.forEach((p,i)=>x[i?'lineTo':'moveTo'](p[0]*f,p[1]*f));x.strokeStyle=c;x.lineWidth=w*W/1300;x.stroke()};
   for(const r of[.0635,.159,.99,1.07,1.62,1.7]){const P=[];for(let q=0;q<=360;q+=4)P.push(pr(cal.hh,r*Math.sin(q*RAD),r*Math.cos(q*RAD)));L(P,'#ffe14acc',1.5)}
   for(let i=0;i<20;i++){const q=(18*i+9)*RAD;L([.159,1.7].map(r=>pr(cal.hh,r*Math.sin(q),r*Math.cos(q))),'#ffe14a88',1)}
   cur.forEach((d,i)=>{if(d.x===undefined)return;const P=[[d.x,d.y],[d.x+d.ux*B.len*.6,d.y+d.uy*B.len*.6]].map(p=>[(p[0]-B.ox)/B.k,(p[1]-B.oy)/B.k]);L(P,'#ff4fd8',3);x.beginPath();x.arc(P[0][0]*f,P[0][1]*f,W/110,0,7);x.strokeStyle='#ff4fd8';x.lineWidth=W/450;x.stroke();x.fillStyle='#fff';x.strokeStyle='#000';x.lineWidth=W/200;x.font=`700 ${W/34}px system-ui`;const t=[i+1+': '+name(d.ist||d.f),P[0][0]*f+W/70,P[0][1]*f+W/60];x.strokeText(...t);x.fillText(...t)})}
 function slots(){$('w').innerHTML=[0,1,2].map(i=>{const d=cur[i];return `<button data-i="${i}" class="${d&&i===cur.length-1?'neu':''}"><small>Pfeil ${i+1}</small><b>${d?name(d.ist||d.f):'–'}</b><small>${!d?'antippen zum Eintragen':d.ist?'berichtigt':d.wire<2?'knapp am Draht, stimmt das?':'antippen zum Korrigieren'}</small></button>`}).join('');
-  const n=N.ok+N.fix+N.miss+cur.length,k=N.ok+cur.filter(d=>!d.ist).length;$('z').textContent=n?`Ohne Korrektur: ${k} von ${n} Würfen`:'';$('teil').hidden=!n}
+  const n=N.ok+N.fix+N.miss+cur.length,k=N.ok+cur.filter(d=>!d.ist).length;$('z').textContent=n?`Ohne Korrektur: ${k} von ${n} Würfen`:'';}
 function close(){if(cur.length){for(const d of cur)N[d.von?'miss':d.ist?'fix':'ok']++;LOG.push(cur.map(d=>d.von?`nicht gesehen, war ${name(d.ist)}`:d.ist?`${name(d.f)}, war ${name(d.ist)}`:name(d.f)).join(' | '))}cur=[];pull=false;draw();slots()}
-function look(){ // ein ruhiges Bild auswerten
-  const p=grab(),cE=change(empty,p),cL=change(last,p),sE=share(B,cE.d),sL=share(B,cL.d);
+async function look(hand){ // Bild auswerten; hand = Taste „Jetzt auslesen“
+  const p=await grab(),cE=change(empty,p),cL=change(last,p),sE=share(B,cE.d),sL=share(B,cL.d);
+  dia={sE,sL,dx:cE.dx,dy:cE.dy};
   const warn=t=>{warned=true;say(t)};
   if(Math.max(Math.abs(cE.dx),Math.abs(cE.dy))>5){warn('Das iPad hat sich bewegt. Pfeile raus und „Scheibe neu merken“.');return}
   if(sE>.3){warn('Da steht etwas vor der Scheibe.');return}
   const was0=warned;warned=false;
-  const free=sE<.0012,take=()=>{last=mkRef(p);imgL=shot()};
+  const free=sE<thr,take=()=>{last=mkRef(p);imgL=shot()};
   if(free&&(cur.length||pull)){const t=cur.length?'Aufnahme fertig, '+cur.reduce((a,d)=>a+pts(d.ist||d.f),0)+' Punkte. ':'';close();empty=last=mkRef(p);img0=imgL=shot();say(t+'Die Scheibe ist frei, du kannst werfen.');return}
-  if(pull||sL<.0012){if(was0)say(pull?'Pfeile werden gezogen …':'Alles wieder frei, weiter geht es.');return}
+  if(pull||sL<thr){if(hand&&!pull)say('Ich sehe keinen neuen Pfeil. Bei Bedarf unten ins Kästchen tippen.');else if(was0)say(pull?'Pfeile werden gezogen …':'Alles wieder frei, weiter geht es.');return}
   let n=0,b=0;for(let i=0;i<S*S;i+=5)if(cL.d[i]>22){n++;if(cE.d[i]<12)b++}
   if(cur.length&&b>.6*n){pull=true;say('Pfeile werden gezogen …');return}
   if(cur.length>=3){say('Drei Pfeile stecken. Zieh sie raus, dann geht es weiter.');return}
@@ -173,24 +177,34 @@ function look(){ // ein ruhiges Bild auswerten
   take();for(const d of F){d.vor=was;d.nach=imgL;cur.push(d)}draw();slots();const t=F.map(d=>name(d.f)).join(', ');speak(t);
   say(t+(cur.length===3?'. Stimmt alles? Dann Pfeile ziehen.':'. Falsch? Unten antippen.'))}
 function tick(){
-  if(!B||busy||!stream)return;if(v.videoWidth!==cal.vw||v.videoHeight!==cal.vh){B=null;draw();$('neu').classList.add('gold');say('Das Bild hat sich gedreht. Bitte die Scheibe neu merken.');return}
+  if(!B||busy||!stream||$('k').open)return;if(v.videoWidth!==cal.vw||v.videoHeight!==cal.vh){B=null;draw();$('neu').classList.add('gold');say('Das Bild hat sich gedreht. Bitte die Scheibe neu merken.');return}
   const f=96/S;cam(lx,B.ox*f,B.oy*f,cal.w*B.k*f,cal.h*B.k*f);const q=lx.getImageData(0,0,96,96).data;let n=0;
   if(prev)for(let i=0;i<q.length;i+=4)if(Math.abs(q[i]-prev[i])+Math.abs(q[i+1]-prev[i+1])+Math.abs(q[i+2]-prev[i+2])>48)n++;prev=q;
-  if(n>2){calm=0;dirty=true;return}
-  if(dirty&&++calm>=4&&!$('k').open){dirty=false;busy=true;try{look()}finally{busy=false;prev=null;calm=0}}}
+  hist.push(n);if(hist.length>40)hist.shift();const base=[...hist].sort((a,b)=>a-b)[hist.length>>2];
+  if(n>2){calm=0;dirty=true}else calm++;
+  // ruhiges Bild nach einer Bewegung, sonst spaetestens alle 1,5 Sekunden, solange niemand davor laeuft
+  if((dirty&&calm>=4)||(performance.now()-seen>1500&&n<=base*2+60))run()}
+async function run(hand){if(busy||!B||$('k').open)return;busy=true;dirty=false;try{await look(hand)}catch(e){say('Fehler beim Auslesen: '+e.message)}finally{busy=false;prev=null;calm=0;seen=performance.now()}}
 function ask(i){edit=Math.min(i,cur.length);art='';$('kt').textContent=`Pfeil ${edit+1}: Was war es wirklich?`;kind();$('k').showModal()}
 function kind(){$('art').innerHTML=[['','Einfach'],['D','Doppel'],['T','Triple']].map(a=>`<button data-a="${a[0]}" aria-pressed="${a[0]===art}">${a[1]}</button>`).join('')+(cur[edit]?'<button data-weg="1">War kein Pfeil</button>':'');$('zahl').innerHTML=Array.from({length:20},(_,i)=>`<button data-f="${i+1}">${art}${i+1}</button>`).join('')}
 function fix(f){const d=cur[edit];if(d){if(!d.von&&d.f===f)delete d.ist;else{if(!d.ist)PICS.push({t:`Gelesen ${d.f}, war ${f}`,a:d.vor,b:d.nach});d.ist=f}}
-  else{cur.push({f,ist:f,von:1,wire:99});last=mkRef(grab());const a=imgL;imgL=shot();PICS.push({t:`Nicht gesehen, war ${f}`,a,b:imgL})}
+  else{cur.push({f,ist:f,von:1,wire:99});const a=imgL;busy=true;grab().then(p=>{last=mkRef(p);imgL=shot();PICS.push({t:`Nicht gesehen, war ${f}`,a,b:imgL})}).finally(()=>{busy=false})}
   if(PICS.length>8)PICS.shift();draw();slots();say(`Pfeil ${edit+1} ist jetzt ${name(f)}.`)}
 $('k').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.a!==undefined){art=t.dataset.a;kind();return}
   if(t.dataset.weg){cur.splice(edit,1);draw();slots();say('Entfernt.')}else if(t.dataset.f)fix(/^\d/.test(t.dataset.f)?art+t.dataset.f:t.dataset.f);$('k').close()});
 $('w').addEventListener('click',e=>{const t=e.target.closest('button');if(t)ask(+t.dataset.i)});
-$('los').addEventListener('click',start);$('zoom').addEventListener('input',zoom);$('neu').addEventListener('click',()=>{if(cur.length)close();learn()});
+$('los').addEventListener('click',start);$('zoom').addEventListener('input',e=>zoom(+e.target.value));$('zm').addEventListener('click',()=>zoom(Z-.2));$('zp').addEventListener('click',()=>zoom(Z+.2));
+const fing=new Map();let z0=0,d0=1;const abst=()=>{const[a,b]=[...fing.values()];return Math.hypot(a[0]-b[0],a[1]-b[1])||1};
+$('bild').addEventListener('pointerdown',e=>{if(!stream)return;fing.set(e.pointerId,[e.clientX,e.clientY]);if(fing.size===2){z0=Z;d0=abst()}});
+addEventListener('pointermove',e=>{if(!fing.has(e.pointerId))return;fing.set(e.pointerId,[e.clientX,e.clientY]);if(fing.size===2)zoom(z0*abst()/d0)});
+for(const n of['pointerup','pointercancel'])addEventListener(n,e=>fing.delete(e.pointerId));
+$('neu').addEventListener('click',()=>{if(cur.length)close();learn()});
 $('next').addEventListener('click',()=>{close();pull=true;dirty=true;say('Zieh die Pfeile raus. Sobald die Scheibe leer ist, geht es weiter.')});
 $('ton').addEventListener('click',e=>e.target.setAttribute('aria-pressed',e.target.getAttribute('aria-pressed')!=='true'));
-$('teil').addEventListener('click',async()=>{const n=N.ok+N.fix+N.miss+cur.length,k=N.ok+cur.filter(d=>!d.ist).length,text=`Kamera-Test: ${k} von ${n} richtig\n`+LOG.map((l,i)=>`${i+1}. ${l}`).join('\n')+(cur.length?'\nläuft noch: '+cur.map(d=>name(d.f)+(d.ist?', war '+name(d.ist):'')).join(' | '):'')+(PICS.length?'\nBilder: '+PICS.map((p,i)=>`${i+1} ${p.t}`).join('; '):'');
+$('jetzt').addEventListener('click',()=>{say('Ich lese aus …');run(true)});
+$('teil').addEventListener('click',async()=>{const n=N.ok+N.fix+N.miss+cur.length,k=N.ok+cur.filter(d=>!d.ist).length,text=`Kamera-Test: ${k} von ${n} richtig\n`+LOG.map((l,i)=>`${i+1}. ${l}`).join('\n')+(cur.length?'\nläuft noch: '+cur.map(d=>name(d.f)+(d.ist?', war '+name(d.ist):'')).join(' | '):'')+(PICS.length?'\nBilder: '+PICS.map((p,i)=>`${i+1} ${p.t}`).join('; '):'')+`\nTechnik: Bild ${v.videoWidth}x${v.videoHeight}, Zoom ${Z}, Schwelle ${thr.toFixed(4)}, Unruhe ${[...hist].sort((a,b)=>a-b)[hist.length>>1]}, `+JSON.stringify(dia)+`, Anzeige „${$('st').textContent}“`;
   const toFile=(u,name)=>{const b=atob(u.split(',')[1]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new File([a],name,{type:'image/jpeg'})};
   const files=PICS.flatMap((p,i)=>[toFile(p.a,`fehler${i+1}-vorher.jpg`),toFile(p.b,`fehler${i+1}-nachher.jpg`)]);
+  if(B){wx.fillStyle='#000';wx.fillRect(0,0,S,S);cam(wx,B.ox,B.oy,cal.w*B.k,cal.h*B.k);files.push(toFile(img0,'scheibe-leer.jpg'),toFile(shot(),'scheibe-jetzt.jpg'))}
   try{if(navigator.canShare&&files.length&&navigator.canShare({files,text}))await navigator.share({files,text});else if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);say('Ergebnis kopiert.')}}catch(e){if(e.name!=='AbortError')say('Teilen hat nicht geklappt.')}});
 setInterval(tick,130);

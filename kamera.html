@@ -7,7 +7,7 @@
 body{margin:0;background:#4a1420;color:#f6ecd9;font:17px/1.4 system-ui,sans-serif;padding:max(12px,env(safe-area-inset-top)) 12px 24px}
 main{max-width:1100px;margin:auto;display:grid;gap:12px}
 h1{font-size:22px;margin:0}p{margin:0}.leise{opacity:.8;font-size:15px}
-#bild{position:relative;background:#1c0a0e;border-radius:12px;overflow:hidden;min-height:180px}
+#bild{position:relative;background:#1c0a0e;border-radius:12px;overflow:hidden;min-height:180px;touch-action:pan-y}
 #v{display:block;width:100%;max-height:62vh;object-fit:contain}
 #o{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #st{font-size:20px;font-weight:600;min-height:28px}
@@ -18,17 +18,17 @@ button[aria-pressed=true]{background:#f6ecd9;color:#2a0b12}
 #w{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 #w button{display:grid;gap:2px;justify-items:center;padding:10px 4px}
 #w b{font-size:clamp(24px,7vw,44px);line-height:1.1}#w small{opacity:.85;font-size:14px}#w .neu{border:2px solid #f2c14e}
-#zr{align-items:center;font-weight:600}#zoom{flex:1;min-width:140px;height:44px;accent-color:#f2c14e}#zt{min-width:4.5em;font-variant-numeric:tabular-nums}
+#zr{align-items:center;font-weight:600}#zr button{font-size:28px;line-height:1;width:64px}#zoom{flex:1;min-width:100px;height:44px;accent-color:#f2c14e}#zt{min-width:4.5em;font-variant-numeric:tabular-nums}
 dialog{border:0;border-radius:14px;background:#4a1420;color:inherit;padding:16px;width:min(560px,94vw)}dialog::backdrop{background:#000a}
 #zahl{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0}#zahl button{padding:8px 2px}
 @media(min-width:900px) and (orientation:landscape){main{grid-template-columns:3fr 2fr;align-items:start}#kopf{grid-column:1/-1}#bild{grid-row:2/8}main{grid-auto-rows:max-content}}
 </style></head><body><main>
 <div id="kopf"><h1>Kamera-Test</h1><p class="leise">Getrennt von der Dart-App. Die Bilder bleiben auf diesem Gerät, außer du teilst sie.</p></div>
 <div id="bild"><video id="v" playsinline muted autoplay></video><canvas id="o"></canvas></div>
-<label id="zr" class="reihe" hidden>Zoom <input id="zoom" type="range" min="1" max="4" step="0.1" value="1"><span id="zt">1,0-fach</span></label>
+<div id="zr" class="reihe" hidden><span id="zt">1,0-fach</span><button id="zm" aria-label="Kleiner zoomen">−</button><input id="zoom" aria-label="Zoom" type="range" min="1" max="4" step="0.05" value="1"><button id="zp" aria-label="Größer zoomen">+</button></div>
 <p id="st" role="status">Stell das iPad fest und schräg vor die Scheibe, dann starte die Kamera.</p>
 <div id="w" hidden></div>
-<div class="reihe"><button id="los" class="gold">Kamera starten</button><button id="neu" class="gold" hidden>Leere Scheibe merken</button><button id="next" hidden>Nächste Aufnahme</button><button id="ton" aria-pressed="true" hidden>Vorlesen</button><button id="teil" hidden>Ergebnis teilen</button></div>
+<div class="reihe"><button id="los" class="gold">Kamera starten</button><button id="neu" class="gold" hidden>Leere Scheibe merken</button><button id="jetzt" class="gold" hidden>Jetzt auslesen</button><button id="next" hidden>Nächste Aufnahme</button><button id="ton" aria-pressed="true" hidden>Vorlesen</button><button id="teil" hidden>Ergebnis teilen</button></div>
 <p id="z" class="leise"></p></main>
 <dialog id="k"><b id="kt"></b><div class="reihe" id="art" style="margin-top:10px"></div><div id="zahl"></div><div class="reihe"><button data-f="Bull">Bull (Ring)</button><button data-f="Eye">Eye (Mitte)</button><button data-f="daneben">Daneben</button><button id="kx">Abbrechen</button></div></dialog>
-<script src="kamera.js?2"></script></body></html>
+<script src="kamera.js?4"></script></body></html>
