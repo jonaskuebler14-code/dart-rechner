@@ -115,13 +115,13 @@ function findDarts(B,d,max){
 /* ---------- Ablauf ---------- */
 const v=$('v'),low=document.createElement('canvas'),wc=document.createElement('canvas');low.width=low.height=96;wc.width=wc.height=S;
 const lx=low.getContext('2d',{willReadFrequently:true}),wx=wc.getContext('2d',{willReadFrequently:true});
-let B=null,cal=null,empty=null,last=null,cur=[],pull=false,prev=null,calm=0,dirty=false,busy=false,stream=null,img0='',imgL='',edit=-1,art='',warned=false,Z=1,nat=null;
+let B=null,cal=null,empty=null,last=null,cur=[],pull=false,prev=null,calm=0,dirty=false,busy=false,stream=null,img0='',imgL='',edit=-1,art='',warned=false,Z=1;
 const N={ok:0,fix:0,miss:0},LOG=[],PICS=[];
 const say=t=>{$('st').textContent=t};
 const name=f=>f==='daneben'?'Daneben':f.replace(/^T(?=\d)/,'Triple ').replace(/^D(?=\d)/,'Doppel ');
 const pts=f=>f==='Eye'?50:f==='Bull'?25:f==='daneben'?0:/^T/.test(f)?3*f.slice(1):/^D/.test(f)?2*f.slice(1):+f;
 function speak(t){if($('ton').getAttribute('aria-pressed')!=='true'||!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';speechSynthesis.speak(u)}
-// Ausschnitt des Kamerabilds: nat = Zoom der Kamera selbst, Z = Rest als Ausschnitt
+// Zoom Z: Ausschnitt aus der Mitte des Kamerabilds (die Kamera selbst zoomt nicht ueberall zuverlaessig)
 const vw=()=>Math.round(v.videoWidth/Z),vh=()=>Math.round(v.videoHeight/Z);
 const cam=(x,X,Y,W,H)=>x.drawImage(v,(v.videoWidth-vw())/2,(v.videoHeight-vh())/2,vw(),vh(),X,Y,W,H);
 const shot=()=>wc.toDataURL('image/jpeg',.8);
@@ -133,13 +133,12 @@ async function start(){
   v.srcObject=stream;await v.play();stream.getVideoTracks()[0].addEventListener('ended',()=>{B=null;stream=null;$('los').hidden=false;say('Die Kamera wurde beendet. Bitte neu starten.')});
   try{await navigator.wakeLock.request('screen')}catch(e){}
   if(window.speechSynthesis)speechSynthesis.speak(new SpeechSynthesisUtterance(''));
-  let c={};try{c=stream.getVideoTracks()[0].getCapabilities()}catch(e){}nat=c.zoom&&c.zoom.max>1?c.zoom:null;$('zoom').value=1;await zoom();$('zr').hidden=false;
+  zoom(1);$('zr').hidden=false;
   $('los').hidden=true;$('neu').hidden=$('ton').hidden=false;say('Alle Pfeile raus, die ganze Scheibe ins Bild, dann „Leere Scheibe merken“.')}
-async function zoom(){ // Stufe einstellen; danach muss die Scheibe neu gemerkt werden
-  const w=+$('zoom').value,n=nat?Math.min(nat.max,Math.max(nat.min,w)):1;$('zt').textContent=w.toFixed(1).replace('.',',')+'-fach';
-  if(B){if(cur.length)close();B=null;draw();$('neu').classList.add('gold');say('Zoom geändert. Pfeile raus und „Scheibe neu merken“.')}
-  Z=Math.max(1,w/n);v.style.transform=Z>1?`scale(${Z})`:'';
-  if(nat)try{await stream.getVideoTracks()[0].applyConstraints({advanced:[{zoom:n}]})}catch(e){nat=null;return zoom()}}
+function zoom(w){ // Stufe einstellen; danach muss die Scheibe neu gemerkt werden
+  w=Math.round(Math.min(4,Math.max(1,w))*20)/20;$('zoom').value=w;$('zt').textContent=w.toFixed(1).replace('.',',')+'-fach';if(w===Z)return;
+  Z=w;v.style.transform=Z>1?`scale(${Z})`:'';
+  if(B){if(cur.length)close();B=null;draw();$('neu').classList.add('gold');say('Zoom geändert. Pfeile raus und „Scheibe neu merken“.')}}
 async function learn(){
   if(busy)return;busy=true;say('Ich suche die Scheibe …');await new Promise(r=>setTimeout(r,60));
   try{const f=Math.min(1,1800/Math.max(vw(),vh())),c=document.createElement('canvas');c.width=Math.round(vw()*f);c.height=Math.round(vh()*f);
@@ -186,7 +185,12 @@ function fix(f){const d=cur[edit];if(d){if(!d.von&&d.f===f)delete d.ist;else{if(
 $('k').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.a!==undefined){art=t.dataset.a;kind();return}
   if(t.dataset.weg){cur.splice(edit,1);draw();slots();say('Entfernt.')}else if(t.dataset.f)fix(/^\d/.test(t.dataset.f)?art+t.dataset.f:t.dataset.f);$('k').close()});
 $('w').addEventListener('click',e=>{const t=e.target.closest('button');if(t)ask(+t.dataset.i)});
-$('los').addEventListener('click',start);$('zoom').addEventListener('input',zoom);$('neu').addEventListener('click',()=>{if(cur.length)close();learn()});
+$('los').addEventListener('click',start);$('zoom').addEventListener('input',e=>zoom(+e.target.value));$('zm').addEventListener('click',()=>zoom(Z-.2));$('zp').addEventListener('click',()=>zoom(Z+.2));
+const fing=new Map();let z0=0,d0=1;const abst=()=>{const[a,b]=[...fing.values()];return Math.hypot(a[0]-b[0],a[1]-b[1])||1};
+$('bild').addEventListener('pointerdown',e=>{if(!stream)return;fing.set(e.pointerId,[e.clientX,e.clientY]);if(fing.size===2){z0=Z;d0=abst()}});
+addEventListener('pointermove',e=>{if(!fing.has(e.pointerId))return;fing.set(e.pointerId,[e.clientX,e.clientY]);if(fing.size===2)zoom(z0*abst()/d0)});
+for(const n of['pointerup','pointercancel'])addEventListener(n,e=>fing.delete(e.pointerId));
+$('neu').addEventListener('click',()=>{if(cur.length)close();learn()});
 $('next').addEventListener('click',()=>{close();pull=true;dirty=true;say('Zieh die Pfeile raus. Sobald die Scheibe leer ist, geht es weiter.')});
 $('ton').addEventListener('click',e=>e.target.setAttribute('aria-pressed',e.target.getAttribute('aria-pressed')!=='true'));
 $('teil').addEventListener('click',async()=>{const n=N.ok+N.fix+N.miss+cur.length,k=N.ok+cur.filter(d=>!d.ist).length,text=`Kamera-Test: ${k} von ${n} richtig\n`+LOG.map((l,i)=>`${i+1}. ${l}`).join('\n')+(cur.length?'\nläuft noch: '+cur.map(d=>name(d.f)+(d.ist?', war '+name(d.ist):'')).join(' | '):'')+(PICS.length?'\nBilder: '+PICS.map((p,i)=>`${i+1} ${p.t}`).join('; '):'');
