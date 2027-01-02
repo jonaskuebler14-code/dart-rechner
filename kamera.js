@@ -101,32 +101,44 @@ function change(ref,p){ // Unterschied zum Bild davor, Licht und kleines Wackeln
   const g=[0,1,2].map(c=>{const q=[];for(let i=0;i<S*S;i+=97)if(ref.p[c][i]>90&&p[c][i]>20)q.push(p[c][i]/ref.p[c][i]);q.sort((a,b)=>a-b);return q.length>50?q[q.length>>1]:1});
   let bs=1e18,dx=0,dy=0;const test=(x,y)=>{let s=0;for(let j=160;j<S-160;j+=9)for(let i=160;i<S-160;i+=9)s+=Math.min(30,Math.abs(p[1][(j+y)*S+i+x]/g[1]-ref.p[1][j*S+i]));s*=1+.0005*(x*x+y*y);if(s<bs){bs=s;dx=x;dy=y}};
   for(let y=-14;y<=14;y+=2)for(let x=-14;x<=14;x+=2)test(x,y);const X=dx,Y=dy;for(let y=-1;y<=1;y++)for(let x=-1;x<=1;x++)test(X+x,Y+y);
-  const d=new Float32Array(S*S),w=new Float32Array(S*S);for(let j=16;j<S-16;j++)for(let i=16;i<S-16;i++){const k=j*S+i,q=k+dy*S+dx;let m=0;for(let c=0;c<3;c++){const v=p[c][q]/g[c],u=Math.max(v-ref.hi[c][k],ref.lo[c][k]-v);if(u>m)m=u}d[k]=m;w[k]=Math.max(0,m-.17*Math.max(0,Math.max(ref.p[0][k],ref.p[1][k],ref.p[2][k])-40))}
-  return{d,w,dx,dy,g}}
+  const d=new Float32Array(S*S),w=new Float32Array(S*S),vis=new Float32Array(S*S);for(let j=16;j<S-16;j++)for(let i=16;i<S-16;i++){const k=j*S+i,q=k+dy*S+dx;let m=0;for(let c=0;c<3;c++){const v=p[c][q]/g[c],u=Math.max(v-ref.hi[c][k],ref.lo[c][k]-v);if(u>m)m=u}d[k]=m;const M=Math.max(ref.p[0][k],ref.p[1][k],ref.p[2][k]);vis[k]=Math.min(1,Math.max(0,(M-40)/50));w[k]=Math.max(0,m-.17*Math.max(0,M-40))}
+  return{d,w,vis,dx,dy,g}}
 const share=(B,d)=>{let n=0,k=0;for(let j=0;j<S;j+=5)for(let i=0;i<S;i+=5){const p=pr(B.I,i,j);if(p[0]*p[0]+p[1]*p[1]<2.89){k++;if(d[j*S+i]>22)n++}}return n/k};
 /* ---------- Pfeil finden ---------- */
-function findDarts(B,d,max,w=d){ // w: Unterschied ohne weiche Schatten, zum Suchen; d: voller Unterschied, fuer die Spitze
-  let e=new Float32Array(S*S);for(let i=0;i<e.length;i++)e[i]=Math.min(1,Math.max(0,(w[i]-8)/20));e=blur(e,S,S,1.5);
+function findDarts(B,d,max,w=d,vis=null){ // w: Unterschied ohne weiche Schatten, zum Suchen; d: voller Unterschied, fuer die Spitze; vis: wo ein Pfeil auffallen muesste
+  let e=new Float32Array(S*S);for(let i=0;i<e.length;i++)e[i]=Math.min(1,Math.max(0,(w[i]-8)/20));e=blur(e,S,S,1.5);const vi=vis?vis.slice():new Float32Array(S*S);
   const at=(x,y)=>{x=Math.round(x);y=Math.round(y);return x<0||y<0||x>=S||y>=S?0:e[y*S+x]},F=Math.min(1.3,Math.max(.45,B.len/250)),out=[];
+  // dafuer: hier hat sich etwas geaendert; dagegen: helles Feld ist unveraendert; schwarzes Feld ohne Unterschied zaehlt nicht
+  const ev=(x,y)=>{x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=S||y>=S)return 0;const k=y*S+x,c=e[k];return c-(1-c)*vi[k]};
   const dirAt=(x,y)=>{const p=pr(B.I,x,y),a=B.out(p[0],p[1],0),b=B.out(p[0],p[1],150);return Math.atan2(b[0]-a[0],a[1]-b[1])};
-  const area=()=>{let n=0;for(let i=0;i<e.length;i+=7)if(e[i]>.5)n++;return n};let one=0;
-  while(out.length<max){const a0=area();if(out.length&&a0<.45*one)break;let bs=-9,X=0,Y=0,T=0;
-    for(let y=12;y<S-12;y+=3)for(let x=12;x<S-12;x+=3){if(at(x,y)+at(x-5,y-5)+at(x+5,y-5)+at(x-5,y+5)+at(x+5,y+5)<.5)continue;
-      const t0=dirAt(x,y);let fan=0;for(const a of[-50,-25,0,25,50])for(const l of[12,20,28]){const t=t0+a*RAD;fan+=at(x-Math.sin(t)*l,y+Math.cos(t)*l)/15}fan=1.3*Math.min(.6,fan);
-      // steckt weiter vorn noch ein Stueck Pfeil, ist das hier nicht die Spitze
-      let vorn=0;for(const a of[-25,-12,0,12,25])for(const l of[40,55,70]){const t=t0+a*RAD;vorn+=at(x-Math.sin(t)*l,y+Math.cos(t)*l)}fan+=.3*Math.min(1,vorn/3);
-      for(let a=-33;a<=33;a+=3){const t=t0+a*RAD,u=Math.sin(t),v=-Math.cos(t);let s=0;for(let l=4;l<150;l+=6)s+=at(x+u*l*F,y+v*l*F)/25;for(let l=2;l<20;l+=4)s+=.07*at(x+u*l,y+v*l);
-        for(const l of[15,35,55,75])s-=.06*(at(x+u*l-v*16,y+v*l+u*16)+at(x+u*l+v*16,y+v*l-u*16)); /* vorn ist ein Pfeil schmal, breite Flaechen sind Fluegel */ s-=fan+.0015*Math.abs(a)+.006*Math.max(0,Math.abs(a)-15);if(s>bs){bs=s;X=x;Y=y;T=t}}}
-    if(bs<.6)break;
+  // Schablone eines ganzen Pfeils: schmal bis zum Ende des Schafts (62 % der Laenge), dahinter breiter Fluegel
+  const pose=(x,y,u,v,L)=>{let s=0,f=0,q=0,a=0;const R=.62*L;
+    for(let i=0;i<14;i++){const l=6+(R-8)*i/13;s+=ev(x+u*l,y+v*l)}
+    for(const l of[.7,.8,.9])for(const z of[-20,-8,8,20])f+=ev(x+u*l*L-v*z,y+v*l*L+u*z);
+    for(const l of[.1,.22,.34,.46,.56])for(const z of[-17,17])q+=at(x+u*l*L-v*z,y+v*l*L+u*z);
+    for(const l of[10,18,28,40])for(const z of[-6,0,6])a+=at(x-u*l-v*z,y-v*l+u*z);
+    return .6*s/14+.4*f/12-.35*q/10-.5*a/12};
+  while(out.length<max){let bs=-9,X=0,Y=0,T=0,LL=0;
+    for(let y=12;y<S-12;y+=5)for(let x=12;x<S-12;x+=5){let near=0;const t0=dirAt(x,y),u0=Math.sin(t0),v0=-Math.cos(t0);for(const l of[20,50,80,110])near+=at(x+u0*l,y+v0*l)+at(x+u0*l-v0*l*.35,y+v0*l+u0*l*.35)+at(x+u0*l+v0*l*.35,y+v0*l-u0*l*.35);if(near<.5)continue;
+      for(let a=-33;a<=33;a+=3){const t=t0+a*RAD,u=Math.sin(t),v=-Math.cos(t);for(const m of[1.12,1.24,1.36]){const s=pose(x,y,u,v,m*B.len)-.0015*Math.abs(a)-.006*Math.max(0,Math.abs(a)-15);if(s>bs){bs=s;X=x;Y=y;T=t;LL=m}}}}
+    {const x0=X,y0=Y,t0=T,m0=LL;for(let y=-4;y<=4;y+=2)for(let x=-4;x<=4;x+=2)for(let a=-2;a<=2;a++)for(const m of[-.06,0,.06]){const t=t0+a*RAD,s=pose(x0+x,y0+y,Math.sin(t),-Math.cos(t),(m0+m)*B.len);if(s>bs){bs=s;X=x0+x;Y=y0+y;T=t;LL=m0+m}}}
+    if(bs<.2)break;
     let b=-1,t2=T,q0=0;for(let a=-8;a<=8;a++)for(let q=-10;q<=10;q++){const t=T+a*RAD,u=Math.sin(t),v=-Math.cos(t);let s=0,n=0;for(let l=5;l<125;l+=2){const x=X-v*q+u*l*F,y=Y+u*q+v*l*F;s+=at(x,y)+.25*(at(x-v*5,y+u*5)+at(x+v*5,y-u*5));n++}s/=n;if(s>b){b=s;t2=t;q0=q}}
     const u=Math.sin(t2),v=-Math.cos(t2),cx=X-v*q0,cy=Y+u*q0,D=(l,z)=>bil(d,S,S,cx+u*l-v*z,cy+v*l+u*z),W=(l,z)=>bil(w,S,S,cx+u*l-v*z,cy+v*l+u*z);let tip=40,gap=0,run=0;
-    for(let l=40;l>-60;l--){const core=Math.max(D(l,-4.5),D(l,4.5),D(l,-3),D(l,-1.5),D(l,0),D(l,1.5),D(l,3)),sd=[D(l,-16),D(l,-12),D(l,12),D(l,16)].sort((a,b)=>a-b);if(core-(sd[1]+sd[2])/2>7&&Math.max(W(l,-4),W(l,-2),W(l,0),W(l,2),W(l,4))>.5){run++;if(gap<=7||run>=4){tip=l;gap=0}}else{run=0;if(++gap>16)break}}
-    tip-=3.3; // Weichzeichnen und Nachbarvergleich schneiden etwa 3,3 Bildpunkte der Spitze ab
+    const core=l=>Math.max(D(l,-4.5),D(l,4.5),D(l,-3),D(l,-1.5),D(l,0),D(l,1.5),D(l,3)),hit=l=>{const sd=[D(l,-16),D(l,-12),D(l,12),D(l,16)].sort((a,b)=>a-b);return core(l)-(sd[1]+sd[2])/2>7&&Math.max(W(l,-4),W(l,-2),W(l,0),W(l,2),W(l,4))>.5};
+    for(let l=40;l>-60;l--){if(hit(l)){run++;if(gap<=7||run>=4){tip=l;gap=0}}else{run=0;if(++gap>16)break}}
+    // Spur zu frueh abgerissen (Spitze auf Schwarz): nahe der Schablonenspitze weitersuchen
+    if(tip>14)for(let l=-12;l<=12;l++)if(hit(l)&&hit(l+1)&&hit(l+2)){tip=l;break}
+    // schwache Auslaeufer (Schatten, Rauschen) hinter der Spitze abschneiden
+    const mid=l=>Math.max(D(l,-3),D(l,-1.5),D(l,0),D(l,1.5),D(l,3));let top=0;
+    // Spur in Schatten oder Rauschen weitergelaufen: zurueck zur letzten kraeftigen Stelle nahe der Schablonenspitze
+    for(let l=tip;l<tip+14;l++)top=Math.max(top,mid(l));if(tip<-14&&top<25){top=0;for(let l=-10;l<25;l++)top=Math.max(top,mid(l));for(let l=-12;l<25;l++)if(mid(l)>=.35*top){tip=l;break}for(let l=tip;l<tip+14;l++)top=Math.max(top,mid(l))}
+    if(top<60)for(let i=0;i<8&&mid(tip)<.4*top;i++)tip++;
+    tip-=top>60?3.3:1.3; // Weichzeichnen schneidet auf hellem Grund etwa 3,3 Bildpunkte der duennen Spitze ab
     const x=cx+u*tip,y=cy+v*tip;out.push({x,y,ux:u,uy:v,s:bs,...field(B,x,y)});
-    const l1=B.len*1.25;for(let j=0;j<S;j++)for(let i=0;i<S;i++){const l=(i-x)*u+(j-y)*v,q=Math.abs((i-x)*v-(j-y)*u);if(l>-14&&l<l1&&q<(l<.5*B.len?13:48))e[j*S+i]=0}
-    if(out.length===1)one=a0-area()}
+    const l1=(LL+.08)*B.len;for(let j=0;j<S;j++)for(let i=0;i<S;i++){const l=(i-x)*u+(j-y)*v,q=Math.abs((i-x)*v-(j-y)*u);if(l>-14&&l<l1&&q<(l<.62*LL*B.len?15:48))e[j*S+i]=vi[j*S+i]=0}}
   // zwei Funde auf einer Linie sind meist ein Pfeil mit unsichtbarem Mittelteil: der vordere zaehlt
-  return out.filter((a,i)=>!out.some((b,j)=>{if(i===j||a.s>1)return false;const x=a.x-b.x,y=a.y-b.y,l=x*b.ux+y*b.uy;return l>0&&l<B.len&&Math.abs(x*b.uy-y*b.ux)<30&&a.ux*b.ux+a.uy*b.uy>.85}))}
+  return out.filter((a,i)=>!out.some((b,j)=>{if(i===j||a.s>.4)return false;const x=a.x-b.x,y=a.y-b.y,l=x*b.ux+y*b.uy;return l>0&&l<B.len&&Math.abs(x*b.uy-y*b.ux)<30&&a.ux*b.ux+a.uy*b.uy>.85}))}
 
 /* ---------- Ablauf ---------- */
 const v=$('v'),low=document.createElement('canvas'),wc=document.createElement('canvas');low.width=low.height=96;wc.width=wc.height=S;
@@ -191,7 +203,9 @@ async function look(hand){ // Bild auswerten; hand = Taste „Jetzt auslesen“
   let n=0,b=0;for(let i=0;i<S*S;i+=5)if(cL.d[i]>22){n++;if(cE.d[i]<12)b++}
   if(cur.length&&b>.6*n){pull=true;say('Pfeile werden gezogen …');return}
   if(cur.length>=3){say('Drei Pfeile stecken. Zieh sie raus, dann geht es weiter.');return}
-  const F=findDarts(B,cL.d,3-cur.length,cL.w),was=imgL;
+  let F=findDarts(B,cL.d,3-cur.length,cL.w,cL.vis);const was=imgL;
+  // mehrere auf einmal: mit einem zweiten Bild bestaetigen, sonst zaehlt eine Hand oder ein wackelnder Fluegel mit
+  if(F.length>1){await nap(250);const p2=await grab(),c2=change(last,p2),G=findDarts(B,c2.d,3-cur.length,c2.w,c2.vis);F=F.filter(a=>G.some(b=>Math.hypot(a.x+cL.dx-b.x-c2.dx,a.y+cL.dy-b.y-c2.dy)<15))}
   if(!F.length){if(sL<.05)take();say('Etwas hat sich geändert, aber ich erkenne keinen Pfeil. Bei Bedarf unten eintragen.');return}
   take();dia.lage=adjust(p);for(const d of F){d.x+=cL.dx;d.y+=cL.dy;Object.assign(d,field(B,d.x,d.y));d.vor=was;d.nach=imgL;cur.push(d)}draw();slots();const t=F.map(d=>name(d.f)).join(', ');speak(t);
   say(t+(cur.length===3?'. Stimmt alles? Dann Pfeile ziehen.':'. Falsch? Unten antippen.'))}
