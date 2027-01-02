@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Dart-Rechner</title>
-<meta name="build" content="1798719997">
+<meta name="build" content="1798895180">
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-title" content="Dart-Rechner">
 <meta name="theme-color" content="#b01c2e">
@@ -1480,7 +1480,7 @@ function order(text){ // null: kein Startwort. Sonst der Befehl dahinter, bis zu
 // Nur Woerter, die beim Dart vorkommen: So verhoert sich die Erkennung seltener
 function words(open){
   const ones=['ein','zwei','drei','vier','fünf','sechs','sieben','acht','neun'],tens=Object.keys(TENS).filter(w=>w!=='dreissig'),
-    w=['[unk]','triple','trippel','doppel','bull','daneben','vorbei','rest','zurück',...Object.keys(NUM).filter(x=>x!=='zwo'&&(isX()||shang()||x!=='null')),...tens,'einfach','und'];
+    w=['[unk]','triple','trippel','doppel','bull','daneben','vorbei','rest','zurück',...Object.keys(NUM).filter(x=>x!=='zwo'&&(isX()||shang()||x!=='null')),...tens,...(clock()||doubles()?[]:['einfach']),'und']; // dort zählt jedes Feld, und „einfach“ schluckt sonst „ein Treffer“
   if(isX())w.push('hundert','einhundert','punkte','zusammen','insgesamt','überworfen',...tens.flatMap(t=>ones.map(o=>o+'und'+t)));
   w.push('ei','mitte'); // Eye klingt wie "ei". Mehr solche Woerter (eye, ai, auge) ziehen nur "Bull" an sich
   if(clock()||doubles()||shang())w.push('treffer','getroffen','keiner','kein','nicht','ein','eine','einen','alle');
@@ -1493,14 +1493,14 @@ const clean=t=>t.replace(/(^| )eintragen(?= |$)/g,' ').replace(/bulls?( \[unk\])
 function book(text){
   pend='';let x=clean(text);const k=tail0;tail0=null;
   // „triple“ ohne Zahl gehoert: eine Zahl gleich danach gehoert noch dazu
-  if(k&&x&&Date.now()-k.t<15000&&k.n===S.darts.length&&k.g===S.gid){const n=toNum(x.split(' ')[0]);if(n>=1&&n<=20)x=k.w+' '+x}
+  if(k&&x&&Date.now()-k.t<15000&&k.n===S.darts.length&&k.g===S.gid)if(k.w==='?'){if(/^(eins?|einen?|zwei|zwo|drei|alle|kein(?:er?)?|null|[0-3])$/.test(x))x+=' treffer'}else{const n=toNum(x.split(' ')[0]);if(n>=1&&n<=20)x=k.w+' '+x}
   if(!x){$('heard').textContent='Das habe ich nicht verstanden. Versuch es noch einmal.';return}
+  const hold=w=>{if(w!=='einfach')tail0={w,t:Date.now(),n:S.darts.length,g:S.gid}}; // „?“: nach der Anzahl gefragt, dann reicht „zwei“
   if((clock()||doubles())&&!botOn(play())){ // Zahl verloren gegangen: nachfragen statt die Aufnahme offen zu lassen, sonst zaehlen die naechsten Treffer noch hier mit
     const y=parse(x),g=play(),last=clock()&&y.darts.reduce((t,d)=>t+(d==='H'||isHit(t,d)?1:0),g.P[g.cur].t)>=GOALS.length; // last: „Bull“ oder „Eye“ beendet das Spiel
-    if(!last&&g.win<0&&!y.err&&!y.undo&&!y.fill&&y.darts.length&&y.darts.length<3-g.turn.length){
-      $('heard').textContent='Gehört: „'+x+'“. Wie viele Treffer waren es insgesamt? Noch nichts eingetragen.';noteHear(x);speakOut(g,'Wie viele Treffer?');return}
+    if(g.win<0&&/^(einen?|ein|kein(?:er?)?|alle|einfach)( unklar)?$/.test(x)||!last&&g.win<0&&!y.err&&!y.undo&&!y.fill&&y.darts.length&&y.darts.length<3-g.turn.length){
+      $('heard').textContent='Gehört: „'+x+'“. Wie viele Treffer waren es insgesamt? Noch nichts eingetragen.';noteHear(x);hold('?');speakOut(g,'Wie viele Treffer?');return}
   }
-  const hold=w=>{if(w!=='einfach')tail0={w,t:Date.now(),n:S.darts.length,g:S.gid}};
   if(parse(x).tri)hold('triple');
   take(x);if(pend){$('heard').textContent='Gehört: „'+x+'“. Es fehlt noch die Zahl.';hold(pend);pend=''}
   noteHear(x);
